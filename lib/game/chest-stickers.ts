@@ -170,10 +170,10 @@ export const CHEST_STICKERS: ChestSticker[] = [
     stages: [{
       from: 0, sprite: 'cs-nexo', poke: 'cs-nexo-poke',
       lines: [
-        'import sqlite3 — así me presento.',
-        "conn = sqlite3.connect('mundo.db') — y el puente queda armado.",
+        'sql("""…""") — así me presento.',
+        'Me pasás una orden SQL y te devuelvo las filas. Así queda armado el puente.',
         'Python de un lado, SQL del otro. Yo soy lo que los une.',
-        'Sin conn.commit(), lo que guardaste se lo lleva el río.',
+        'Adentro mío, los textos van con comillas simples. Sin ellas, me trabo.',
       ],
     }],
     secret: { after: 8, line: 'El Nexo era un puente antes de ser jefe. Algunos días todavía lo extraña.' },

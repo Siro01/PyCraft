@@ -67,10 +67,6 @@ export function fillBlanks(codigo: string, respuestas: string[] = []): string {
 
 // ─── Ayudas para escribir el contenido ────────────────────────────────────────
 
-/** Envuelve el cuerpo con la conexión de sqlite3 de siempre (Acto III y IV). */
-const db = (body: string) =>
-  `import sqlite3\n\nconn = sqlite3.connect(":memory:")\ncursor = conn.cursor()\n${body}\nconn.close()`
-
 const COFRE_VACIO = `CREATE TABLE cofre (id INTEGER PRIMARY KEY, nombre TEXT, cantidad INTEGER, material TEXT);`
 const ITEMS_VACIA = `CREATE TABLE items (id INTEGER PRIMARY KEY, nombre TEXT, cantidad INTEGER);`
 

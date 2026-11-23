@@ -532,7 +532,7 @@ export const ACT_MAPS: ActMapDef[] = [
   }, ACT_II),
   buildAct({
     key: 'mixed', index: 2, roman: 'ACTO III', title: 'Integración',
-    subtitle: 'Python + sqlite3 combinados', palette: 'red',
+    subtitle: 'Python + SQL combinados', palette: 'red',
     bosses: BOSSES.filter((b) => b.type === 'mixed'),
   }, ACT_III),
   buildAct({

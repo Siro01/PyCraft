@@ -58,6 +58,7 @@ Guía para las sesiones de Claude Code en este repo. Lo que hace la plataforma, 
 | Reglas, motor de pelea, estrategias | `lib/game/cartas/reglas.ts` (una sola fuente de verdad: `REGLAS`) |
 | Balance | `lib/game/cartas/balance.ts` + `tests/cartas/balance.test.ts` (falla si se desbalancea) |
 | Guía de 10 pasos | `lib/game/cartas/guia.ts` (pasos, plantillas, cuándo está hecho cada uno) |
+| "Las cartas, paso a paso" (versión corta para el docente, en la Planificación antes del Arquitecto) | `lib/game/cartas/paso-a-paso.ts` → `CartasPage` en `components/game/planificacion/PlanBook.tsx` (`?cartas=1`) |
 | Tabla `cartas`, versiones, restaurar | `lib/game/cartas/mazo.ts` |
 | Guardado del proyecto y publicar | `lib/game/cartas/area-store.ts` |
 | Pruebas de `carta()`, `revisar()` y `elegir()` | `lib/game/cartas/sondas.ts` |

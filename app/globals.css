@@ -3798,6 +3798,13 @@ button.lobby-row:disabled { cursor: not-allowed; opacity: 0.55; }
 .plan-sale-label { padding-top: 8px; color: hsl(var(--tx3)); }
 .plan-out { min-width: 0; overflow-x: auto; padding: 5px 12px; border: 2px solid hsl(var(--accent) / 0.55); background: hsl(var(--surface2)); font-family: var(--font-text), monospace; font-size: 21px; line-height: 1.25; color: hsl(var(--tx)); }
 .plan-out--py { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Las cartas, paso a paso: la explicación de Mi Reino y los pasos del mazo */
+.plan-cartas-pasos { margin: 0; padding: 0; list-style: none; }
+.plan-cartas-reino { margin: 0; padding: 0 0 0 22px; display: flex; flex-direction: column; gap: 8px; max-width: 70ch; font-family: var(--font-text), monospace; font-size: 22px; line-height: 1.2; color: hsl(var(--tx)); list-style: square; }
+.plan-cartas-reino strong { font-weight: 400; color: hsl(var(--accent)); }
+.plan-v-body.plan-cartas-reino { padding-left: 34px; }
+.plan-cartas-nota { margin: 0; font-family: var(--font-text), monospace; font-size: 19px; line-height: 1.2; color: hsl(var(--tx3)); }
 .plan-out-table, .plan-seed-table { border-collapse: collapse; font-family: var(--font-text), monospace; font-variant-numeric: tabular-nums; }
 .plan-out-table td { padding: 0 14px 0 0; }
 .plan-out-table td + td { padding-left: 14px; border-left: 1px solid hsl(var(--border2)); }

@@ -19,7 +19,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 -->`
 
 interface PageProps {
-  searchParams: Promise<{ clase?: string; ritmo?: string; jefe?: string }>
+  searchParams: Promise<{ clase?: string; ritmo?: string; jefe?: string; cartas?: string }>
 }
 
 export default async function PlanificacionPage({ searchParams }: PageProps) {
@@ -33,7 +33,7 @@ export default async function PlanificacionPage({ searchParams }: PageProps) {
     if (profile?.role !== 'admin') redirect('/dashboard')
   }
 
-  const { clase, ritmo, jefe } = await searchParams
+  const { clase, ritmo, jefe, cartas } = await searchParams
   // Ritmo intensivo: una página por jefe (`?ritmo=intensivo&jefe=N`).
   const intensivo = ritmo === 'intensivo'
   const n = Number(intensivo ? jefe : clase)
@@ -50,7 +50,7 @@ export default async function PlanificacionPage({ searchParams }: PageProps) {
       <Header />
       <main className="max-w-6xl mx-auto px-4 py-8">
         <ProgramShell backHref="/admin" backLabel="Volver al panel">
-          <PlanBook initialPage={initialPage} initialRitmo={intensivo ? 'intensivo' : ritmo === 'normal' ? 'normal' : undefined} ataques={ataques} />
+          <PlanBook initialPage={initialPage} initialCartas={cartas === '1'}initialRitmo={intensivo ? 'intensivo' : ritmo === 'normal' ? 'normal' : undefined} ataques={ataques} />
         </ProgramShell>
       </main>
     </div>

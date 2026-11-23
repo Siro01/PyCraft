@@ -96,7 +96,7 @@ Cada alumno arma **un mazo de 6 cartas** en **AreaTrabajo**, un programa de su e
 |---|---|---|
 | **CREAR** | 1 Tu tema · 2 Tu tabla · 3 Las 6 cartas | `CREATE TABLE` con una columna inventada, `INSERT` |
 | **BALANCEAR** | 4 Leé las reglas · 5 Cazá las cartas rotas · 6 Arreglá y elegí tu orden | `SELECT`, `WHERE`, `SUM`, `UPDATE`, `ORDER BY` |
-| **PROGRAMAR** | 7 Tu carta en Python · 8 Tu revisor de reglas | `sqlite3`, diccionarios, f-strings, funciones con `return` |
+| **PROGRAMAR** | 7 Tu carta en Python · 8 Tu revisor de reglas | `mi_reino()`, diccionarios, f-strings, funciones con `return` |
 | **PELEAR** | 9 Probá en la arena · 10 Publicá | Estrategia; ⭐ desafío: su propia función `elegir()` |
 
 - **Las reglas del juego**: cada carta tiene `poder`, `rareza` (común, rara, épica, legendaria; cada una con un tope de poder) y `color` (liso, rayas, damero, ondas). Los colores forman un círculo de ventajas: liso le gana a rayas, rayas a damero, damero a ondas y ondas a liso, con +4 de poder. Las reglas también son una tabla (`reglas`) que el alumno consulta con SQL pero no puede cambiar.
@@ -167,7 +167,7 @@ La pantalla del stand es **`/muestra`**. No usa cuentas: lee un archivo, `muestr
 |---|---|---|
 | **I · Python** | 01 Creeper Formulario · 02 Guardián de la Puerta · 03 Golem Infinito · 04 Mercader del Abismo · 05 Maestro Craftero · 06 El Archivista | Variables, condicionales, bucles, listas de diccionarios, funciones |
 | **II · SQLite** | 07 Constructor del Vacío · 08 Oráculo Oscuro · 09 Contador de Almas · 10 El Falsificador | `CREATE`, `INSERT`, `SELECT`, `WHERE`, `GROUP BY`, `UPDATE`, `DELETE` |
-| **III · Integración** | 11 El Nexo · 12 La Hydra · 13 Dragón Rojo | Python + `sqlite3` |
+| **III · Integración** | 11 El Nexo · 12 La Hydra · 13 Dragón Rojo | Python + SQL con la máquina `sql()` |
 | **IV · Final** | El Arquitecto | Sistema completo |
 
 Cada jefe tiene ejercicios Junior, Trainee y Senior.

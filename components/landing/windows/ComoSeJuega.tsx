@@ -20,7 +20,7 @@ const PHASES: { step: string; title: string; colorVar: string; icon: ReactNode; 
   {
     step: '03', title: 'Integración', colorVar: '--accent',
     icon: <IconSword size={28} color="hsl(var(--accent))" />,
-    desc: 'Python + sqlite3 en proyectos reales. Jefes 11–14.',
+    desc: 'Python + SQL juntos en proyectos reales. Jefes 11–14.',
   },
 ]
 

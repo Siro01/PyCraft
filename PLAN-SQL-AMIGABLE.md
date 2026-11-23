@@ -46,8 +46,8 @@ No frenan ninguna clase, pero todavía muestran el estilo viejo:
 - [x] Escuelita de repasos, jefes 11 a 14 (`lib/game/repasos.ts`): corre con `maquinaSql`.
 - [x] Grimorios de la Biblioteca del Acto III y "El sistema completo" del Acto IV (`lib/game/biblioteca.ts`): `runBookCode` corre con `maquinaSql` y los datos salen de `cargar_ejemplo()`.
 - [x] Plantillas de La Arena de los jefes 11 a 14 (`lib/game/arena/generators.ts`): con la máquina a la vista arriba, como los ataques Junior (la arena no la precarga).
-- [ ] Ejercicios Trainee/Senior de los jefes 11 a 14: hoy no se pelean, pero los duelos PvP usan el banco Trainee.
-- [ ] Manual de marca y README, si mencionan `sqlite3` para los chicos.
+- [ ] Ejercicios Trainee/Senior de los jefes 11 a 14 (para después): hoy no se pelean. En la arena solo aparecen en los 3 ejercicios del docente del 2 vs 2 (`team-server.ts`); los duelos usan las plantillas, ya migradas.
+- [x] Manual de marca y README: el manual no lo menciona; el README ya dice `sql()` y `mi_reino()`. También el sticker del Nexo, la ventana Probar de la landing y los subtítulos del Acto III.
 
 ## Más adelante (después de la muestra)
 

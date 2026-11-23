@@ -4,16 +4,16 @@ import { useEffect, useRef, useState } from 'react'
 import { StatusMark } from '@/components/ui/StatusMark'
 import { PixelBitmap, ICON_CLOSE, ICON_MAXIMIZE, ICON_MINIMIZE } from '@/components/game/architect/desktop/PixelBitmap'
 
-// probar.py: la terminal de la landing. Arranca escribiendo un programita de
-// sqlite3 y después deja declarar una variable de Python.
+// probar.py: la terminal de la landing. Arranca escribiendo un programita con
+// la máquina sql() y después deja declarar una variable de Python.
 
 const CODE_LINES = [
-  { text: 'import sqlite3',         color: 'hsl(var(--accent))' },
+  { text: 'jefes = sql("""',        color: 'hsl(var(--accent))' },
+  { text: '    SELECT *',           color: 'hsl(var(--tx2))' },
+  { text: '    FROM jefes',         color: 'hsl(var(--tx2))' },
+  { text: '""")',                   color: 'hsl(var(--accent))' },
   { text: '',                       color: '' },
-  { text: 'conn = sqlite3.connect(":memory:")', color: 'hsl(var(--tx2))' },
-  { text: 'cursor = conn.cursor()', color: 'hsl(var(--tx2))' },
-  { text: '',                       color: '' },
-  { text: 'cursor.execute("SELECT * FROM jefes")', color: 'hsl(var(--python))' },
+  { text: 'print(len(jefes))',      color: 'hsl(var(--python))' },
   { text: '# → 14 jefes derrotados [OK]', color: 'hsl(var(--tx3))' },
 ]
 
@@ -144,7 +144,7 @@ export function CodeTerminal({ visible, bare = false }: { visible: boolean; bare
       <div className="p-5">
       <div ref={scrollRef} style={{ maxHeight: 210, overflowY: 'auto' }} className="no-scrollbar">
         {CODE_LINES.slice(0, linesShown).map((line, i) => (
-          <div key={i} style={{ color: line.color || 'transparent', minHeight: '1.4em' }}>
+          <div key={i} style={{ color: line.color || 'transparent', minHeight: '1.4em', whiteSpace: 'pre' }}>
             {line.text || ' '}
           </div>
         ))}
