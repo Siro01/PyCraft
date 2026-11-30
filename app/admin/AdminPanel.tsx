@@ -47,6 +47,8 @@ interface AdminPanelProps {
   bosses: Boss[]
   bossEnabledMap: Record<string, boolean>
   students: Student[]
+  /** El alumno TEST: solo aparece en areatrabajo.exe, para probar el proyecto. */
+  testStudents?: Student[]
   scoreMap: Record<string, { defeated: number; attacks: number }>
   aulas: Aula[]
   aulaBossMap: Record<string, Record<string, boolean>>
@@ -76,7 +78,7 @@ function Boxed({ children }: { children: React.ReactNode }) {
   )
 }
 
-export default function AdminPanel({ bosses, bossEnabledMap, students: initialStudents, scoreMap, aulas: initialAulas, aulaBossMap, activeIds, aulaTierMap: initialTierMap, aulaRepasoMap, alumnoRepasoMap, repasoProgress, battles, attacks }: AdminPanelProps) {
+export default function AdminPanel({ bosses, bossEnabledMap, students: initialStudents, testStudents = [], scoreMap, aulas: initialAulas, aulaBossMap, activeIds, aulaTierMap: initialTierMap, aulaRepasoMap, alumnoRepasoMap, repasoProgress, battles, attacks }: AdminPanelProps) {
   const router = useRouter()
   const [tierMap, setTierMap] = useState<Record<string, Record<string, boolean>>>(initialTierMap)
   const [enabledMap, setEnabledMap] = useState<Record<string, boolean>>(bossEnabledMap)
@@ -447,7 +449,7 @@ export default function AdminPanel({ bosses, bossEnabledMap, students: initialSt
       icon: <PixelBitmap rows={ICON_FILE} scale={4} /> },
     { id: 'areatrabajo', file: 'areatrabajo.exe', title: 'AREATRABAJO.EXE', w: 1100, status: areaStatus,
       icon: <PixelBitmap rows={ICON_MESA} scale={3} />,
-      body: <AreaTrabajoWindow alumnos={students.filter((s) => s.role !== 'admin')} aulas={aulas} aulaId={anyAula} narrow={narrow} ask={ask} say={sayArea} /> },
+      body: <AreaTrabajoWindow alumnos={[...students.filter((s) => s.role !== 'admin'), ...testStudents.map((s) => ({ ...s, es_test: true }))]} aulas={aulas} aulaId={anyAula} narrow={narrow} ask={ask} say={sayArea} /> },
     { id: 'planfinal', file: 'plan_final.txt', title: 'PLAN_FINAL.TXT', w: 1040,
       icon: <PixelBitmap rows={ICON_FILE} scale={4} />,
       body: <PlanFinalWindow narrow={narrow} /> },
