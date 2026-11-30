@@ -42,6 +42,8 @@ export default async function AdminPage() {
     .select('id, username, role, aula_id, created_at')
     .order('username')
   const students = (allProfiles ?? []).filter((p: { id: string }) => !testIds.has(p.id))
+  // Solo para areatrabajo.exe: ver en vivo cómo el alumno TEST arma un mazo.
+  const testStudents = (allProfiles ?? []).filter((p: { id: string }) => testIds.has(p.id))
 
   // Fetch all aulas — con '*' para traer también el horario (migración 011)
   // sin romper si esa migración todavía no se corrió.
@@ -146,6 +148,7 @@ export default async function AdminPage() {
           bosses={BOSSES}
           bossEnabledMap={bossEnabledMap}
           students={students}
+          testStudents={testStudents}
           scoreMap={scoreMap}
           aulas={aulas ?? []}
           aulaBossMap={aulaBossMap}

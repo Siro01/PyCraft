@@ -21,7 +21,7 @@ import { aulaLabel, type AdminAula } from '../aula-label'
 // para "volver atrás". Arriba: correr el torneo Mañana vs Tarde y exportar la
 // muestra (muestra.json, para la PC del stand sin internet).
 
-interface Alumno { id: string; username: string; aula_id: string | null }
+interface Alumno { id: string; username: string; aula_id: string | null; es_test?: boolean }
 
 interface Props {
   /** Todos los alumnos (el torneo cruza aulas). */
@@ -162,7 +162,7 @@ export default function AreaTrabajoWindow({ alumnos, aulas, aulaId, narrow, ask,
     for (const a of alumnos) {
       const foto = datos?.[a.id]?.proyecto?.publicado_snapshot
       const eq = equipoDe(a)
-      if (!foto || !eq) continue
+      if (!foto || !eq || a.es_test) continue // el alumno TEST no pelea el torneo ni va a la muestra
       const m = mazoDesdeFoto(a.id, a.username, eq, foto)
       if (m) out.push(m)
     }
@@ -309,7 +309,7 @@ export default function AreaTrabajoWindow({ alumnos, aulas, aulaId, narrow, ask,
                 <button key={a.id} type="button" role="option" aria-selected={a.id === selId} className="sys-row"
                   style={{ gridTemplateColumns: 'minmax(0, 1fr) auto auto' }} onClick={() => abrir(a.id)}>
                   <span className="min-w-0">
-                    <span className="block truncate" style={{ fontFamily: jersey, fontSize: 18, lineHeight: 1 }}>{a.username}</span>
+                    <span className="block truncate" style={{ fontFamily: jersey, fontSize: 18, lineHeight: 1 }}>{a.username}{a.es_test ? ' · TEST' : ''}</span>
                     <span className="block truncate sys-sub">{!aulaId ? `${aulaLabel(aulas.find((y) => y.id === a.aula_id) ?? { id: '', nombre: 'Sin aula', turno: '', created_at: '' })} · ` : ''}{cuando(x?.ultima)}</span>
                   </span>
                   <span className="sys-sub tabular">{x ? x.progreso.donde : '…'}</span>
