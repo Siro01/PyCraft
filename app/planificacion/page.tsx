@@ -50,7 +50,7 @@ export default async function PlanificacionPage({ searchParams }: PageProps) {
       <Header />
       <main className="max-w-6xl mx-auto px-4 py-8">
         <ProgramShell backHref="/admin" backLabel="Volver al panel">
-          <PlanBook initialPage={initialPage} initialCartas={cartas === '1'}initialRitmo={intensivo ? 'intensivo' : ritmo === 'normal' ? 'normal' : undefined} ataques={ataques} />
+          <PlanBook initialPage={initialPage} initialCartas={cartas && Number(cartas) >= 1 ? Number(cartas) - 1 : null} initialRitmo={intensivo ? 'intensivo' : ritmo === 'normal' ? 'normal' : undefined} ataques={ataques} />
         </ProgramShell>
       </main>
     </div>

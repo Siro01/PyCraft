@@ -3812,6 +3812,20 @@ button.lobby-row:disabled { cursor: not-allowed; opacity: 0.55; }
 .plan-cal-vacio { color: hsl(var(--tx3)); }
 .plan-cal-pasado, .plan-cal-feriado { color: hsl(var(--tx3)); }
 .plan-cal-proxima td, .plan-cal-proxima .plan-cal-vacio { background: hsl(var(--tx)); color: hsl(var(--bg)); }
+.plan-cartas-clases { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; max-width: 720px; }
+.plan-cartas-clase { width: 100%; display: grid; grid-template-columns: minmax(130px, auto) minmax(0, 1fr) auto 14px; align-items: baseline; gap: 14px; padding: 10px 8px; background: transparent; border: none; border-bottom: 1px solid hsl(var(--border2)); color: hsl(var(--tx)); text-align: left; cursor: pointer; }
+.plan-cartas-clase:hover { background: hsl(var(--tx)); color: hsl(var(--bg)); }
+.plan-cartas-clase:focus-visible { outline: 2px solid hsl(var(--accent)); outline-offset: 2px; }
+.plan-cartas-clase-nombre { font-family: var(--font-jersey), monospace; font-size: 24px; line-height: 1; }
+.plan-cartas-clase-tema { font-family: var(--font-text), monospace; font-size: 19px; line-height: 1.15; }
+.plan-cartas-clase-fecha { font-family: var(--font-text), monospace; font-size: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0.75; }
+@media (max-width: 640px) { .plan-cartas-clase { grid-template-columns: minmax(0, 1fr) 14px; } .plan-cartas-clase-tema, .plan-cartas-clase-fecha { grid-column: 1; } }
+.plan-cartas-extra { margin: 0; max-width: 70ch; padding: 8px 12px; border: 2px dashed hsl(var(--tx)); font-family: var(--font-text), monospace; font-size: 19px; line-height: 1.2; color: hsl(var(--tx)); }
+.plan-cartas-ritmo { margin: 0; padding: 0; list-style: none; display: flex; gap: 3px; max-width: 900px; }
+.plan-cartas-ritmo > li { flex-basis: 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: 2px solid hsl(var(--tx)); }
+.plan-cartas-ritmo-min { font-family: var(--font-jersey), monospace; font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; }
+.plan-cartas-ritmo-que { font-family: var(--font-text), monospace; font-size: 16px; line-height: 1.1; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .plan-cartas-ritmo { flex-direction: column; } .plan-cartas-ritmo > li { flex-direction: row; align-items: baseline; gap: 10px; } }
 .plan-cartas-traban { font-size: 19px; color: hsl(var(--tx2)); }
 .plan-out-table, .plan-seed-table { border-collapse: collapse; font-family: var(--font-text), monospace; font-variant-numeric: tabular-nums; }
 .plan-out-table td { padding: 0 14px 0 0; }

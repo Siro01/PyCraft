@@ -59,6 +59,4 @@ Para SQL se usa sql.js sobre el reino reproducido, y para Python, Pyodide con `r
 
 ## Calendario
 
-Mañana (1/12) es el Proyecto 3 y la mayoría ya pasó CREAR, BALANCEAR y PROGRAMAR. Por eso, quien ya tenga una etapa en ✓ ve su monigote como pendiente (ícono en el capítulo), no de golpe.
-
-Meta: que esté para **la clase del Arquitecto (2 y 3/12)**, que es para ponerse al día. Quien ya publicó pelea los monigotes, y quien no, termina su mazo.
+El proyecto arranca de cero el 1/12: el de **Paja** aparece en el Proyecto 1 (al cargar las 6 cartas), el **Balanza** en el Proyecto 2 y el **Robot** en el Proyecto 3. Quien deja uno para después lo encuentra en el ícono del capítulo; el 15/12 (terminar y publicar) sirve para ponerse al día.

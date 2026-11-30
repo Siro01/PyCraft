@@ -25,8 +25,8 @@ export type Ritmo = 'normal' | 'intensivo'
 
 interface Props {
   initialPage: number
-  /** Abre en "Las cartas, paso a paso" (`?cartas=1`). */
-  initialCartas?: boolean
+  /** Abre en "Las cartas, paso a paso": 0 = resumen (`?cartas=1`), 1… = cada clase (`?cartas=2`…). */
+  initialCartas?: number | null
   /** Ritmo pedido por la URL; sin él, el último que usó el docente. */
   initialRitmo?: Ritmo
   ataques: Record<string, AtaqueInfo>
@@ -45,14 +45,17 @@ const ACTOS = [
 /** Las dos clases de cada jefe, en orden. */
 const SEMANAS = BOSSES.map((boss) => ({ boss, clases: PLAN_CLASES.filter((c) => c.bossId === boss.id) }))
 
-function setUrl(ritmo: Ritmo, page: number, cartas = false) {
+/** Páginas de "Las cartas": el resumen y una por clase. */
+const ULTIMA_CARTAS = CLASES_CARTAS.length
+
+function setUrl(ritmo: Ritmo, page: number, cartas: number | null = null) {
   const url = new URL(window.location.href)
   url.searchParams.delete('clase')
   url.searchParams.delete('jefe')
   url.searchParams.delete('cartas')
   if (ritmo === 'intensivo') url.searchParams.set('ritmo', 'intensivo')
   else url.searchParams.delete('ritmo')
-  if (cartas) url.searchParams.set('cartas', '1')
+  if (cartas !== null) url.searchParams.set('cartas', String(cartas + 1))
   else if (page > 0) url.searchParams.set(ritmo === 'intensivo' ? 'jefe' : 'clase', String(page))
   window.history.replaceState(null, '', url)
 }
@@ -70,10 +73,11 @@ function equivalentPage(from: Ritmo, page: number): number {
   return PLAN_CLASES.find((c) => c.bossId === PLAN_INTENSIVO[page - 1].bossId)?.numero ?? 0
 }
 
-export default function PlanBook({ initialPage, initialCartas = false, initialRitmo, ataques }: Props) {
+export default function PlanBook({ initialPage, initialCartas = null, initialRitmo, ataques }: Props) {
   const [ritmo, setRitmo] = useState<Ritmo>(initialRitmo ?? 'normal')
   const [page, setPage] = useState(initialPage)
-  const [cartas, setCartas] = useState(initialCartas)
+  // null = el libro de clases; 0 = resumen de las cartas; 1… = cada clase del proyecto.
+  const [cartas, setCartas] = useState<number | null>(initialCartas === null ? null : Math.min(ULTIMA_CARTAS, Math.max(0, initialCartas)))
   const [zoom, setZoom] = useState(TEXT_ZOOM_DEFAULT)
   const last = lastPage(ritmo)
 
@@ -91,26 +95,26 @@ export default function PlanBook({ initialPage, initialCartas = false, initialRi
 
   const go = useCallback((next: number) => {
     const p = Math.min(last, Math.max(0, next))
-    if (p === page && !cartas) return
+    if (p === page && cartas === null) return
     sfx.pageFlip()
-    setCartas(false)
+    setCartas(null)
     setPage(p)
     setUrl(ritmo, p)
     window.scrollTo({ top: 0 })
   }, [page, last, ritmo, cartas])
 
-  const openCartas = useCallback(() => {
+  const openCartas = useCallback((n = 0) => {
     sfx.pageFlip()
-    setCartas(true)
+    setCartas(Math.min(ULTIMA_CARTAS, Math.max(0, n)))
     setPage(0)
-    setUrl(ritmo, 0, true)
+    setUrl(ritmo, 0, Math.min(ULTIMA_CARTAS, Math.max(0, n)))
     window.scrollTo({ top: 0 })
   }, [ritmo])
 
   const changeRitmo = (next: Ritmo) => {
     if (next === ritmo) return
     sfx.click()
-    const p = cartas ? 0 : equivalentPage(ritmo, page)
+    const p = cartas !== null ? 0 : equivalentPage(ritmo, page)
     setRitmo(next)
     setPage(p)
     setUrl(next, p, cartas)
@@ -121,9 +125,10 @@ export default function PlanBook({ initialPage, initialCartas = false, initialRi
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
-      if (cartas) {
-        if (e.key === 'Home' || e.key === 'ArrowLeft') go(0)
-        else if (e.key === 'ArrowRight') go(paginaArquitecto(ritmo))
+      if (cartas !== null) {
+        if (e.key === 'Home') go(0)
+        else if (e.key === 'ArrowLeft') { if (cartas === 0) go(0); else openCartas(cartas - 1) }
+        else if (e.key === 'ArrowRight') { if (cartas === ULTIMA_CARTAS) go(paginaArquitecto(ritmo)); else openCartas(cartas + 1) }
         return
       }
       if (e.key === 'ArrowRight') go(page + 1)
@@ -132,13 +137,15 @@ export default function PlanBook({ initialPage, initialCartas = false, initialRi
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [go, page, cartas, ritmo])
+  }, [go, openCartas, page, cartas, ritmo])
 
   const handleZoom = (z: number) => { setZoom(z); setTextZoom(z) }
 
   let content: ReactNode
-  if (cartas) {
-    content = <CartasPage ritmo={ritmo} go={go} />
+  if (cartas !== null) {
+    content = cartas === 0
+      ? <CartasResumen go={go} abrir={openCartas} />
+      : <CartasClase n={cartas} ritmo={ritmo} go={go} abrir={openCartas} />
   } else if (ritmo === 'intensivo') {
     const plan = page > 0 ? PLAN_INTENSIVO[page - 1] : null
     content = plan ? <JefePage plan={plan} n={page} ataques={ataques} go={go} openCartas={openCartas} /> : <IndiceIntensivo go={go} openCartas={openCartas} />
@@ -336,14 +343,14 @@ function Rail({ current, go }: { current: number; go: (p: number) => void }) {
 // ─── Las cartas, paso a paso (antes del Arquitecto) ──────────────────────────
 
 /** Fila del índice, justo antes del Acto IV. */
-function CartasEntrada({ onOpen }: { onOpen: () => void }) {
+function CartasEntrada({ onOpen }: { onOpen: (n?: number) => void }) {
   return (
     <section aria-label="Las cartas, paso a paso">
       <h2 className="plan-index-act"><span>Antes del Arquitecto</span> Las cartas</h2>
       <ol className="plan-index-rows">
         <li>
-          <button type="button" className="plan-index-jefe" onClick={onOpen} onMouseEnter={() => sfx.hover()}>
-            <span className="plan-index-week">Jefes 8 a 14</span>
+          <button type="button" className="plan-index-jefe" onClick={() => onOpen(0)} onMouseEnter={() => sfx.hover()}>
+            <span className="plan-index-week">Del 1/12 a la muestra</span>
             <span className="plan-index-boss">
               <span>
                 <span className="plan-index-boss-name">Paso a paso</span>
@@ -362,8 +369,8 @@ function CartasEntrada({ onOpen }: { onOpen: () => void }) {
 }
 
 /** En la página del Arquitecto: volver a mirar cómo arman las cartas. */
-function BotonCartas({ onOpen }: { onOpen: () => void }) {
-  return <button type="button" className="plan-tool" onClick={onOpen}>Antes: las cartas paso a paso</button>
+function BotonCartas({ onOpen }: { onOpen: (n?: number) => void }) {
+  return <button type="button" className="plan-tool" onClick={() => onOpen(0)}>Antes: las cartas paso a paso</button>
 }
 
 /** Un paso del mazo; "Si se traban" queda escondido detrás de un botón chico. */
@@ -443,24 +450,49 @@ function CalendarioCartas() {
   )
 }
 
-function CartasPage({ ritmo, go }: { ritmo: Ritmo; go: (p: number) => void }) {
+/** Arriba de cada página de las cartas: título, una línea y "antes del Arquitecto". */
+function CartasTop({ titulo, meta, children }: { titulo: string; meta: string; children?: ReactNode }) {
   const arq = getBossById('el-arquitecto')!
   return (
-    <>
-      <div className="plan-top">
-        <div className="plan-where">
-          <h1 className="plan-where-title">Las cartas, paso a paso</h1>
-          <span className="plan-where-meta">Del jefe 8 a publicar el mazo · {CLASES_CARTAS.length} etapas · {PASOS_CARTAS.length} pasos</span>
-        </div>
+    <div className="plan-top">
+      <div className="plan-where">
+        <h1 className="plan-where-title">{titulo}</h1>
+        <span className="plan-where-meta">{meta}</span>
+      </div>
+      {children ?? (
         <div className="plan-boss">
           <span>Antes de</span>
           <span className="plan-icon"><BossTopicIcon bossId={arq.id} size={14} color="hsl(var(--tx))" /></span>
           <strong>{arq.name}</strong>
         </div>
-      </div>
+      )}
+    </div>
+  )
+}
 
+/** Página 1: calendario, las clases, qué es Mi Reino y lo que hay que tener listo. */
+function CartasResumen({ go, abrir }: { go: (p: number) => void; abrir: (n?: number) => void }) {
+  return (
+    <>
+      <CartasTop titulo="Las cartas, paso a paso" meta={`Desde cero hasta la muestra · ${CLASES_CARTAS.length} clases · ${PASOS_CARTAS.length} pasos`} />
       <div className="plan-page plan-cartas repaso-wipe">
         <CalendarioCartas />
+
+        <section className="plan-tema" aria-label="Las clases">
+          <header className="plan-tema-head"><h2>Las clases</h2></header>
+          <ol className="plan-cartas-clases">
+            {CLASES_CARTAS.map((c, i) => (
+              <li key={c.titulo}>
+                <button type="button" className="plan-cartas-clase" onClick={() => abrir(i + 1)} onMouseEnter={() => sfx.hover()}>
+                  <span className="plan-cartas-clase-nombre">{c.titulo}</span>
+                  <span className="plan-cartas-clase-tema">{c.tema}</span>
+                  <span className="plan-cartas-clase-fecha">{c.fechas}</span>
+                  <span aria-hidden>›</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
 
         <section className="plan-tema" aria-label="Qué es Mi Reino">
           <header className="plan-tema-head"><h2>Qué es Mi Reino</h2></header>
@@ -468,21 +500,6 @@ function CartasPage({ ritmo, go }: { ritmo: Ritmo; go: (p: number) => void }) {
             {MI_REINO_EXPLICADO.map((t) => <li key={t}><Rich text={t} /></li>)}
           </ul>
         </section>
-
-        {CLASES_CARTAS.map((clase) => (
-          <section key={clase.titulo} className="plan-tema" aria-label={clase.titulo}>
-            <header className="plan-tema-head">
-              <h2>{clase.titulo}</h2>
-              <p className="plan-prepara">{clase.meta}</p>
-            </header>
-            <ol className="plan-versions plan-cartas-pasos">
-              {clase.pasos.map((p) => (
-                <PasoCartasItem key={p.titulo} paso={p} n={PASOS_CARTAS.indexOf(p) + 1}
-                  sub={p.cuando === clase.titulo ? p.donde : `${p.donde} · ${p.cuando}`} />
-              ))}
-            </ol>
-          </section>
-        ))}
 
         <aside className="plan-note" aria-label="Para tener en cuenta">
           <div className="plan-v-head"><span className="plan-note-label">Para tener en cuenta</span></div>
@@ -493,7 +510,49 @@ function CartasPage({ ritmo, go }: { ritmo: Ritmo; go: (p: number) => void }) {
 
         <nav className="plan-nav" aria-label="Páginas">
           <button type="button" className="repaso-ghost-btn" onClick={() => go(0)}>‹ Índice</button>
-          <button type="button" className="repaso-ghost-btn" onClick={() => go(paginaArquitecto(ritmo))}>{arq.name} ›</button>
+          <button type="button" className="repaso-ghost-btn" onClick={() => abrir(1)}>{CLASES_CARTAS[0].titulo} ›</button>
+        </nav>
+      </div>
+    </>
+  )
+}
+
+/** Una clase del proyecto: minuto a minuto, sus pasos y dos extras escondidos. */
+function CartasClase({ n, ritmo, go, abrir }: { n: number; ritmo: Ritmo; go: (p: number) => void; abrir: (n?: number) => void }) {
+  const c = CLASES_CARTAS[n - 1]
+  const [extra, setExtra] = useState<'terminan' | 'panel' | null>(null)
+  const alternar = (x: 'terminan' | 'panel') => { sfx.click(); setExtra((e) => (e === x ? null : x)) }
+  const arq = getBossById('el-arquitecto')!
+  const siguiente = n < ULTIMA_CARTAS ? CLASES_CARTAS[n].titulo : arq.name
+  return (
+    <>
+      <CartasTop titulo={c.titulo} meta={`${c.fechas} · ${c.tema}`}>
+        <span className="plan-tools">
+          <button type="button" className="plan-tool" aria-pressed={extra === 'terminan'} onClick={() => alternar('terminan')}>⭐ Si terminan antes</button>
+          <button type="button" className="plan-tool" aria-pressed={extra === 'panel'} onClick={() => alternar('panel')}>En el panel</button>
+        </span>
+      </CartasTop>
+      <div key={n} className="plan-page plan-cartas repaso-wipe">
+        {extra && <p className="plan-cartas-extra">{extra === 'terminan' ? `⭐ ${c.siTerminan}` : c.enElPanel}</p>}
+
+        {/* Minuto a minuto: cada tramo ocupa lo que dura */}
+        <ol className="plan-cartas-ritmo" aria-label="La clase, minuto a minuto">
+          {c.tramos.map((t) => (
+            <li key={t.que} style={{ flexGrow: t.min }}>
+              <span className="plan-cartas-ritmo-min">{t.min}&apos;</span>
+              <span className="plan-cartas-ritmo-que">{t.que}</span>
+            </li>
+          ))}
+        </ol>
+
+        <ol className="plan-versions plan-cartas-pasos">
+          {c.pasos.map((p) => <PasoCartasItem key={p.titulo} paso={p} n={PASOS_CARTAS.indexOf(p) + 1} sub={p.donde} />)}
+        </ol>
+
+        <nav className="plan-nav" aria-label="Páginas">
+          <button type="button" className="repaso-ghost-btn" onClick={() => abrir(n - 1)}>‹ {n === 1 ? 'Las cartas' : CLASES_CARTAS[n - 2].titulo}</button>
+          <button type="button" className="plan-tool plan-nav-index" onClick={() => abrir(0)}>Las cartas · {n} / {ULTIMA_CARTAS}</button>
+          <button type="button" className="repaso-ghost-btn" onClick={() => (n < ULTIMA_CARTAS ? abrir(n + 1) : go(paginaArquitecto(ritmo)))}>{siguiente} ›</button>
         </nav>
       </div>
     </>

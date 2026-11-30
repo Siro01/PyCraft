@@ -1,12 +1,12 @@
 // ─── Las cartas, paso a paso: la versión corta para el docente ─────────────
 // Una página de la Planificación, antes del Arquitecto, que cuenta en
-// palabras simples qué hace el alumno para armar su mazo, de la clase del
-// jefe 8 hasta publicarlo, ordenada por clase (antes, Proyecto 1, 2, 3 y el
-// Arquitecto). Es la ÚNICA guía del proyecto final: los códigos
+// palabras simples qué hace el alumno para armar su mazo desde cero hasta
+// publicarlo, ordenada por clase (Proyecto 1, 2, 3 y "Terminar y publicar"),
+// con el calendario por turno. Es la ÚNICA guía del proyecto final: los códigos
 // de ejemplo y el "si se traban" salen de plan-final.ts (los datos), así hay
 // un solo mazo de ejemplo.
 
-import { PLAN_FINAL, VALORES_VALIDOS, fechaCorta, type CodigoPlan, type LugarPlan } from './plan-final'
+import { PLAN_FINAL, VALORES_VALIDOS, type CodigoPlan, type LugarPlan } from './plan-final'
 
 export interface PasoCartas {
   titulo: string
@@ -28,143 +28,106 @@ function ejemploDe(paginaId: string, i: number): CodigoPlan {
   return codigo
 }
 
-function trabasDe(paginaId: string): string[] {
+/** El "si se traban" de una página de plan-final (o una parte: desde, hasta). */
+function trabasDe(paginaId: string, desde = 0, hasta?: number): string[] {
   const p = PLAN_FINAL.find((x) => x.id === paginaId)
   if (!p) throw new Error(`plan-final: no hay página ${paginaId}`)
-  return p.siSeTraban
+  return p.siSeTraban.slice(desde, hasta)
 }
 
 /** Qué es Mi Reino, para quien no lo usó nunca. */
 export const MI_REINO_EXPLICADO: string[] = [
-  'Mi Reino es la **base de datos propia** de cada chico. Es un lugar del mapa del Acto II y se abre cuando vencen al Constructor del Vacío (jefe 7).',
-  'Ahí escriben SQL de verdad (`CREATE TABLE`, `INSERT`, `SELECT`, `UPDATE`) y todo lo que crean **queda guardado en su cuenta**.',
-  'Su mazo es una tabla de Mi Reino que se llama `cartas`: **cada fila es una carta**.',
-  'Desde Python el mazo **se lee** con `mi_reino()`, pero no se cambia. Para cambiar una carta se usa SQL, en Mi Reino o en AreaTrabajo.',
+  'Mi Reino es la **base de datos propia** de cada chico (se abrió al vencer al Constructor del Vacío, jefe 7). AreaTrabajo escribe ahí.',
+  'Escriben SQL de verdad (`CREATE TABLE`, `INSERT`, `SELECT`, `UPDATE`) y todo lo que crean **queda guardado en su cuenta**.',
+  'Su mazo es una tabla que se llama `cartas`: **cada fila es una carta**.',
+  'Desde Python el mazo **se lee** con `mi_reino()`, pero no se cambia. Para cambiar una carta se usa SQL.',
 ]
 
+/** Las dos tandas de INSERT del mazo de ejemplo, juntas: las 6 cartas. */
+const SEIS_CARTAS: CodigoPlan = {
+  lang: 'sql',
+  nota: 'El id no se escribe: SQLite lo pone solo. No se preocupen si una carta tiene mucho poder: se arregla en el Proyecto 2.',
+  codigo: `${ejemploDe('jefe-8', 1).codigo}\n\n${ejemploDe('jefe-9', 0).codigo}`,
+}
+
 export const PASOS_CARTAS: PasoCartas[] = [
+  // ── Proyecto 1: CREAR, desde cero ──
   {
-    titulo: 'Elegir el tema del mazo',
-    donde: 'Mi Reino',
-    cuando: 'Clase del jefe 8',
-    hacen: 'Cada uno elige de qué es su mazo (robots, comidas, mascotas…) e inventa una característica propia para sus cartas: sabor, velocidad, batería.',
-    listo: 'Cada chico sabe su tema y su característica inventada.',
+    titulo: 'Elegir el tema y ponerle título',
+    donde: 'AreaTrabajo',
+    cuando: 'Proyecto 1',
+    hacen: 'Abren areatrabajo.exe, eligen de qué es su mazo (robots, comidas, mascotas…) y le ponen título, lema y alias. También inventan una característica para sus cartas: sabor, velocidad, batería.',
+    listo: 'La guía marca el paso 1 ✓.',
   },
   {
     titulo: 'Crear la tabla cartas',
-    donde: 'Mi Reino',
-    cuando: 'Clase del jefe 8',
-    hacen: 'Escriben el `CREATE TABLE cartas` y lo ejecutan. Las primeras columnas son iguales para todos; la última es la característica que inventaron.',
+    donde: 'AreaTrabajo',
+    cuando: 'Proyecto 1',
+    hacen: 'Completan el `CREATE TABLE cartas` y lo ejecutan. Las primeras columnas son iguales para todos; la última es la característica que inventaron.',
     ejemplo: ejemploDe('jefe-8', 0),
-    listo: 'En Mi Reino aparece la tabla `cartas`.',
-    traban: trabasDe('jefe-8'),
+    listo: 'La guía marca el paso 2 ✓.',
+    traban: trabasDe('jefe-8', 0, 3),
   },
   {
     titulo: 'Cargar las 6 cartas',
-    donde: 'Mi Reino',
-    cuando: 'Clases de los jefes 8 y 9',
-    hacen: `Cargan sus cartas con \`INSERT\` hasta tener 6 justas. El poder va de 1 a 10, la rareza solo puede ser ${VALORES_VALIDOS.rareza} y el color ${VALORES_VALIDOS.color}.`,
-    ejemplo: ejemploDe('jefe-8', 1),
-    listo: '`SELECT COUNT(*) FROM cartas` da 6.',
-    traban: trabasDe('jefe-9'),
-  },
-  {
-    titulo: 'Mirar, cambiar y ordenar el mazo',
-    donde: 'Mi Reino',
-    cuando: 'Clases de los jefes 9 y 10',
-    hacen: 'Le hacen preguntas al mazo con `WHERE`, cambian una carta con `UPDATE` (siempre con `WHERE`) y lo ordenan de la más fuerte a la más débil.',
-    ejemplo: {
-      lang: 'sql',
-      nota: 'Ese orden es el orden en que juegan sus cartas en la arena.',
-      codigo: `${ejemploDe('jefe-10', 0).codigo}\n\n${ejemploDe('jefe-10', 1).codigo}`,
-    },
-    listo: 'Ven su mazo ordenado con `ORDER BY poder DESC`.',
-    traban: trabasDe('jefe-10'),
-  },
-  {
-    titulo: 'Leer el mazo desde Python',
-    donde: 'Patio de prácticas',
-    cuando: 'Clase del jefe 11',
-    hacen: 'En el Patio, en modo Python, leen su mazo con `mi_reino()` y lo recorren con un `for`. Es igual a la máquina `sql()` del Nexo, pero trae SUS cartas.',
-    ejemplo: ejemploDe('jefe-11', 0),
-    listo: 'Ven sus 6 cartas impresas en la consola del Patio.',
-    traban: trabasDe('jefe-11'),
-  },
-  {
-    titulo: 'Abrir AreaTrabajo y ponerle título al mazo',
     donde: 'AreaTrabajo',
     cuando: 'Proyecto 1',
-    hacen: 'Abren areatrabajo.exe y le ponen título, lema y alias al mazo. Su tabla y sus 6 cartas de Mi Reino ya aparecen solas.',
-    listo: 'La guía de AreaTrabajo marca CREAR ✓. Aparece el Monigote de **Paja**.',
+    hacen: `Cargan sus cartas con \`INSERT\` hasta tener 6 justas, de al menos 2 colores. El poder va de 1 a 10, la rareza solo puede ser ${VALORES_VALIDOS.rareza} y el color ${VALORES_VALIDOS.color}.`,
+    ejemplo: SEIS_CARTAS,
+    listo: 'La guía marca CREAR ✓. Aparece el Monigote de **Paja**.',
+    traban: trabasDe('jefe-9'),
   },
+  // ── Proyecto 2: BALANCEAR y empezar a programar ──
   {
     titulo: 'Balancear: arreglar las cartas rotas',
     donde: 'AreaTrabajo',
-    cuando: 'Proyecto 1',
-    hacen: 'Buscan las cartas que se pasan del tope de su rareza (común 5, rara 7, épica 9, legendaria 10) y dejan la suma de poder del mazo en 30 o menos.',
+    cuando: 'Proyecto 2',
+    hacen: 'Leen las reglas (`SELECT * FROM reglas`), buscan las cartas que se pasan del tope de su rareza (común 5, rara 7, épica 9, legendaria 10), dejan la suma de poder en 30 o menos y guardan su orden de batalla.',
     ejemplo: ejemploDe('proyecto-1', 1),
-    listo: 'La guía de AreaTrabajo marca BALANCEAR ✓. Aparece el Monigote **Balanza**.',
-    traban: trabasDe('proyecto-1'),
+    listo: 'La guía marca BALANCEAR ✓. Aparece el Monigote **Balanza**.',
+    traban: [...trabasDe('proyecto-1'), ...trabasDe('jefe-10', 0, 2)],
   },
   {
-    titulo: 'Programar la carta y el revisor',
+    titulo: 'Programar la carta',
     donde: 'AreaTrabajo',
     cuando: 'Proyecto 2',
-    hacen: 'Completan los huecos de dos funciones de Python: `carta(fila)`, que dibuja la carta en texto, y `revisar(fila)`, que dice si una carta cumple las reglas.',
-    listo: 'La guía de AreaTrabajo marca PROGRAMAR ✓. Aparece el Monigote **Robot**.',
-    traban: trabasDe('proyecto-2'),
+    hacen: 'En la pestaña PYTHON completan los huecos de `carta(fila)`, que dibuja la carta en texto.',
+    ejemplo: ejemploDe('proyecto-2', 0),
+    listo: 'La guía marca el paso 7 ✓.',
+    traban: trabasDe('proyecto-2', 0, 2),
   },
+  // ── Proyecto 3: terminar de programar y pelear ──
   {
-    titulo: 'Dibujar, probar y publicar',
+    titulo: 'Programar el revisor',
     donde: 'AreaTrabajo',
     cuando: 'Proyecto 3',
-    hacen: 'Dibujan el frente de cada carta, juegan una partida de prueba contra la CPU con ⚔ PROBAR y publican el mazo para la muestra. El dibujo es decoración: no cambia la pelea, que no se queden toda la clase en una carta.',
+    hacen: 'Completan `revisar(fila)`, que dice si una carta cumple las reglas. La plataforma la prueba sola con 4 cartas: 2 bien y 2 rotas.',
+    listo: 'La guía marca PROGRAMAR ✓. Aparece el Monigote **Robot**.',
+    traban: trabasDe('proyecto-2', 2),
+  },
+  {
+    titulo: 'Probar contra la CPU',
+    donde: 'AreaTrabajo',
+    cuando: 'Proyecto 3',
+    hacen: 'Con el botón ⚔ PROBAR de abajo juegan una partida entera contra un mazo de la CPU. Ganar o perder da lo mismo.',
+    listo: 'La guía marca el paso 9 ✓.',
+    traban: trabasDe('proyecto-3', 1, 3),
+  },
+  // ── 15/12: terminar y publicar ──
+  {
+    titulo: 'Dibujar y publicar',
+    donde: 'AreaTrabajo',
+    cuando: 'Terminar y publicar',
+    hacen: 'Primero publican (se habilita con los pasos 1 a 9 hechos). Después dibujan el frente de las cartas en DISEÑO y vuelven a publicar. El dibujo es decoración: no cambia la pelea.',
     listo: 'El mazo aparece publicado en areatrabajo.exe del panel.',
-    traban: trabasDe('proyecto-3'),
+    traban: [trabasDe('proyecto-3', 0, 1)[0], trabasDe('proyecto-3', 3)[0], trabasDe('jefe-14')[0]],
   },
-  {
-    titulo: 'Pelear y ponerse al día',
-    donde: 'Batalla',
-    cuando: 'Clase del Arquitecto',
-    hacen: 'Primero pelean contra el Arquitecto. Después, quien no publicó termina en AreaTrabajo; quien ya publicó pelea los monigotes que le falten o mejora el arte.',
-    listo: 'Todos los mazos del aula publicados.',
-    traban: trabasDe('jefe-14'),
-  },
-]
-
-/** Una clase de la guía: su título, cuándo es y qué pasos se hacen. */
-export interface ClaseCartas {
-  titulo: string
-  /** Fecha y duración, en una línea. */
-  meta: string
-  pasos: PasoCartas[]
-}
-
-const fechas = (paginaId: string): string => {
-  const p = PLAN_FINAL.find((x) => x.id === paginaId)
-  if (!p) throw new Error(`plan-final: no hay página ${paginaId}`)
-  return p.manana === p.tarde ? fechaCorta(p.manana) : `${fechaCorta(p.manana)} y ${fechaCorta(p.tarde)}`
-}
-
-const deClase = (cuando: string) => PASOS_CARTAS.filter((p) => p.cuando === cuando)
-
-/** Los pasos ordenados por clase: así se lee la guía en la Planificación. */
-export const CLASES_CARTAS: ClaseCartas[] = [
-  {
-    titulo: 'Antes: clases de los jefes 8 a 11',
-    meta: '15 min al final de cada clase, después del jefe',
-    pasos: PASOS_CARTAS.filter((p) => p.donde === 'Mi Reino' || p.donde === 'Patio de prácticas'),
-  },
-  { titulo: 'Proyecto 1', meta: `${fechas('proyecto-1')} · la clase entera`, pasos: deClase('Proyecto 1') },
-  { titulo: 'Proyecto 2', meta: `${fechas('proyecto-2')} · la clase entera`, pasos: deClase('Proyecto 2') },
-  { titulo: 'Proyecto 3', meta: `${fechas('proyecto-3')} · la clase entera`, pasos: deClase('Proyecto 3') },
-  { titulo: 'Clase del Arquitecto', meta: `${fechas('jefe-14')} · el jefe primero`, pasos: deClase('Clase del Arquitecto') },
 ]
 
 // ─── Calendario por turno (del Proyecto 1 a la muestra) ──────────────────────
 // Mañana: martes y miércoles · Tarde: martes y jueves. null = ese turno no
-// tiene clase ese día. tests/cartas/paso-a-paso.test.ts revisa que cada clase
-// caiga en un día de su turno.
+// tiene clase ese día. Es la fuente de las fechas de cada clase de la guía.
+// tests/cartas/paso-a-paso.test.ts revisa que cada clase caiga en su turno.
 
 export const DIAS_TURNO = { manana: 'martes y miércoles', tarde: 'martes y jueves' } as const
 
@@ -178,19 +141,16 @@ export interface DiaCalendario {
 }
 
 export const CALENDARIO_CARTAS: DiaCalendario[] = [
-  { fecha: '2026-11-24', manana: 'Proyecto 1', tarde: 'Proyecto 1' },
-  { fecha: '2026-11-25', manana: 'Proyecto 2', tarde: null },
-  { fecha: '2026-11-26', manana: null, tarde: 'Proyecto 2' },
-  { fecha: '2026-12-01', manana: 'Proyecto 3', tarde: 'Proyecto 3' },
-  { fecha: '2026-12-02', manana: 'Arquitecto', tarde: null },
-  { fecha: '2026-12-03', manana: null, tarde: 'Arquitecto' },
+  { fecha: '2026-12-01', manana: 'Proyecto 1', tarde: 'Proyecto 1' },
+  { fecha: '2026-12-02', manana: 'Proyecto 2', tarde: null },
+  { fecha: '2026-12-03', manana: null, tarde: 'Proyecto 2' },
   { fecha: '2026-12-08', manana: 'Feriado', tarde: 'Feriado', feriado: true },
-  { fecha: '2026-12-09', manana: 'Torneo', tarde: null },
-  { fecha: '2026-12-10', manana: null, tarde: 'Torneo' },
-  { fecha: '2026-12-15', manana: 'Libre · cerrar mazos y exportar', tarde: 'Libre · cerrar mazos y exportar' },
-  { fecha: '2026-12-16', manana: 'Libre · ensayo', tarde: null },
-  { fecha: '2026-12-17', manana: null, tarde: 'Libre · ensayo' },
-  { fecha: '2026-12-18', manana: 'Muestra', tarde: 'Muestra' },
+  { fecha: '2026-12-09', manana: 'Proyecto 3', tarde: null },
+  { fecha: '2026-12-10', manana: null, tarde: 'Proyecto 3' },
+  { fecha: '2026-12-15', manana: 'Terminar y publicar', tarde: 'Terminar y publicar' },
+  { fecha: '2026-12-16', manana: 'Torneo', tarde: null },
+  { fecha: '2026-12-17', manana: null, tarde: 'Torneo' },
+  { fecha: '2026-12-18', manana: 'Muestra + Arquitecto', tarde: 'Muestra + Arquitecto' },
 ]
 
 const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
@@ -201,10 +161,75 @@ export function diaCorto(iso: string): string {
   return `${DIAS[new Date(a, m - 1, d).getDay()]} ${d}/${m}`
 }
 
+/** "1/12", o "2/12 mañana · 3/12 tarde" si cada turno va otro día. */
+function fechasDe(clase: string): string {
+  const m = CALENDARIO_CARTAS.find((d) => d.manana === clase)
+  const t = CALENDARIO_CARTAS.find((d) => d.tarde === clase)
+  if (!m || !t) throw new Error(`calendario: falta ${clase} en algún turno`)
+  const corta = (iso: string) => diaCorto(iso).split(' ')[1]
+  return m.fecha === t.fecha ? diaCorto(m.fecha) : `${corta(m.fecha)} mañana · ${corta(t.fecha)} tarde`
+}
+
+/** Un tramo de la clase: cuántos minutos y qué pasa. */
+export interface Tramo {
+  min: number
+  que: string
+}
+
+/** Una clase de la guía: cuándo es, cómo va minuto a minuto y qué pasos se hacen. */
+export interface ClaseCartas {
+  titulo: string
+  /** De qué se trata, en pocas palabras. */
+  tema: string
+  /** Fechas por turno, en una línea. */
+  fechas: string
+  /** Minuto a minuto: suma 90 (una clase de 1h30). */
+  tramos: Tramo[]
+  /** ⭐ Para el que termina antes (va escondido). */
+  siTerminan: string
+  /** Qué mirar en el panel docente (va escondido). */
+  enElPanel: string
+  pasos: PasoCartas[]
+}
+
+export const MINUTOS_CLASE = 90
+
+const clase = (titulo: string, tema: string, tramos: Tramo[], siTerminan: string, enElPanel: string): ClaseCartas => ({
+  titulo, tema, fechas: fechasDe(titulo), tramos, siTerminan, enElPanel,
+  pasos: PASOS_CARTAS.filter((p) => p.cuando === titulo),
+})
+
+const terminan = (paginaId: string): string => {
+  const t = PLAN_FINAL.find((x) => x.id === paginaId)?.siTerminan
+  if (!t) throw new Error(`plan-final: ${paginaId} no tiene "si terminan"`)
+  return t
+}
+
+/** Los pasos ordenados por clase: así se lee la guía en la Planificación. */
+export const CLASES_CARTAS: ClaseCartas[] = [
+  clase('Proyecto 1', 'crear el mazo desde cero',
+    [{ min: 10, que: 'explicar y proyectar' }, { min: 15, que: 'tema' }, { min: 20, que: 'tabla' }, { min: 30, que: 'las 6 cartas' }, { min: 15, que: 'monigote' }],
+    terminan('jefe-8'),
+    'areatrabajo.exe: quién sigue en CREAR. Ayudalos primero a ellos.'),
+  clase('Proyecto 2', 'balancear y empezar a programar',
+    [{ min: 10, que: 'explicar las reglas' }, { min: 30, que: 'balancear' }, { min: 15, que: 'monigote' }, { min: 35, que: 'carta()' }],
+    terminan('proyecto-1'),
+    'areatrabajo.exe: quién quedó en CREAR o BALANCEAR.'),
+  clase('Proyecto 3', 'terminar de programar y pelear',
+    [{ min: 10, que: 'explicar revisar()' }, { min: 35, que: 'revisar()' }, { min: 15, que: 'monigote' }, { min: 30, que: 'probar contra la CPU' }],
+    terminan('proyecto-3'),
+    'areatrabajo.exe: quién no llegó a PROGRAMAR.'),
+  clase('Terminar y publicar', 'colchón para los atrasados',
+    [{ min: 10, que: 'explicar publicar' }, { min: 30, que: 'publicar y ponerse al día' }, { min: 40, que: 'dibujar' }, { min: 10, que: 'exportar la muestra' }],
+    terminan('jefe-14'),
+    'areatrabajo.exe: quién falta publicar. Al final, "Exportar muestra".'),
+]
+
 /** Antes de cada etapa: lo que el docente tiene que tener listo. */
 export const AVISOS_CARTAS: string[] = [
   'Antes del Proyecto 1, abrí el proyecto para cada aula en aulas.exe (columna Proyecto). Sin eso, los chicos no ven areatrabajo.exe.',
   'Al cerrar CREAR, BALANCEAR y PROGRAMAR aparece un **monigote**: 3 ataques cortos con su propio mazo. No frena publicar; quien lo deja para después lo encuentra en el ícono del capítulo.',
-  'Torneo Mañana vs Tarde (9 y 10/12): botón "Correr torneo" en el panel; se proyecta el marcador por equipo, nunca quién quedó último.',
-  'Muestra (18/12): el día anterior, "Exportar muestra" en el panel y probar /muestra sin wifi en la PC del stand.',
+  'Para publicar no hace falta dibujar. Si el 15/12 falta tiempo, primero publicar y el dibujo después.',
+  'Torneo Mañana vs Tarde (16 y 17/12): botón "Correr torneo" en el panel, con los mazos publicados. Se proyecta el marcador por equipo, nunca quién quedó último.',
+  'Muestra (18/12): "Exportar muestra" en el panel al terminar la clase del 15/12 (y de nuevo si alguien vuelve a publicar), y probar /muestra sin wifi en la PC del stand. Ese día pelean contra el Arquitecto.',
 ]

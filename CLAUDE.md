@@ -57,7 +57,7 @@ Guía para las sesiones de Claude Code en este repo. Lo que hace la plataforma, 
 | Reglas, motor de pelea, estrategias | `lib/game/cartas/reglas.ts` (una sola fuente de verdad: `REGLAS`) |
 | Balance | `lib/game/cartas/balance.ts` + `tests/cartas/balance.test.ts` (falla si se desbalancea) |
 | Guía de 10 pasos | `lib/game/cartas/guia.ts` (pasos, plantillas, cuándo está hecho cada uno) |
-| "Las cartas, paso a paso": la única guía del proyecto final para el docente, en la Planificación antes del Arquitecto | `lib/game/cartas/paso-a-paso.ts` (toma ejemplos y "si se traban" de los datos de `plan-final.ts`) → `CartasPage` en `components/game/planificacion/PlanBook.tsx` (`?cartas=1`) |
+| "Las cartas, paso a paso": la única guía del proyecto final para el docente, en la Planificación antes del Arquitecto | `lib/game/cartas/paso-a-paso.ts` (toma ejemplos y "si se traban" de los datos de `plan-final.ts`) → `CartasResumen` y `CartasClase` en `components/game/planificacion/PlanBook.tsx` (`?cartas=1` resumen, `?cartas=2…5` cada clase) |
 | Tabla `cartas`, versiones, restaurar | `lib/game/cartas/mazo.ts` |
 | Guardado del proyecto y publicar | `lib/game/cartas/area-store.ts` |
 | Pruebas de `carta()`, `revisar()` y `elegir()` | `lib/game/cartas/sondas.ts` |
@@ -115,8 +115,9 @@ Lo que más gasta es el **largo de la sesión**: cada respuesta relee toda la co
 ## Estado y pendientes (noviembre 2026)
 
 - La migración `020_area_trabajo.sql` ya está corrida. Las 016 y 017 (Arena 2 vs 2) siguen sin correr.
-- Falta probar AreaTrabajo con una cuenta real y abrir el proyecto ("Proyecto" en aulas.exe) para cada aula antes del Proyecto 1 (24/11).
-- Calendario: clases de jefes 8 a 11 (preparan el mazo en Mi Reino y el Patio) → Proyecto 1 a 3 (24/11 al 1/12) → El Arquitecto → cierre con torneo (9 y 10/12) → muestra (~18/12).
+- Falta probar AreaTrabajo con una cuenta real y abrir el proyecto ("Proyecto" en aulas.exe) para cada aula antes del Proyecto 1 (1/12).
+- Todos los chicos ya vencieron el Acto III; ninguno armó cartas antes del proyecto (los bloques de Mi Reino de los jefes 8 a 11 no se hicieron). El Arquitecto se pelea el día de la muestra (la pelea de siempre).
+- Calendario (fuente: `CALENDARIO_CARTAS` en `paso-a-paso.ts`; mañana mar/mié, tarde mar/jue): Proyecto 1 (1/12) → Proyecto 2 (2 y 3/12) → feriado 8/12 → Proyecto 3 (9 y 10/12) → Terminar y publicar, exportar la muestra (15/12) → Torneo (16 y 17/12) → Muestra + Arquitecto (18/12).
 - `elegir()` del alumno se valida en AreaTrabajo, pero **no se usa en las peleas**: hacerlo andar en la muestra requiere Python sin internet en la PC del stand. Hoy cada mazo juega con su orden de batalla.
 - Sin probar en el navegador: los botoncitos de pista (💡) y desafío (⭐), el "+N" de reglas rotas y "Agregar la plantilla" de `elegir()` en AreaTrabajo.
 - Desde el Nexo, Python habla con SQL solo con `sql()` (base de práctica) y `mi_reino()` (el mazo, solo lectura). El Acto III y el Arquitecto se pelean solo en Junior. Lo que falta migrar está en `PLAN-SQL-AMIGABLE.md` (Fase 4).
