@@ -1,6 +1,8 @@
-// ─── PLAN_FINAL.TXT: la guía del docente para el proyecto final ─────────────
+// ─── Datos del proyecto final, clase por clase ──────────────────────────────
 // Una página por clase, desde que arrancan su mazo en Mi Reino hasta el día
-// de la muestra. Se lee en el panel docente (app/admin/windows/PlanFinalWindow).
+// de la muestra. No tiene pantalla propia: la guía del docente es "Las
+// cartas, paso a paso" de la Planificación (paso-a-paso.ts), que toma de acá
+// los códigos de ejemplo y el "si se traban".
 //
 // El ejemplo para proyectar es SIEMPRE el mismo mazo, "Robots de Chatarra",
 // que no es el de ningún alumno: así nadie copia el suyo. Las sentencias SQL

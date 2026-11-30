@@ -14,7 +14,7 @@ import { sanearDisenos } from '@/lib/game/cartas/paleta'
 import type { Fila } from '@/lib/game/cartas/reglas'
 import { IconBulb } from '@/components/ui/PixelIcons'
 import { PixelBitmap } from '@/components/game/architect/desktop/PixelBitmap'
-import { ICON_DESHACER, ICON_DISCO } from './iconos'
+import { ICON_DESHACER, ICON_DISCO, ICON_MONIGOTE } from './iconos'
 import { sfx } from '@/lib/game/architect/sound'
 import { appendJournal, activeEntries, MAX_ACTIVE, MAX_STATEMENT, type JournalEntry } from '@/lib/game/reino-store'
 import { bootJournal, stampEntry } from '@/lib/game/reino-boot'
@@ -33,6 +33,8 @@ import {
 import { MAZOS_CPU, mazoCpu, type MazoCpu } from '@/lib/game/cartas/cpu'
 import { SONDA_TEXTOS } from '@/lib/game/cartas/sondas'
 import ArenaCartas from './ArenaCartas'
+import MonigoteFight from './MonigoteFight'
+import { MONIGOTES, marcaMonigote, monigoteDe, type EtapaMonigote } from '@/lib/game/cartas/monigotes'
 
 const CodeMirrorEditor = dynamic(() => import('@/components/game/CodeMirrorEditor'), {
   ssr: false,
@@ -119,6 +121,7 @@ export default function AreaTrabajoApp() {
   const [versiones, setVersiones] = useState<Version[] | null>(null)
   const [arena, setArena] = useState<{ cpu: MazoCpu['id']; seed: number } | null>(null)
   const [publicando, setPublicando] = useState(false)
+  const [monigote, setMonigote] = useState<EtapaMonigote | null>(null)
   const [ask, confirmNode] = useSysConfirm()
   const angosto = useAncho(1100)
 
@@ -198,6 +201,20 @@ export default function AreaTrabajoApp() {
       }
     }
   }, [JSON.stringify(estados)]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Una etapa que se completa recién: aparece su monigote (una vez; después
+  // queda el ícono en el capítulo). Quien ya la tenía hecha al abrir no lo ve
+  // de golpe: le queda el ícono pendiente.
+  const etapasAntes = useRef<Set<string> | null>(null)
+  useEffect(() => {
+    if (!entries) return // hasta que carga, no hay "antes" con qué comparar
+    const completas = new Set(CAPITULOS.filter((c) => c.pasos.every((id) => estados[id] === 'hecho')).map((c) => c.id))
+    const prev = etapasAntes.current
+    etapasAntes.current = completas
+    if (!prev || !cargado.current || monigote || arena) return
+    const nueva = CAPITULOS.find((c) => completas.has(c.id) && !prev.has(c.id) && monigoteDe(c.id) && !proyecto.pasos[marcaMonigote(c.id as EtapaMonigote)])
+    if (nueva) { sfx.open(); setMonigote(nueva.id as EtapaMonigote) }
+  }, [entries, JSON.stringify(estados)]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Versión automática cada 10 minutos con cambios ────────────────────────
   const versionActual = useCallback((motivo: Version['motivo']) => ({
@@ -482,6 +499,7 @@ ${PLANTILLA_ELEGIR}` }))
           const primero = c.pasos.find((id) => estados[id] !== 'hecho' && !PASOS[id].proximamente) ?? c.pasos[0]
           return (
             <div key={c.id}>
+              <div className="flex items-center gap-2">
               <button
                 type="button"
                 className="flex items-center justify-between w-full"
@@ -492,6 +510,19 @@ ${PLANTILLA_ELEGIR}` }))
                 <span>{c.titulo}</span>
                 <span className="flex gap-1">{c.pasos.map((id) => <Punto key={id} estado={estados[id]} />)}</span>
               </button>
+              {monigoteDe(c.id) && c.pasos.every((id) => estados[id] === 'hecho') && (() => {
+                const mono = monigoteDe(c.id)!
+                const vencido = !!proyecto.pasos[marcaMonigote(c.id as EtapaMonigote)]
+                return (
+                  <button type="button" className="sys-tool sys-tool--icono" aria-pressed={vencido}
+                    aria-label={vencido ? `Volver a pelear el ${mono.nombre} (vencido)` : `Pelear el ${mono.nombre}`}
+                    title={vencido ? 'Monigote vencido ✓' : 'Monigote de la etapa'}
+                    onClick={() => { sfx.open(); setMonigote(c.id as EtapaMonigote) }}>
+                    <PixelBitmap rows={ICON_MONIGOTE} scale={2} ink="currentColor" />
+                  </button>
+                )
+              })()}
+              </div>
               {abierto && (
                 <div className="flex flex-col">
                   {c.pasos.map((id) => (
@@ -859,6 +890,17 @@ ${PLANTILLA_ELEGIR}` }))
             </div>
           </Win>
         </div>
+      )}
+
+      {monigote && dbRef.current && (
+        <MonigoteFight
+          monigote={MONIGOTES[monigote]}
+          db={dbRef.current}
+          disenos={proyecto.disenos}
+          decir={decir}
+          onVencer={() => cambiar((x) => ({ ...x, pasos: { ...x.pasos, [marcaMonigote(monigote)]: true } }))}
+          onCerrar={() => setMonigote(null)}
+        />
       )}
 
       {versiones && (

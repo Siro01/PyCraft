@@ -24,7 +24,6 @@ import ReinosWindow from './windows/ReinosWindow'
 import ArenaWindow from './windows/ArenaWindow'
 import RaidWindow from './windows/RaidWindow'
 import TestWindow from './windows/TestWindow'
-import PlanFinalWindow from './windows/PlanFinalWindow'
 import AreaTrabajoWindow from './windows/AreaTrabajoWindow'
 import { aulaHorario, type AdminAula } from './aula-label'
 import { TEST_USERNAME } from '@/lib/test-student/constants'
@@ -65,7 +64,7 @@ const TURNO_LABEL: Record<string, string> = {
   'otro': 'Otro',
 }
 
-type WinId = 'jefes' | 'aulas' | 'alumnos' | 'repasos' | 'ejercicios' | 'stats' | 'reinos' | 'arena' | 'raid' | 'test' | 'planificacion' | 'planfinal' | 'areatrabajo' | 'pistolero'
+type WinId = 'jefes' | 'aulas' | 'alumnos' | 'repasos' | 'ejercicios' | 'stats' | 'reinos' | 'arena' | 'raid' | 'test' | 'planificacion' | 'areatrabajo' | 'pistolero'
 
 /** Glifo de 8×8 de PixelIcons en la misma caja de 48px que `mapa.exe` del alumno. */
 function Boxed({ children }: { children: React.ReactNode }) {
@@ -448,9 +447,6 @@ export default function AdminPanel({ bosses, bossEnabledMap, students: initialSt
     { id: 'areatrabajo', file: 'areatrabajo.exe', title: 'AREATRABAJO.EXE', w: 1100, status: areaStatus,
       icon: <PixelBitmap rows={ICON_MESA} scale={3} />,
       body: <AreaTrabajoWindow alumnos={students.filter((s) => s.role !== 'admin')} aulas={aulas} aulaId={anyAula} narrow={narrow} ask={ask} say={sayArea} /> },
-    { id: 'planfinal', file: 'plan_final.txt', title: 'PLAN_FINAL.TXT', w: 1040,
-      icon: <PixelBitmap rows={ICON_FILE} scale={4} />,
-      body: <PlanFinalWindow narrow={narrow} /> },
     { id: 'pistolero', file: 'pistolero.exe', title: 'PISTOLERO', href: '/admin/pistolero', place: 'corner',
       icon: <PixelBitmap rows={ICON_WANTED} scale={3} /> },
   ]

@@ -168,3 +168,17 @@ export const ICON_DISCO: Bitmap = [
   '#.#....#.#',
   '##########',
 ]
+
+/** El monigote de una etapa (pendiente o vencido). */
+export const ICON_MONIGOTE: Bitmap = [
+  '...####...',
+  '...#..#...',
+  '...####...',
+  '....##....',
+  '##.####.##',
+  '#.##..##.#',
+  '##..##..##',
+  '...#..#...',
+  '..#....#..',
+  '.##....##.',
+]

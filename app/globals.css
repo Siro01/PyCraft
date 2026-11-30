@@ -3805,6 +3805,14 @@ button.lobby-row:disabled { cursor: not-allowed; opacity: 0.55; }
 .plan-cartas-reino strong { font-weight: 400; color: hsl(var(--accent)); }
 .plan-v-body.plan-cartas-reino { padding-left: 34px; }
 .plan-cartas-nota { margin: 0; font-family: var(--font-text), monospace; font-size: 19px; line-height: 1.2; color: hsl(var(--tx3)); }
+.plan-cal { width: 100%; max-width: 620px; border-collapse: collapse; font-family: var(--font-text), monospace; font-size: 19px; line-height: 1.2; color: hsl(var(--tx)); }
+.plan-cal th { text-align: left; padding: 0 12px 6px 6px; border-bottom: 2px solid hsl(var(--tx)); }
+.plan-cal td { padding: 5px 12px 5px 6px; border-bottom: 1px solid hsl(var(--border2)); }
+.plan-cal-dia { font-family: var(--font-jersey), monospace; font-size: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plan-cal-vacio { color: hsl(var(--tx3)); }
+.plan-cal-pasado, .plan-cal-feriado { color: hsl(var(--tx3)); }
+.plan-cal-proxima td, .plan-cal-proxima .plan-cal-vacio { background: hsl(var(--tx)); color: hsl(var(--bg)); }
+.plan-cartas-traban { font-size: 19px; color: hsl(var(--tx2)); }
 .plan-out-table, .plan-seed-table { border-collapse: collapse; font-family: var(--font-text), monospace; font-variant-numeric: tabular-nums; }
 .plan-out-table td { padding: 0 14px 0 0; }
 .plan-out-table td + td { padding-left: 14px; border-left: 1px solid hsl(var(--border2)); }
@@ -4133,6 +4141,21 @@ html:root[data-season="halloween"] { --cursor-arrow: url("data:image/svg+xml,%3C
 @media (prefers-reduced-motion: reduce) {
   .arena-centro--choque, .arena-pop, .arena-ventaja { animation: none !important; }
   .arena-gana-a, .arena-gana-b { transform: none; }
+}
+
+/* ── Monigotes de AreaTrabajo: el muñeco de la Biblioteca y la carta que le pega ── */
+.monigote-pelea { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 760px) { .monigote-pelea { grid-template-columns: minmax(0, 1fr); } }
+.monigote-escena { position: relative; width: 100%; max-width: 300px; padding: 12px 0 0 56px; display: flex; justify-content: center; box-sizing: border-box; }
+.monigote-escena--ko { padding-bottom: 64px; }
+/* Cae hacia la izquierda (la carta ya no está) para no pisar la vida. */
+.monigote-escena .lib-dummy--ko > svg { animation-name: monigote-ko; }
+@keyframes monigote-ko { to { transform: rotate(-78deg) translateY(10px); } }
+.monigote-carta { position: absolute; left: 0; bottom: 8px; animation: monigote-tiro 520ms steps(6) both; }
+@keyframes monigote-tiro { 0% { transform: translate(-20px, 30px); opacity: 0; } 50% { transform: translate(0, 0); opacity: 1; } 75% { transform: translate(40px, -18px); } 100% { transform: translate(0, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .monigote-carta { animation: none !important; }
+  .monigote-escena .lib-dummy--ko > svg { transform: rotate(-78deg) translateY(10px); }
 }
 
 /* ── Muestra: el abanico de la presentación ── */

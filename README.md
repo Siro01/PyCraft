@@ -107,7 +107,7 @@ Cada alumno arma **un mazo de 6 cartas** en **AreaTrabajo**, un programa de su e
 - **Volver atrás**: se guarda una versión cada 10 minutos y antes de cualquier orden peligrosa (por ejemplo, un `DELETE` sin `WHERE`). Restaurar no toca los trofeos.
 - **Publicar**: con los pasos 1 a 9 hechos y el mazo cumpliendo las reglas, el mazo pasa a la muestra. Se puede volver a publicar.
 
-Las clases de los jefes 8 a 11 ya preparan el mazo en **Mi Reino** y en el **Patio**; las tres clases de proyecto se hacen en AreaTrabajo. El paso a paso de cada clase está en `plan_final.txt`, dentro del panel docente.
+Las clases de los jefes 8 a 11 ya preparan el mazo en **Mi Reino** y en el **Patio**; las tres clases de proyecto se hacen en AreaTrabajo. El paso a paso está en la Planificación, en **Las cartas, paso a paso** (antes del Arquitecto), con qué decir si se traban en cada paso.
 
 ## Herramientas del docente
 
@@ -123,8 +123,7 @@ El **panel docente** es un escritorio de PyCraft OS con un programa por tarea. A
 | **reinos.db** | Ver la base de Mi Reino de cada alumno y cada orden que guardó. |
 | **arena.exe** · **raid.exe** | Duelos y raids del aula. |
 | **test.exe** | Un alumno de prueba para revisar las PCs del taller sin usar datos reales. |
-| **plan.txt** | El Libro de Planificación: 28 clases con ejemplo, guiado y desafío por tema, o el ritmo de 1 jefe por clase. |
-| **plan_final.txt** | La guía del proyecto final, una página por clase: qué proyectar, qué hace el aula, qué tiene que quedar hecho y qué decir si se traban. |
+| **plan.txt** | El Libro de Planificación: 28 clases con ejemplo, guiado y desafío por tema, o el ritmo de 1 jefe por clase. Antes del Arquitecto, **Las cartas, paso a paso**: la guía del proyecto final. |
 | **areatrabajo.exe** | El proyecto final de cada alumno: en qué paso va, su mazo, sus dibujos y su código, y **volver atrás** una versión. También **Correr torneo** y **Exportar muestra**. |
 | **pistolero.exe** | La Mesa del Pistolero. |
 

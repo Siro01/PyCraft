@@ -42,7 +42,6 @@ Guía para las sesiones de Claude Code en este repo. Lo que hace la plataforma, 
 |---|---|
 | Jefes y ejercicios | `lib/game/bosses.ts`, `lib/game/challenges.ts` (Junior / Trainee / Senior por jefe) |
 | Planificación de clases | `lib/game/planificacion.ts` (28 clases + `PLAN_INTENSIVO`, 1 jefe por clase) |
-| Guía del proyecto final para el docente | `lib/game/cartas/plan-final.ts` → ventana `app/admin/windows/PlanFinalWindow.tsx` |
 | Ejecutar Python | `lib/game/executor/pyodide-runner.ts`: freno por tiempo, `input()`, `reino.db` de solo lectura, sondas |
 | Ejecutar SQL | `lib/game/executor/sql-runner.ts` (sql.js) |
 | Máquina `sql()` y `mi_reino()` (Python + SQL para chicos) | `MAQUINA_SQL` en `pyodide-runner.ts`; plan y pendientes en `PLAN-SQL-AMIGABLE.md` |
@@ -58,10 +57,11 @@ Guía para las sesiones de Claude Code en este repo. Lo que hace la plataforma, 
 | Reglas, motor de pelea, estrategias | `lib/game/cartas/reglas.ts` (una sola fuente de verdad: `REGLAS`) |
 | Balance | `lib/game/cartas/balance.ts` + `tests/cartas/balance.test.ts` (falla si se desbalancea) |
 | Guía de 10 pasos | `lib/game/cartas/guia.ts` (pasos, plantillas, cuándo está hecho cada uno) |
-| "Las cartas, paso a paso" (versión corta para el docente, en la Planificación antes del Arquitecto) | `lib/game/cartas/paso-a-paso.ts` → `CartasPage` en `components/game/planificacion/PlanBook.tsx` (`?cartas=1`) |
+| "Las cartas, paso a paso": la única guía del proyecto final para el docente, en la Planificación antes del Arquitecto | `lib/game/cartas/paso-a-paso.ts` (toma ejemplos y "si se traban" de los datos de `plan-final.ts`) → `CartasPage` en `components/game/planificacion/PlanBook.tsx` (`?cartas=1`) |
 | Tabla `cartas`, versiones, restaurar | `lib/game/cartas/mazo.ts` |
 | Guardado del proyecto y publicar | `lib/game/cartas/area-store.ts` |
 | Pruebas de `carta()`, `revisar()` y `elegir()` | `lib/game/cartas/sondas.ts` |
+| Monigotes (cierre de etapa, se pelean con consultas sobre el mazo propio; plan en `PLAN-MONIGOTES.md`) | `lib/game/cartas/monigotes.ts` → `components/game/area/MonigoteFight.tsx` (el dibujo es el muñeco de práctica de la Biblioteca: `DUMMY` en `components/game/biblioteca/LibrarySprites.tsx`) |
 | Paleta, frente, dorso y volteo | `lib/game/cartas/paleta.ts`, `plantillas-arte.ts` |
 | Mazos de la CPU | `lib/game/cartas/cpu.ts` |
 | Torneo y progreso por alumno | `lib/game/cartas/torneo.ts` |

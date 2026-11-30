@@ -7,7 +7,7 @@ import BossTopicIcon from '@/components/game/map/BossTopicIcon'
 import { sfx } from '@/lib/game/architect/sound'
 import { BOSSES, getBossById } from '@/lib/game/bosses'
 import { getPlanClase, PLAN_CLASES, PLAN_DURACION, PLAN_INTENSIVO, type PlanClase, type PlanEjercicio, type PlanIntensivo, type PlanLang, type PlanTema } from '@/lib/game/planificacion'
-import { AVISOS_CARTAS, MI_REINO_EXPLICADO, PASOS_CARTAS } from '@/lib/game/cartas/paso-a-paso'
+import { AVISOS_CARTAS, CALENDARIO_CARTAS, CLASES_CARTAS, DIAS_TURNO, MI_REINO_EXPLICADO, PASOS_CARTAS, diaCorto, type PasoCartas } from '@/lib/game/cartas/paso-a-paso'
 import { getTextZoom, setTextZoom, TEXT_ZOOM_DEFAULT } from '@/lib/storage/local-store'
 
 // El libro de Planificación del docente: página 0 es el índice, después una
@@ -351,7 +351,7 @@ function CartasEntrada({ onOpen }: { onOpen: () => void }) {
               </span>
             </span>
             <span className="plan-index-day-temas">
-              {PASOS_CARTAS.map((p) => <span key={p.titulo}>{p.titulo}</span>)}
+              {CLASES_CARTAS.map((c) => <span key={c.titulo}>{c.titulo}</span>)}
             </span>
             <span className="plan-index-count"><span>{PASOS_CARTAS.length} pasos</span></span>
           </button>
@@ -366,6 +366,83 @@ function BotonCartas({ onOpen }: { onOpen: () => void }) {
   return <button type="button" className="plan-tool" onClick={onOpen}>Antes: las cartas paso a paso</button>
 }
 
+/** Un paso del mazo; "Si se traban" queda escondido detrás de un botón chico. */
+function PasoCartasItem({ paso: p, n, sub }: { paso: PasoCartas; n: number; sub: string }) {
+  const [traban, setTraban] = useState(false)
+  return (
+    <li className="plan-v plan-v--1">
+      <div className="plan-v-head">
+        <span className="plan-v-num" aria-hidden>{n}</span>
+        <span className="plan-v-label">{p.titulo}</span>
+        <span className="plan-v-sub">{sub}</span>
+        <span style={{ flex: 1 }} />
+        {p.traban && (
+          <span className="plan-tools">
+            <button type="button" className="plan-tool" aria-pressed={traban} aria-expanded={traban} onClick={() => { sfx.click(); setTraban((o) => !o) }}>
+              Si se traban
+            </button>
+          </span>
+        )}
+      </div>
+      <div className="plan-v-body">
+        <p className="plan-pide"><Rich text={p.hacen} /></p>
+        {p.ejemplo && (
+          <>
+            <CodeBlock code={p.ejemplo.codigo} />
+            {p.ejemplo.nota && <p className="plan-cartas-nota"><Rich text={p.ejemplo.nota} /></p>}
+          </>
+        )}
+        <div className="plan-sale">
+          <span className="label-mono plan-sale-label">Listo</span>
+          <div className="plan-out plan-out--py"><Rich text={p.listo} /></div>
+        </div>
+        {traban && p.traban && (
+          <ul className="plan-cartas-reino plan-cartas-traban">
+            {p.traban.map((t) => <li key={t}><Rich text={t} /></li>)}
+          </ul>
+        )}
+      </div>
+    </li>
+  )
+}
+
+/** Calendario por turno: la próxima clase invertida, las que pasaron en gris. */
+function CalendarioCartas() {
+  // La fecha se lee recién en el navegador (así el HTML del servidor coincide).
+  const [hoy, setHoy] = useState<string | null>(null)
+  useEffect(() => {
+    const d = new Date()
+    setHoy(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)
+  }, [])
+  const proxima = hoy ? CALENDARIO_CARTAS.find((d) => d.fecha >= hoy && !d.feriado)?.fecha : undefined
+  const celda = (t: string | null) => (t ? t : <span className="plan-cal-vacio" aria-label="sin clase">—</span>)
+  return (
+    <section className="plan-tema" aria-label="Calendario">
+      <header className="plan-tema-head">
+        <h2>Calendario</h2>
+        <p className="plan-prepara">Mañana: {DIAS_TURNO.manana} · Tarde: {DIAS_TURNO.tarde}</p>
+      </header>
+      <table className="plan-cal">
+        <thead>
+          <tr><th className="label-mono">Día</th><th className="label-mono">Mañana</th><th className="label-mono">Tarde</th></tr>
+        </thead>
+        <tbody>
+          {CALENDARIO_CARTAS.map((d) => {
+            const clase = d.fecha === proxima ? 'plan-cal-proxima' : hoy && d.fecha < hoy ? 'plan-cal-pasado' : d.feriado ? 'plan-cal-feriado' : undefined
+            return (
+              <tr key={d.fecha} className={clase} aria-current={d.fecha === proxima ? 'date' : undefined}>
+                <td className="plan-cal-dia">{diaCorto(d.fecha)}</td>
+                <td>{celda(d.manana)}</td>
+                <td>{celda(d.tarde)}</td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
 function CartasPage({ ritmo, go }: { ritmo: Ritmo; go: (p: number) => void }) {
   const arq = getBossById('el-arquitecto')!
   return (
@@ -373,7 +450,7 @@ function CartasPage({ ritmo, go }: { ritmo: Ritmo; go: (p: number) => void }) {
       <div className="plan-top">
         <div className="plan-where">
           <h1 className="plan-where-title">Las cartas, paso a paso</h1>
-          <span className="plan-where-meta">Del jefe 8 a publicar el mazo · {PASOS_CARTAS.length} pasos</span>
+          <span className="plan-where-meta">Del jefe 8 a publicar el mazo · {CLASES_CARTAS.length} etapas · {PASOS_CARTAS.length} pasos</span>
         </div>
         <div className="plan-boss">
           <span>Antes de</span>
@@ -383,6 +460,8 @@ function CartasPage({ ritmo, go }: { ritmo: Ritmo; go: (p: number) => void }) {
       </div>
 
       <div className="plan-page plan-cartas repaso-wipe">
+        <CalendarioCartas />
+
         <section className="plan-tema" aria-label="Qué es Mi Reino">
           <header className="plan-tema-head"><h2>Qué es Mi Reino</h2></header>
           <ul className="plan-cartas-reino">
@@ -390,33 +469,20 @@ function CartasPage({ ritmo, go }: { ritmo: Ritmo; go: (p: number) => void }) {
           </ul>
         </section>
 
-        <section className="plan-tema" aria-label="Los pasos">
-          <header className="plan-tema-head"><h2>Qué hacen los chicos</h2></header>
-          <ol className="plan-versions plan-cartas-pasos">
-            {PASOS_CARTAS.map((p, i) => (
-              <li key={p.titulo} className="plan-v plan-v--1">
-                <div className="plan-v-head">
-                  <span className="plan-v-num" aria-hidden>{i + 1}</span>
-                  <span className="plan-v-label">{p.titulo}</span>
-                  <span className="plan-v-sub">{p.donde} · {p.cuando}</span>
-                </div>
-                <div className="plan-v-body">
-                  <p className="plan-pide"><Rich text={p.hacen} /></p>
-                  {p.ejemplo && (
-                    <>
-                      <CodeBlock code={p.ejemplo.codigo} />
-                      {p.ejemplo.nota && <p className="plan-cartas-nota"><Rich text={p.ejemplo.nota} /></p>}
-                    </>
-                  )}
-                  <div className="plan-sale">
-                    <span className="label-mono plan-sale-label">Listo</span>
-                    <div className="plan-out plan-out--py"><Rich text={p.listo} /></div>
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
+        {CLASES_CARTAS.map((clase) => (
+          <section key={clase.titulo} className="plan-tema" aria-label={clase.titulo}>
+            <header className="plan-tema-head">
+              <h2>{clase.titulo}</h2>
+              <p className="plan-prepara">{clase.meta}</p>
+            </header>
+            <ol className="plan-versions plan-cartas-pasos">
+              {clase.pasos.map((p) => (
+                <PasoCartasItem key={p.titulo} paso={p} n={PASOS_CARTAS.indexOf(p) + 1}
+                  sub={p.cuando === clase.titulo ? p.donde : `${p.donde} · ${p.cuando}`} />
+              ))}
+            </ol>
+          </section>
+        ))}
 
         <aside className="plan-note" aria-label="Para tener en cuenta">
           <div className="plan-v-head"><span className="plan-note-label">Para tener en cuenta</span></div>

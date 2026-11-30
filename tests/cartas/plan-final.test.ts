@@ -3,7 +3,7 @@ import initSqlJs from 'sql.js'
 import { PLAN_FINAL, paginaDeHoy } from '@/lib/game/cartas/plan-final'
 import { sqlTablasReglas, validarMazo, type Fila } from '@/lib/game/cartas/reglas'
 
-// Lo que se proyecta en PLAN_FINAL.TXT tiene que andar: corrido en orden, el
+// Los ejemplos del proyecto final (plan-final.ts) tienen que andar: corrido en orden, el
 // SQL de las páginas arma el mazo de ejemplo, que pasa por una carta rota y
 // por el presupuesto pasado, y queda válido después del Proyecto 1.
 
@@ -12,7 +12,7 @@ const filas = (db: import('sql.js').Database): Fila[] => {
   return r ? r.values.map((v) => Object.fromEntries(r.columns.map((c, i) => [c, v[i]]))) : []
 }
 
-describe('PLAN_FINAL.TXT', () => {
+describe('plan-final (datos de la guía de cartas)', () => {
   it('las fechas van en orden y la tarde nunca va antes que la mañana', () => {
     for (let i = 1; i < PLAN_FINAL.length; i++) expect(PLAN_FINAL[i].manana >= PLAN_FINAL[i - 1].manana, PLAN_FINAL[i].id).toBe(true)
     for (const p of PLAN_FINAL) expect(p.tarde >= p.manana, p.id).toBe(true)
