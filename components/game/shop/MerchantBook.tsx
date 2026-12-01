@@ -8,6 +8,9 @@ import type { OwnedShopItem, ShopItem } from '@/types'
 import { ItemSprite, itemSpriteKey } from '@/components/game/items/ItemSprites'
 import { MercaderPortrait } from './MercaderPortrait'
 import { ShopGlyph } from './ShopIcons'
+import AvatarPixel from '@/components/game/avatar/AvatarPixel'
+import { avatarDeEjemplo, avatarVacioDibujo, type AvatarDatos } from '@/lib/game/avatar/avatar'
+import { ANIMACIONES_AVATAR } from '@/lib/game/avatar/animaciones'
 
 const jersey = 'var(--font-jersey), monospace'
 const vt = 'var(--font-text), monospace'
@@ -16,6 +19,7 @@ const TABS = [
   { id: 'perk', label: 'Ítems' },
   { id: 'sticker', label: 'Stickers' },
   { id: 'titulo', label: 'Títulos' },
+  { id: 'avatar', label: 'Avatar' },
   { id: 'collectibles', label: 'Mis stickers' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
@@ -33,6 +37,10 @@ interface Props {
   onToggleCustomize: (id: string | null) => void
   colorways: { label: string; value: string }[]
   onSetColorway: (id: string, value: string) => void
+  /** La solapa Avatar aparece cuando el docente prende las animaciones de Mi Avatar. */
+  avatarTab?: boolean
+  /** El avatar del alumno, para ver la animación puesta antes de comprarla. */
+  avatar?: AvatarDatos | null
 }
 
 // Tienda en lenguaje PyCraft OS: una línea del Mercader, solapas, una lista
@@ -42,8 +50,9 @@ interface Props {
 // lista nunca gasta diamantes. Teclado: ↑↓ elige, Enter compra.
 export default function MerchantBook({
   dialogueLines, catalog, ownedIds, ownedStickers, level, diamonds,
-  onBuy, customizingId, onToggleCustomize, colorways, onSetColorway,
+  onBuy, customizingId, onToggleCustomize, colorways, onSetColorway, avatarTab = false, avatar = null,
 }: Props) {
+  const tabs = TABS.filter((t) => t.id !== 'avatar' || avatarTab)
   const [tab, setTab] = useState<TabId>('perk')
   const [selected, setSelected] = useState(0)
   const [flash, setFlash] = useState<{ id: string; ok: boolean } | null>(null)
@@ -102,7 +111,7 @@ export default function MerchantBook({
 
       {/* Solapas */}
       <div className="flex gap-0" role="tablist" aria-label="Secciones de la tienda" style={{ marginTop: 10 }}>
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
@@ -152,7 +161,9 @@ export default function MerchantBook({
                   }}
                 >
                   <span className="flex items-center justify-center shrink-0" style={{ width: 28, height: 28, opacity: locked ? 0.4 : 1, background: isSel ? 'hsl(var(--bg))' : 'transparent' }}>
-                    {sprite
+                    {item.category === 'avatar'
+                      ? <AvatarPixel avatar={avatarParaVer(avatar)} size={22} animado={false} />
+                      : sprite
                       ? <ItemSprite sprite={sprite} size={24} />
                       : <ShopGlyph glyph={item.glyph} size={16} color={isSel ? 'hsl(var(--bg))' : 'hsl(var(--accent))'} />}
                   </span>
@@ -214,6 +225,7 @@ export default function MerchantBook({
             diamonds={diamonds}
             flash={flash?.id === shown.id ? flash.ok : null}
             onBuy={() => buy(shown)}
+            avatar={avatar}
           />
         )}
       </div>
@@ -231,9 +243,14 @@ interface ShowcaseProps {
   diamonds: number
   flash: boolean | null
   onBuy: () => void
+  avatar?: AvatarDatos | null
 }
 
-function Showcase({ item, owned, level, diamonds, flash, onBuy }: ShowcaseProps) {
+/** Sin dibujo propio todavía, la vista previa usa una plantilla. */
+const avatarParaVer = (a: AvatarDatos | null | undefined) => (avatarVacioDibujo(a) ? avatarDeEjemplo(0) : a!)
+const animacionDeItem = (id: string) => ANIMACIONES_AVATAR.find((a) => a.shopId === id)?.id
+
+function Showcase({ item, owned, level, diamonds, flash, onBuy, avatar }: ShowcaseProps) {
   const sprite = itemSpriteKey(item.glyph)
   const locked = level < item.level
   const affordable = diamonds >= item.price
@@ -255,7 +272,9 @@ function Showcase({ item, owned, level, diamonds, flash, onBuy }: ShowcaseProps)
       style={{ borderTop: '2px solid hsl(var(--tx))', borderLeft: '2px solid hsl(var(--tx))', marginTop: -2, marginLeft: -2 }}
     >
       <div className={flash ? 'item-use-pop' : undefined} style={{ padding: '8px 0', opacity: locked ? 0.35 : 1 }}>
-        {sprite
+        {item.category === 'avatar'
+          ? <AvatarPixel avatar={avatarParaVer(avatar)} size={96} animacion={animacionDeItem(item.id)} />
+          : sprite
           ? <ItemSprite sprite={sprite} size={96} animated={!locked} />
           : <ShopGlyph glyph={item.glyph} size={60} color="hsl(var(--accent))" />}
       </div>

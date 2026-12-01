@@ -5,6 +5,7 @@
 
 import type { ShopItem } from '@/types'
 import { CHEST_STICKER_ITEMS } from './chest-stickers'
+import { ANIMACIONES_AVATAR } from './avatar/animaciones'
 
 /** Diamantes que otorga derrotar un jefe — un lifetime de 14 jefes da 280. */
 export const DIAMONDS_PER_BOSS = 20
@@ -41,6 +42,11 @@ export const MERCADER_ITEM_QUIPS: Record<string, string> = {
   'estandarte-brasa': 'Rojo como el pañuelo de cierto pistolero.',
   'estandarte-jade': 'Verde como el veneno de la Polilla. Lindo, ¿no?',
   'estandarte-oro': 'Dorado. Para los que no tienen miedo de que los vean llegar.',
+  'avatar-anim-rebote': 'Le puse resortes. No me preguntes de dónde los saqué.',
+  'avatar-anim-temblor': 'Un error de pantalla, pero a propósito. Queda bien.',
+  'avatar-anim-chispas': 'Brillitos. Los chicos los aman, los adultos disimulan.',
+  'avatar-anim-aura': 'Una luz que late. Como si supieras algo que los demás no.',
+  'avatar-anim-orbita': 'Ese píxel da vueltas desde antes de que llegaras. No para nunca.',
 }
 
 // Precios y niveles siguen los tramos de planificacion/items.md: el techo de
@@ -307,6 +313,15 @@ export const SHOP_CATALOG: ShopItem[] = [
     name: 'Estandarte Dorado', description: 'Si armás una raid, tu equipo pelea bajo este color.',
     level: 6, price: 60, glyph: 'item:estandarte',
   },
+
+  // ── Animaciones para Mi Avatar (solo cambian cómo se mueve el dibujo) ────
+  // Salen de lib/game/avatar/animaciones.ts; la solapa aparece cuando el
+  // docente prende "Animaciones" en avatares.exe.
+  ...ANIMACIONES_AVATAR.filter((a) => a.shopId).map((a): ShopItem => ({
+    id: a.shopId!, category: 'avatar',
+    name: `Animación: ${a.nombre}`, description: `${a.detalle} Para tu avatar.`,
+    level: 1, price: a.precio ?? 20, glyph: 'avatar',
+  })),
 
   // ── Stickers de cofre: no se venden, se encuentran explorando el mapa ────
   ...CHEST_STICKER_ITEMS,

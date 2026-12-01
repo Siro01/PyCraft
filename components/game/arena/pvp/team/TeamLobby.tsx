@@ -1,5 +1,7 @@
 'use client'
 
+import AvatarPixel from '@/components/game/avatar/AvatarPixel'
+import { useAvatares } from '@/components/game/avatar/useAvatar'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { ICON_CHECK, PixelBitmap } from '@/components/game/architect/desktop/PixelBitmap'
@@ -264,6 +266,7 @@ function RoomBoard({ room, meId, onSeat, busy }: { room: RoomView; meId: string;
 }
 
 function Seat({ seat, me, onSit, busy }: { seat?: RoomSeatView; me: boolean; onSit: () => void; busy: boolean }) {
+  const avatares = useAvatares([seat?.userId])
   if (!seat) {
     return (
       <button type="button" className="room-seat room-seat--free" onClick={onSit} disabled={busy} aria-label="Lugar libre: sentarme">
@@ -273,6 +276,7 @@ function Seat({ seat, me, onSit, busy }: { seat?: RoomSeatView; me: boolean; onS
   }
   return (
     <div className={`room-seat${me ? ' room-seat--me' : ''}${seat.ready ? ' room-seat--ready' : ''}`}>
+      <AvatarPixel avatar={avatares.get(seat.userId)} size={24} />
       <span className="room-seat-name">{seat.username}</span>
       {seat.role === 'docente' && <span className="arena-label">docente</span>}
       {seat.ready && <span className="room-seat-check" aria-label="listo"><PixelBitmap rows={ICON_CHECK} scale={3} /></span>}

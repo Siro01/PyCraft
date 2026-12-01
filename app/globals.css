@@ -1536,6 +1536,62 @@ button.sys-row:hover, .sys-row--hover:hover { background: hsl(var(--surface2)); 
   }
 }
 
+/* ── Mi Avatar: animaciones livianas, por pasos (components/game/avatar/AvatarPixel.tsx) ──
+   --apx = un píxel del dibujo. --avatar-luz / --avatar-chispa salen de la paleta fija de las cartas. */
+.avatar-pix { position: relative; display: inline-block; flex-shrink: 0; line-height: 0; vertical-align: middle; }
+.avatar-cuerpo, .avatar-c1, .avatar-c2 { position: absolute; inset: 0; }
+.avatar-c2 { opacity: 0; }
+.avatar-anim-flotar .avatar-cuerpo   { animation: avatar-flotar 1.8s step-end infinite; }
+.avatar-anim-respirar .avatar-cuerpo { animation: avatar-respirar 2.4s step-end infinite; transform-origin: 50% 100%; }
+.avatar-anim-parpadeo .avatar-c1     { animation: avatar-cuadro1 3.2s step-end infinite; }
+.avatar-anim-parpadeo .avatar-c2     { animation: avatar-cuadro2 3.2s step-end infinite; }
+.avatar-anim-rebote .avatar-cuerpo   { animation: avatar-rebote 1.2s step-end infinite; transform-origin: 50% 100%; }
+.avatar-anim-temblor .avatar-cuerpo  { animation: avatar-temblor 3s step-end infinite; }
+.avatar-anim-aura .avatar-cuerpo     { animation: avatar-aura 1.6s step-end infinite; }
+.avatar-chispa { position: absolute; width: calc(var(--apx) * 1.5); height: calc(var(--apx) * 1.5); background: var(--avatar-chispa); opacity: 0; animation: avatar-chispa 1.8s step-end infinite; }
+.avatar-chispa:nth-of-type(1) { top: calc(var(--apx) * -1); right: calc(var(--apx) * -1); }
+.avatar-chispa:nth-of-type(2) { bottom: calc(var(--apx) * 2); left: calc(var(--apx) * -2); animation-delay: -0.6s; }
+.avatar-chispa:nth-of-type(3) { top: calc(var(--apx) * 5); right: calc(var(--apx) * -2.5); animation-delay: -1.2s; }
+.avatar-orbita { position: absolute; inset: calc(var(--apx) * -2); animation: avatar-orbita 2.4s steps(8) infinite; }
+.avatar-orbita > i { position: absolute; top: 0; left: calc(50% - var(--apx)); width: calc(var(--apx) * 2); height: calc(var(--apx) * 2); background: var(--avatar-luz); }
+
+@keyframes avatar-flotar   { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--apx) * -1)); } }
+@keyframes avatar-respirar { 0%, 100% { transform: scale(1, 1); } 55% { transform: scale(1, 1.0625); } 80% { transform: scale(1, 1); } }
+@keyframes avatar-cuadro1  { 0%, 100% { opacity: 1; } 84% { opacity: 0; } 92% { opacity: 1; } }
+@keyframes avatar-cuadro2  { 0%, 100% { opacity: 0; } 84% { opacity: 1; } 92% { opacity: 0; } }
+@keyframes avatar-rebote {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(calc(var(--apx) * -2)); }
+  30% { transform: translateY(calc(var(--apx) * -3)); }
+  45% { transform: translateY(calc(var(--apx) * -2)); }
+  60% { transform: translateY(0) scale(1.06, 0.92); }
+  72% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes avatar-temblor {
+  0%, 100% { transform: translateX(0); }
+  80% { transform: translateX(calc(var(--apx) * -1)); }
+  84% { transform: translateX(var(--apx)); }
+  88% { transform: translateX(calc(var(--apx) * -1)); }
+  92% { transform: translateX(0); }
+}
+@keyframes avatar-aura {
+  0%, 100% { filter: none; }
+  50% { filter: drop-shadow(var(--apx) 0 0 var(--avatar-luz)) drop-shadow(calc(var(--apx) * -1) 0 0 var(--avatar-luz)) drop-shadow(0 var(--apx) 0 var(--avatar-luz)) drop-shadow(0 calc(var(--apx) * -1) 0 var(--avatar-luz)); }
+}
+@keyframes avatar-chispa  { 0%, 100% { opacity: 0; } 20% { opacity: 1; } 35% { opacity: 0; } }
+@keyframes avatar-orbita  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* Un brillito en la herramienta recién habilitada por el docente (hasta que la toca). */
+.avatar-nuevo { position: relative; }
+.avatar-nuevo::after { content: ''; position: absolute; top: -3px; right: -3px; width: 6px; height: 6px; background: hsl(var(--accent)); animation: avatar-chispa 1.4s step-end infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-pix *, .avatar-nuevo::after { animation: none !important; }
+  .avatar-c1 { opacity: 1 !important; }
+  .avatar-c2, .avatar-chispa, .avatar-orbita { display: none; }
+  .avatar-nuevo::after { opacity: 1; }
+}
+
 /* INVENTARIO.PY — filas de ítems y prompt */
 .inv-row { transition: background-color 0.12s ease-out; }
 .inv-row:hover { background: hsl(var(--surface2)) !important; }

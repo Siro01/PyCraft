@@ -1,5 +1,7 @@
 'use client'
 
+import AvatarPixel from '@/components/game/avatar/AvatarPixel'
+import { useAvatares } from '@/components/game/avatar/useAvatar'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import BattleConsole, { type BattleResult } from '@/components/game/arena/BattleConsole'
 import PatoDebugWindow from '@/components/game/items/PatoDebugWindow'
@@ -336,6 +338,7 @@ function TeamBlock({ team, room, meId, now, typing, bubbles, targetId = null, on
   targetId?: string | null; onTarget?: (id: string) => void
 }) {
   const seats = room.seats.filter((s) => s.team === team).sort((a, b) => a.slot - b.slot)
+  const avatares = useAvatares(seats.map((s) => s.userId))
   const total = solvedBy(room.tasks, team)
   const won = room.winnerTeam === team
   return (
@@ -353,6 +356,7 @@ function TeamBlock({ team, room, meId, now, typing, bubbles, targetId = null, on
         const name = (
           <>
             {isTarget && <Crosshair />}
+            <AvatarPixel avatar={avatares.get(s.userId)} size={22} />
             <span className="tplayer-name">{s.username}</span>
             {s.userId === meId && <span className="arena-label">vos</span>}
             {s.role === 'docente' && <span className="arena-label">docente</span>}

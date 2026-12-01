@@ -1,5 +1,7 @@
 'use client'
 
+import AvatarPixel from '@/components/game/avatar/AvatarPixel'
+import { useAvatares } from '@/components/game/avatar/useAvatar'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { RealtimeChannel } from '@supabase/supabase-js'
@@ -244,6 +246,9 @@ export default function ArenaApp({ me, aulaId, aulaName, aulas, roster, myDefeat
   // Alguno de los cuatro ya armó la revancha: yo ya estoy sentado en mi lugar.
   const rematchReady = !!teamEnd && team.mine?.status === 'lobby' && team.mine.id !== teamEnd.id
   const goToRematch = () => { setTeamEnd(null); setTeamEndTransport(null); setMode('2v2') }
+  // Mi Avatar al lado de cada nombre del lobby (los ocultos por el docente no llegan).
+  const avatares = useAvatares(people.map((p) => p.id))
+
   if (teamDuel && teamTransport) {
     return (
       <TeamDuel
@@ -398,6 +403,7 @@ export default function ArenaApp({ me, aulaId, aulaName, aulas, roster, myDefeat
                     <div key={p.id} className={selected ? 'lobby-pick lobby-pick--on' : 'lobby-pick'}>
                       <button type="button" className="lobby-row" aria-expanded={selected} onClick={() => pickRival(p.id)}>
                         <span className="lobby-dot lobby-dot--on" aria-hidden />
+                        <AvatarPixel avatar={avatares.get(p.id)} size={22} />
                         <span className="lobby-name">{p.username}</span>
                         <span className="lobby-row-cta" aria-hidden>{selected ? 'cerrar' : 'retar ▸'}</span>
                       </button>
@@ -445,6 +451,7 @@ export default function ArenaApp({ me, aulaId, aulaName, aulas, roster, myDefeat
                 {busyNow.map((p) => (
                   <div key={p.id} className="lobby-row lobby-row--off">
                     <span className="lobby-dot lobby-dot--busy" aria-hidden />
+                    <AvatarPixel avatar={avatares.get(p.id)} size={22} animado={false} />
                     <span className="lobby-name">{p.username}</span>
                     <span className="lobby-row-cta">en duelo</span>
                   </div>

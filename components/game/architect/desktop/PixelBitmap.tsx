@@ -515,6 +515,24 @@ export const ICON_MESA: Bitmap = [
 ]
 
 /** Traspaso en Mañana vs Tarde: una cara con las manos tapando los ojos ("el otro equipo no mira"). */
+/** avatares.exe: un retrato pixel en su marco. */
+export const ICON_AVATAR: Bitmap = [
+  '################',
+  '#bbbbbbbbbbbbbb#',
+  '#bbbb######bbbb#',
+  '#bbb#oooooo#bbb#',
+  '#bb#oooooooo#bb#',
+  '#bb#o##oo##o#bb#',
+  '#bb#oooooooo#bb#',
+  '#bb#ooaaaaoo#bb#',
+  '#bbb#oooooo#bbb#',
+  '#bbbb######bbbb#',
+  '#bb##aaaaaa##bb#',
+  '#b#aaaaaaaaaa#b#',
+  '#b#aaaaaaaaaa#b#',
+  '################',
+]
+
 export const ICON_OJOS: Bitmap = [
   '....########....',
   '..##oooooooo##..',

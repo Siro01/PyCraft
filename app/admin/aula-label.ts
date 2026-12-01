@@ -10,6 +10,10 @@ export interface AdminAula {
   arena_enabled?: boolean | null
   /** AreaTrabajo (proyecto final) abierta para esta aula (migración 020; sin la columna, cerrada). */
   areatrabajo_habilitada?: boolean | null
+  /** Mi Avatar abierto para esta aula (migración 021; sin la columna, cerrado). */
+  avatar_habilitado?: boolean | null
+  /** Herramientas de Mi Avatar que ven (además de lápiz y goma). */
+  avatar_herramientas?: string[] | null
 }
 
 const TURNO: Record<string, string> = { 'mañana': 'Mañana', 'tarde': 'Tarde', 'otro': 'Otro' }

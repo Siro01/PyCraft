@@ -28,7 +28,7 @@ const vt = 'var(--font-text), monospace'
 
 type Parte = 'frente' | 'dorso' | 'volteo'
 
-const HERRAMIENTAS: { id: Herramienta; nombre: string; ayuda: string; icono: Bitmap }[] = [
+export const HERRAMIENTAS: { id: Herramienta; nombre: string; ayuda: string; icono: Bitmap }[] = [
   { id: 'lapiz', nombre: 'Lápiz', ayuda: 'Pinta con el color elegido', icono: ICON_LAPIZ },
   { id: 'goma', nombre: 'Goma', ayuda: 'Borra (también con clic derecho)', icono: ICON_GOMA },
   { id: 'balde', nombre: 'Balde', ayuda: 'Rellena una zona del mismo color', icono: ICON_BALDE },
@@ -37,7 +37,7 @@ const HERRAMIENTAS: { id: Herramienta; nombre: string; ayuda: string; icono: Bit
   { id: 'luz', nombre: 'Luz', ayuda: 'Aclara un tono el color que tocás', icono: ICON_LUZ },
 ]
 
-const ESPEJOS: { id: Espejo; nombre: string; icono: Bitmap }[] = [
+export const ESPEJOS: { id: Espejo; nombre: string; icono: Bitmap }[] = [
   { id: 'ninguno', nombre: 'Sin espejo', icono: ICON_SIN_ESPEJO },
   { id: 'horizontal', nombre: 'Espejo izquierda ↔ derecha', icono: ICON_ESPEJO_H },
   { id: 'vertical', nombre: 'Espejo arriba ↕ abajo', icono: ICON_ESPEJO_V },
@@ -45,7 +45,7 @@ const ESPEJOS: { id: Espejo; nombre: string; icono: Bitmap }[] = [
 ]
 
 /** Botón chico con un ícono pixel; el nombre va en el title y el aria-label. */
-function BotonIcono({ icono, nombre, activo, onClick }: { icono: Bitmap; nombre: string; activo?: boolean; onClick: () => void }) {
+export function BotonIcono({ icono, nombre, activo, onClick }: { icono: Bitmap; nombre: string; activo?: boolean; onClick: () => void }) {
   return (
     <button type="button" className="sys-tool sys-tool--icono" aria-pressed={activo} aria-label={nombre} title={nombre} onClick={onClick} style={{ minWidth: 38, minHeight: 36 }}>
       <PixelBitmap rows={icono} scale={2} ink="currentColor" />
@@ -66,7 +66,7 @@ function Fila_({ titulo, children }: { titulo: string; children: ReactNode }) {
   )
 }
 
-function Muestra({ hex, activo, onClick, titulo, size = 20 }: { hex: string | null; activo: boolean; onClick: () => void; titulo: string; size?: number }) {
+export function Muestra({ hex, activo, onClick, titulo, size = 20 }: { hex: string | null; activo: boolean; onClick: () => void; titulo: string; size?: number }) {
   return (
     <button
       type="button"

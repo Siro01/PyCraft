@@ -16,6 +16,7 @@ import { canSpendDiamonds } from '@/lib/storage/cloud-sync'
 import type { OwnedShopItem, ShopItem } from '@/types'
 import { ShopGlyph } from './ShopIcons'
 import MerchantBook from './MerchantBook'
+import { useMiAvatar } from '@/components/game/avatar/useAvatar'
 import { MercaderPortrait } from './MercaderPortrait'
 
 const jersey = 'var(--font-jersey), monospace'
@@ -49,6 +50,8 @@ interface Props {
 }
 
 export default function ShopApp({ totalDefeated, username, battleNear = false, unlocked = true, preview, adminView = false }: Props) {
+  // Mi Avatar: la solapa de animaciones aparece cuando el docente las prende.
+  const miAvatar = useMiAvatar()
   const [loaded, setLoaded] = useState(false)
   const [level, setLevel] = useState(1)
   const [, setBonusTick] = useState(0)
@@ -227,6 +230,8 @@ export default function ShopApp({ totalDefeated, username, battleNear = false, u
             onToggleCustomize={setCustomizing}
             colorways={STICKER_COLORWAYS}
             onSetColorway={handleSetColorway}
+            avatarTab={miAvatar.abierto && miAvatar.herramientas.includes('animaciones')}
+            avatar={miAvatar.avatar}
           />
         </AppWindow>
       </div>

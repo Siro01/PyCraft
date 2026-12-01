@@ -1,5 +1,8 @@
 'use client'
 
+import AvatarPixel from '@/components/game/avatar/AvatarPixel'
+import { useAvatares } from '@/components/game/avatar/useAvatar'
+import type { AvatarDatos } from '@/lib/game/avatar/avatar'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import BattleConsole, { type BattleResult } from '@/components/game/arena/BattleConsole'
 import PatoDebugWindow from '@/components/game/items/PatoDebugWindow'
@@ -128,6 +131,7 @@ function DuelView({ sandbox = false, initial, transport: given, onExit, onRematc
 
   const meId = match?.me.id ?? ''
   const rivalId = match?.rival.id ?? ''
+  const avatares = useAvatares([meId, rivalId])
   const rivalName = match?.rival.username ?? 'rival'
   const [rivalTypingUntil, setRivalTypingUntil] = useState(0)
 
@@ -251,9 +255,9 @@ function DuelView({ sandbox = false, initial, transport: given, onExit, onRematc
           </div>
           {lastMinute && <div className="arena-num">¡último minuto!</div>}
 
-          <Player label="vos" name={match.me.username} progress={match.me.progress} hurt={hit} />
+          <Player label="vos" avatar={avatares.get(meId)} name={match.me.username} progress={match.me.progress} hurt={hit} />
           <div className="duel-vs">vs</div>
-          <Player rival label="rival" name={rivalName} progress={match.rival.progress} typing={rivalTyping && phase === 'fight'} />
+          <Player rival label="rival" avatar={avatares.get(rivalId)} name={rivalName} progress={match.rival.progress} typing={rivalTyping && phase === 'fight'} />
           {rivalSolved && now < rivalSolved.until && phase === 'fight' && (
             <div className="duel-rival-solved" role="status">
               {rivalName} resolvió el {rivalSolved.n} de {ARENA_EXERCISES}
@@ -346,11 +350,12 @@ function DuelView({ sandbox = false, initial, transport: given, onExit, onRematc
 
 // ─── Piezas ────────────────────────────────────────────────────────────────
 
-function Player({ label, name, progress, rival = false, typing = false, hurt = false }: { label: string; name: string; progress: number; rival?: boolean; typing?: boolean; hurt?: boolean }) {
+function Player({ label, name, progress, rival = false, typing = false, hurt = false, avatar }: { label: string; name: string; progress: number; rival?: boolean; typing?: boolean; hurt?: boolean; avatar?: AvatarDatos }) {
   return (
     <div className={`duel-player${rival ? ' duel-player--rival' : ''}${hurt ? ' arena-player--hurt' : ''}`}>
       <div className="duel-player-head">
         <span className="arena-label">{label}</span>
+        <AvatarPixel avatar={avatar} size={28} />
         <span className="duel-player-name">{name}</span>
         {typing && <span className="arena-num duel-typing">escribiendo…</span>}
       </div>

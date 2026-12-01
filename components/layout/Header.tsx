@@ -6,6 +6,8 @@ import { useState, useEffect } from 'react'
 import { sfx, isMuted, setMuted } from '@/lib/game/architect/sound'
 import { isLocalMode } from '@/lib/local-mode'
 import { clearLocalUser, getLocalUser } from '@/lib/storage/local-store'
+import AvatarPixel from '@/components/game/avatar/AvatarPixel'
+import { useMiAvatar } from '@/components/game/avatar/useAvatar'
 
 interface HeaderProps {
   username?: string
@@ -42,6 +44,8 @@ export default function Header({ username: usernameProp, role: roleProp }: Heade
   }, [usernameProp])
   const username = usernameProp ?? who.username
   const role = roleProp ?? who.role
+  // Mi Avatar: el dibujo al lado del nombre; lleva a /avatar si el docente lo abrió.
+  const miAvatar = useMiAvatar(!!username)
   const THEMES = ['dark', 'red', 'light'] as const
   type Theme = typeof THEMES[number]
   const [theme, setTheme] = useState<Theme>('dark')
@@ -129,6 +133,13 @@ export default function Header({ username: usernameProp, role: roleProp }: Heade
           {username && (
             <div className="hidden sm:flex items-center gap-2">
               <span className="status-dot active" />
+              {miAvatar.abierto ? (
+                <Link href="/avatar" title="Mi Avatar" aria-label="Mi Avatar" className="flex items-center">
+                  <AvatarPixel avatar={miAvatar.avatar} size={24} placeholder />
+                </Link>
+              ) : (
+                <AvatarPixel avatar={miAvatar.avatar} size={24} />
+              )}
               <span style={{ fontFamily: 'var(--font-text), monospace', fontSize: 18, color: 'hsl(var(--tx2))' }}>{username}</span>
             </div>
           )}

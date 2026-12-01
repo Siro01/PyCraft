@@ -1,5 +1,7 @@
 'use client'
 
+import AvatarPixel from '@/components/game/avatar/AvatarPixel'
+import { useAvatares } from '@/components/game/avatar/useAvatar'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Diamonds } from '@/components/ui/DiamondIcon'
@@ -67,6 +69,7 @@ export default function SecretRaidLobby() {
   }
 
   const unlocked = !!st && (st.isAdmin || st.defeated >= RAID_UNLOCK_DEFEATED)
+  const avatares = useAvatares(st?.raids.flatMap((r) => r.members.map((m) => m.id)) ?? [])
 
   return (
     <div className="secret-arena raid-lobby" style={{ ...DARK_VARS, colorScheme: 'dark' }}>
@@ -119,7 +122,7 @@ export default function SecretRaidLobby() {
                         <b style={{ color: boss?.color }}>{boss?.name ?? r.bossId}</b>
                         <span>{r.status === 'lobby' ? 'armando equipo' : 'peleando'} · líder {leader?.username ?? '¿?'}</span>
                         <span className="raid-members">
-                          {alumnos.map((m) => <em key={m.id}>{m.username}{m.title ? <small> · {m.title}</small> : null}</em>)}
+                          {alumnos.map((m) => <em key={m.id}><AvatarPixel avatar={avatares.get(m.id)} size={18} animado={false} style={{ marginRight: 4 }} />{m.username}{m.title ? <small> · {m.title}</small> : null}</em>)}
                           {r.members.some((m) => m.role === 'docente') && <em className="is-teacher">+ docente</em>}
                         </span>
                       </div>

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { PixelBitmap, ICON_FOLDER, ICON_TEAM_SHIELD, ICON_TERMINAL, ICON_SWORDS, ICON_RAID, ICON_KEYS, ICON_FILE, ICON_WANTED, ICON_BIN, ICON_BIN_OPEN, ICON_MESA } from '@/components/game/architect/desktop/PixelBitmap'
+import { PixelBitmap, ICON_FOLDER, ICON_TEAM_SHIELD, ICON_TERMINAL, ICON_SWORDS, ICON_RAID, ICON_KEYS, ICON_FILE, ICON_WANTED, ICON_BIN, ICON_BIN_OPEN, ICON_MESA, ICON_AVATAR } from '@/components/game/architect/desktop/PixelBitmap'
 import { PlaceNode } from '@/components/game/map/MapNodeIcon'
 import { IconSkull, IconSigma } from '@/components/ui/PixelIcons'
 import AdminDesktop, { type DeskProgram } from '@/components/admin/os/AdminDesktop'
@@ -25,6 +25,7 @@ import ArenaWindow from './windows/ArenaWindow'
 import RaidWindow from './windows/RaidWindow'
 import TestWindow from './windows/TestWindow'
 import AreaTrabajoWindow from './windows/AreaTrabajoWindow'
+import AvataresWindow from './windows/AvataresWindow'
 import { aulaHorario, type AdminAula } from './aula-label'
 import { TEST_USERNAME } from '@/lib/test-student/constants'
 import { REPASOS } from '@/lib/game/repasos'
@@ -66,7 +67,7 @@ const TURNO_LABEL: Record<string, string> = {
   'otro': 'Otro',
 }
 
-type WinId = 'jefes' | 'aulas' | 'alumnos' | 'repasos' | 'ejercicios' | 'stats' | 'reinos' | 'arena' | 'raid' | 'test' | 'planificacion' | 'areatrabajo' | 'pistolero'
+type WinId = 'jefes' | 'aulas' | 'alumnos' | 'repasos' | 'ejercicios' | 'stats' | 'reinos' | 'arena' | 'raid' | 'test' | 'planificacion' | 'areatrabajo' | 'avatares' | 'pistolero'
 
 /** Glifo de 8×8 de PixelIcons en la misma caja de 48px que `mapa.exe` del alumno. */
 function Boxed({ children }: { children: React.ReactNode }) {
@@ -123,6 +124,7 @@ export default function AdminPanel({ bosses, bossEnabledMap, students: initialSt
   const [raidStatus, sayRaid] = useStatus()
   const [testStatus, sayTest] = useStatus()
   const [areaStatus, sayArea] = useStatus()
+  const [avataresStatus, sayAvatares] = useStatus()
   const [ask, confirmNode] = useSysConfirm()
 
   const isTierEnabled = (id: string, tier: ChallengeTier) =>
@@ -449,6 +451,10 @@ export default function AdminPanel({ bosses, bossEnabledMap, students: initialSt
     { id: 'areatrabajo', file: 'areatrabajo.exe', title: 'AREATRABAJO.EXE', w: 1100, status: areaStatus,
       icon: <PixelBitmap rows={ICON_MESA} scale={3} />,
       body: <AreaTrabajoWindow alumnos={[...students.filter((s) => s.role !== 'admin'), ...testStudents.map((s) => ({ ...s, es_test: true }))]} aulas={aulas} aulaId={anyAula} narrow={narrow} ask={ask} say={sayArea} /> },
+    { id: 'avatares', file: 'avatares.exe', title: 'AVATARES.EXE', w: 900, status: avataresStatus,
+      icon: <PixelBitmap rows={ICON_AVATAR} scale={3} />,
+      body: <AvataresWindow aulas={aulas} aulaId={anyAula} alumnos={students.filter((s) => s.role !== 'admin')} ask={ask} say={sayAvatares}
+        onAula={(id, cambios) => setAulas((prev) => prev.map((a) => (a.id === id ? { ...a, ...cambios } : a)))} /> },
     { id: 'pistolero', file: 'pistolero.exe', title: 'PISTOLERO', href: '/admin/pistolero', place: 'corner',
       icon: <PixelBitmap rows={ICON_WANTED} scale={3} /> },
   ]

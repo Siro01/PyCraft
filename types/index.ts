@@ -18,7 +18,7 @@ export interface Amulet {
 // ─── Tienda del Mercader del Abismo ──────────────────────────────────────────
 // A diferencia de los amuletos (de un solo uso), estos ítems se quedan con el
 // alumno para siempre una vez comprados.
-export type ShopItemCategory = 'sticker' | 'perk' | 'titulo'
+export type ShopItemCategory = 'sticker' | 'perk' | 'titulo' | 'avatar'
 
 /**
  * Solo aplica a category: 'perk' — decide dónde y cómo se activa en batalla:

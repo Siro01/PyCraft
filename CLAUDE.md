@@ -31,7 +31,7 @@ Guía para las sesiones de Claude Code en este repo. Lo que hace la plataforma, 
 
 - El sistema es **PyCraft OS**: escritorio 1-bit, ventanas con barra rayada, borde de 2px, sombra dura, cero `border-radius`, sprites por píxeles. Tipografías: JetBrains Mono (lectura) y Jersey 25 (títulos y números).
 - **Todo color sale de tokens** `hsl(var(--…))` definidos en `app/globals.css`, para los 3 temas (negro, blanco, rojo). Para darle a una zona el tema de un equipo se usan los valores de `MAP_PALETTES` (`lib/game/act-maps.ts`) como variables inline.
-- **Excepción documentada**: los dibujos de las cartas usan una **paleta fija** (`lib/game/cartas/paleta.ts`), como los sprites de los jefes, para que el dibujo del alumno se vea igual en los 3 temas.
+- **Excepción documentada**: los dibujos de las cartas y los avatares usan una **paleta fija** (`lib/game/cartas/paleta.ts`), como los sprites de los jefes, para que el dibujo del alumno se vea igual en los 3 temas.
 - `DESIGN.md` (sistema de diseño) y `PRODUCT.md` (principios) **los leen las herramientas de diseño** (Impeccable). Mantenerlos al día si cambia algo del sistema.
 - **El hook de diseño** revisa cada edición contra `DESIGN.md`. Si un aviso es intencional (por ejemplo, los tamaños grandes del kiosco de la muestra), registrar la excepción con `hook-admin.mjs ignore-value` y un motivo. Las excepciones quedan en `.impeccable/config.json`.
 - Animaciones: livianas, por pasos (`steps()`), y siempre respetando `prefers-reduced-motion`.
@@ -49,6 +49,7 @@ Guía para las sesiones de Claude Code en este repo. Lo que hace la plataforma, 
 | Mi Reino | `lib/game/reino-store.ts` (registro de sentencias, cola sin conexión), `reino-engine.ts` (replay + tablas del juego), `reino-boot.ts` |
 | Panel docente | `app/admin/AdminPanel.tsx` + `app/admin/windows/*` (un archivo por programa del escritorio) |
 | Mapa del alumno | `components/game/BossMap.tsx`, `components/game/map/*`, `lib/game/act-maps.ts` |
+| Mi Avatar (dibujo 16×16 al lado del nombre; el docente lo abre por aula y prende herramientas de a una) | `lib/game/avatar/*` (datos, animaciones, acceso, guardado), `components/game/avatar/*`, `app/avatar`, `app/admin/windows/AvataresWindow.tsx`; animaciones pagas en la solapa Avatar del Mercader. Prueba: `/dev/avatar?h=balde,espejo` |
 
 ### Proyecto final (Arena de Cartas)
 
@@ -114,7 +115,7 @@ Lo que más gasta es el **largo de la sesión**: cada respuesta relee toda la co
 
 ## Estado y pendientes (noviembre 2026)
 
-- La migración `020_area_trabajo.sql` ya está corrida. Las 016 y 017 (Arena 2 vs 2) siguen sin correr.
+- Las migraciones `020_area_trabajo.sql` y `021_avatares.sql` ya están corridas. Las 016 y 017 (Arena 2 vs 2) siguen sin correr.
 - Falta probar AreaTrabajo con una cuenta real y abrir el proyecto ("Proyecto" en aulas.exe) para cada aula antes del Proyecto 1 (1/12).
 - Todos los chicos ya vencieron el Acto III; ninguno armó cartas antes del proyecto (los bloques de Mi Reino de los jefes 8 a 11 no se hicieron). El Arquitecto se pelea el día de la muestra (la pelea de siempre).
 - Calendario (fuente: `CALENDARIO_CARTAS` en `paso-a-paso.ts`; mañana mar/mié, tarde mar/jue): Proyecto 1 (1/12) → Proyecto 2 (2 y 3/12) → feriado 8/12 → Proyecto 3 (9 y 10/12) → Terminar y publicar, exportar la muestra (15/12) → Torneo (16 y 17/12) → Muestra + Arquitecto (18/12).
