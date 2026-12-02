@@ -63,6 +63,7 @@ Guía para las sesiones de Claude Code en este repo. Lo que hace la plataforma, 
 | Guardado del proyecto y publicar | `lib/game/cartas/area-store.ts` |
 | Pruebas de `carta()`, `revisar()` y `elegir()` | `lib/game/cartas/sondas.ts` |
 | Monigotes (cierre de etapa, se pelean con consultas sobre el mazo propio; plan en `PLAN-MONIGOTES.md`) | `lib/game/cartas/monigotes.ts` → `components/game/area/MonigoteFight.tsx` (el dibujo es el muñeco de práctica de la Biblioteca: `DUMMY` en `components/game/biblioteca/LibrarySprites.tsx`) |
+| Mejoras ✦ (6 misiones opcionales del Acto III para quien termina antes: radar, gritos, ajuste fino, describir(), contar_colores(), carta de lujo; no dan poder) | `lib/game/cartas/mejoras.ts` (datos, revisión SQL y pruebas de Python que van en `SONDA_PROGRAMAR`) → panel en la guía de `AreaTrabajoApp.tsx`; los gritos y las frases viajan en la foto publicada (`gritos`, `frases`) a la arena y a `/muestra` |
 | Paleta, frente, dorso y volteo | `lib/game/cartas/paleta.ts`, `plantillas-arte.ts` |
 | Mazos de la CPU | `lib/game/cartas/cpu.ts` |
 | Torneo y progreso por alumno | `lib/game/cartas/torneo.ts` |

@@ -256,7 +256,8 @@ const RAREZAS_TXT = 'comun, rara, epica o legendaria'
 /** Marcas que quedan guardadas en el proyecto (area_proyectos.pasos). */
 /** 'jefe' = le ganó al Jefe de práctica (el ⭐ del paso 9).
  *  'mono-…' = venció al monigote de esa etapa (monigotes.ts). */
-export type Marcas = Partial<Record<'reglas' | 'where' | 'sum' | '7' | '8' | '9' | '10' | 'jefe' | 'elegir' | 'mono-crear' | 'mono-balancear' | 'mono-programar', true>>
+export type Marcas = Partial<Record<'reglas' | 'where' | 'sum' | '7' | '8' | '9' | '10' | 'jefe' | 'elegir' | 'mono-crear' | 'mono-balancear' | 'mono-programar'
+  | 'mej-radar-grupo' | 'mej-radar-prom' | 'mej-ajuste' | 'mej-presentador' | 'mej-informe' | 'mej-lujo', true>>
 
 const sinComentarios = (s: string) => s.replace(/--[^\n]*/g, ' ').trim()
 

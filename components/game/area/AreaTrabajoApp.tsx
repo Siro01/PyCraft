@@ -14,7 +14,7 @@ import { sanearDisenos } from '@/lib/game/cartas/paleta'
 import type { Fila } from '@/lib/game/cartas/reglas'
 import { IconBulb } from '@/components/ui/PixelIcons'
 import { PixelBitmap } from '@/components/game/architect/desktop/PixelBitmap'
-import { ICON_DESHACER, ICON_DISCO, ICON_MONIGOTE } from './iconos'
+import { ICON_ACHICAR, ICON_AMPLIAR, ICON_DESHACER, ICON_DISCO, ICON_MONIGOTE } from './iconos'
 import { sfx } from '@/lib/game/architect/sound'
 import { appendJournal, activeEntries, MAX_ACTIVE, MAX_STATEMENT, type JournalEntry } from '@/lib/game/reino-store'
 import { bootJournal, stampEntry } from '@/lib/game/reino-boot'
@@ -35,6 +35,11 @@ import { SONDA_TEXTOS } from '@/lib/game/cartas/sondas'
 import ArenaCartas from './ArenaCartas'
 import MonigoteFight from './MonigoteFight'
 import { MONIGOTES, marcaMonigote, monigoteDe, type EtapaMonigote } from '@/lib/game/cartas/monigotes'
+import {
+  MEJORA, MEJORAS, esAjusteFino, estadosMejoras, explicarMejoraPy, faltaMejora, leerGritos, marcasMejoraSql, type MejoraId,
+} from '@/lib/game/cartas/mejoras'
+import { COLORES, leerColor } from '@/lib/game/cartas/reglas'
+import { IconoColor } from './CartaPixel'
 
 const CodeMirrorEditor = dynamic(() => import('@/components/game/CodeMirrorEditor'), {
   ssr: false,
@@ -107,7 +112,17 @@ export default function AreaTrabajoApp() {
   const [ranura, setRanura] = useState(0)
   const [pestana, setPestana] = useState<Pestana>('sql')
   const [vista, setVista] = useState<'guia' | 'mesa' | 'codigo'>('mesa')
+  // El código a pantalla completa, con letra grande (para proyectarlo en clase).
+  const [grande, setGrande] = useState(false)
+  useEffect(() => {
+    if (!grande) return
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') setGrande(false) }
+    window.addEventListener('keydown', tecla)
+    return () => window.removeEventListener('keydown', tecla)
+  }, [grande])
   const [paso, setPaso] = useState<PasoId>(1)
+  /** La mejora abierta (null: la guía muestra el paso). */
+  const [mejora, setMejora] = useState<MejoraId | null>(null)
   const [pistas, setPistas] = useState(0)
   const [verDesafio, setVerDesafio] = useState(false)
   const [verProblemas, setVerProblemas] = useState(false)
@@ -179,6 +194,14 @@ export default function AreaTrabajoApp() {
   const estados = estadosGuia(estadoGuia)
   const hechos = Object.values(estados).filter((e) => e === 'hecho').length
   const total = filas.reduce((s, f) => s + (leerPoder(f.poder) ?? 0), 0)
+
+  // ── Mejoras (opcionales): las de SQL al terminar BALANCEAR, las de Python con carta() andando ─
+  const gritos = useMemo(() => (dbRef.current ? leerGritos(dbRef.current) : {}), [rev]) // eslint-disable-line react-hooks/exhaustive-deps
+  const estadoMejoras = { marcas: proyecto.pasos, ids: filas.map((f) => String(f.id ?? '')), gritos }
+  const estMejoras = estadosMejoras(estadoMejoras)
+  const mejorasVisibles = MEJORAS.filter((m) => (m.lang === 'sql'
+    ? ([4, 5, 6] as PasoId[]).every((id) => estados[id] === 'hecho')
+    : estados[7] === 'hecho'))
 
   // La guía abre en el primer paso que falta (una sola vez, al cargar).
   const abrioGuia = useRef(false)
@@ -269,7 +292,9 @@ export default function AreaTrabajoApp() {
         cambiosDesdeVersion.current = true
       }
       // Marcas de la guía (pasos 4 y 5) por las consultas que salieron bien.
-      const marcas: Marcas = Object.assign({}, ...r.executed.map(marcasDe))
+      // Y las de las mejoras: las dos mitades del radar y el ajuste fino (que deje el mazo dentro de las reglas).
+      const marcas: Marcas = Object.assign({}, ...r.executed.map(marcasDe), ...r.executed.map((s) => marcasMejoraSql(db, s)))
+      if (esAjusteFino(r.applied, r.changes) && validarMazo(leerTablaCartas(db)?.filas ?? []).ok) marcas['mej-ajuste'] = true
       const nuevas = Object.keys(marcas).filter((k) => !proyecto.pasos[k as keyof Marcas])
       if (nuevas.length) cambiar((p) => ({ ...p, pasos: { ...p.pasos, ...marcas } }))
       // ¿Escribió un orden de batalla? Se ofrece guardarlo.
@@ -319,6 +344,12 @@ export default function AreaTrabajoApp() {
       if (escribio('carta')) lineas.push(s.carta?.ok ? { ok: true, text: 'carta() funciona' } : { ok: false, text: explicarCarta(s.carta) ?? 'carta() no anduvo.' })
       if (escribio('revisar')) lineas.push(s.revisar?.ok ? { ok: true, text: `revisar() acertó las ${s.revisar.total ?? 4} cartas de prueba` } : { ok: false, text: explicarRevisar(s.revisar) ?? 'revisar() no anduvo.' })
       if (escribio('elegir')) lineas.push(s.elegir?.ok ? { ok: true, text: 'elegir() devuelve una carta de tu mano ⭐' } : { ok: false, text: explicarElegir(s.elegir) ?? 'elegir() no anduvo.' })
+      // Mejoras de Python: describir(), contar_colores() y la carta de lujo (si la empezó).
+      if (escribio('describir')) lineas.push(s.describir?.ok ? { ok: true, text: 'describir() presenta tu carta' } : { ok: false, text: explicarMejoraPy('presentador', s.describir) ?? 'describir() no anduvo.' })
+      if (escribio('contar_colores')) lineas.push(s.contar_colores?.ok ? { ok: true, text: 'contar_colores() da lo mismo que el GROUP BY' } : { ok: false, text: explicarMejoraPy('informe', s.contar_colores) ?? 'contar_colores() no anduvo.' })
+      if (/MARCOS|SIMBOLOS/.test(code) && escribio('carta')) lineas.push(s.lujo?.ok ? { ok: true, text: 'tu carta de lujo cambia con la rareza y el color' } : { ok: false, text: explicarMejoraPy('lujo', s.lujo) ?? 'la carta de lujo no anduvo.' })
+      const mejorasPy = { ...(s.describir?.ok ? { 'mej-presentador': true } : {}), ...(s.contar_colores?.ok ? { 'mej-informe': true } : {}), ...(s.lujo?.ok ? { 'mej-lujo': true } : {}) } as Marcas
+      if (Object.keys(mejorasPy).some((k) => !proyecto.pasos[k as keyof Marcas])) cambiar((x) => ({ ...x, pasos: { ...x.pasos, ...mejorasPy } }))
       setPrueba(lineas.length ? lineas : null)
       // Los pasos 7 y 8 (y el ⭐ de elegir) siguen al último resultado: si se rompen, vuelven a medias.
       const ok7 = !!s.carta?.ok
@@ -363,8 +394,26 @@ ${PLANTILLA_ELEGIR}` }))
     })
   }
 
+  /** Abrir una mejora: igual que un paso, su plantilla va al final del editor. */
+  const abrirMejora = (id: MejoraId) => {
+    sfx.click()
+    setMejora(id)
+    setPistas(0)
+    const m = MEJORA[id]
+    setPestana(m.lang)
+    if (angosto) setVista('codigo')
+    const marca = m.plantilla.split('\n')[0]
+    cambiar((p) => {
+      const campo = m.lang === 'sql' ? 'sql_borrador' : 'python_code'
+      if (p[campo].includes(marca)) return p
+      const actual = p[campo].replace(/\s+$/, '')
+      return { ...p, [campo]: `${actual ? `${actual}\n\n` : ''}${m.plantilla}\n` }
+    })
+  }
+
   const abrirPaso = (id: PasoId) => {
     sfx.click()
+    setMejora(null)
     setPaso(id)
     setPistas(0)
     setVerDesafio(false)
@@ -458,6 +507,7 @@ ${PLANTILLA_ELEGIR}` }))
       } catch { /* sin orden: la muestra juega por poder */ }
       // Lo que dibuja carta(fila) para cada carta (para "Así lo programé").
       let textos: Record<string, string> = {}
+      let frases: Record<string, string> = {}
       if (proyecto.python_code.trim()) {
         try {
           const [{ runPython }, { reinoDesdeDb }] = await Promise.all([
@@ -465,7 +515,8 @@ ${PLANTILLA_ELEGIR}` }))
             import('@/lib/game/cartas/puente'),
           ])
           const rr = await runPython(proyecto.python_code, { reino: await reinoDesdeDb(db), limiteSeg: 2, sonda: SONDA_TEXTOS, maquinaSql: true })
-          if (rr.sonda && typeof rr.sonda === 'object' && !('error' in rr.sonda)) textos = rr.sonda as Record<string, string>
+          const sd = rr.sonda as { textos?: Record<string, string>; frases?: Record<string, string>; error?: string } | null
+          if (sd && typeof sd === 'object' && !sd.error) { textos = sd.textos ?? {}; frases = sd.frases ?? {} }
         } catch { /* sin textos: no frena la publicación */ }
       }
       await crearVersion(versionActual('publicar')).catch(() => {})
@@ -475,7 +526,7 @@ ${PLANTILLA_ELEGIR}` }))
       setGuardado(await publicarProyecto({
         titulo: proyecto.titulo, lema: proyecto.lema, alias: proyecto.alias, equipo: await equipoDelAlumno(),
         columnas: tabla.columnas, filas: tabla.filas, orden_ids: orden, python_code: proyecto.python_code,
-        textos_carta: textos, disenos: proyecto.disenos, publicado_at: new Date().toISOString(),
+        textos_carta: textos, gritos: leerGritos(db), frases, disenos: proyecto.disenos, publicado_at: new Date().toISOString(),
       }))
       sfx.victory()
       decir('¡Publicado! Tu mazo ya está en la muestra. Si cambiás algo, publicalo de nuevo.')
@@ -488,7 +539,59 @@ ${PLANTILLA_ELEGIR}` }))
   // Arriba los 4 capítulos: solo el del paso abierto muestra sus pasos (los
   // otros, una línea con sus puntos). Abajo, el paso abierto: título, consigna
   // y qué falta. Pista y desafío, escondidos en dos botoncitos.
-  const capAbierto = CAPITULOS.find((c) => c.pasos.includes(paso))?.id
+  const capAbierto = mejora ? undefined : CAPITULOS.find((c) => c.pasos.includes(paso))?.id
+
+  // Las mejoras: una fila más en la guía, como un capítulo. Abierta, lista sus
+  // misiones; abajo, la abierta: título, qué hacer en una línea y la pista.
+  const mejorasNav = mejorasVisibles.length > 0 && (
+    <div>
+      <button
+        type="button"
+        className="flex items-center justify-between w-full"
+        aria-expanded={!!mejora}
+        onClick={() => { if (!mejora) abrirMejora((mejorasVisibles.find((m) => estMejoras[m.id] !== 'hecho') ?? mejorasVisibles[0]).id) }}
+        style={{ fontFamily: jersey, fontSize: 18, lineHeight: 1, padding: '4px 0', background: 'transparent', border: 'none', color: mejora ? 'hsl(var(--tx))' : 'hsl(var(--tx2))', cursor: mejora ? 'default' : 'pointer' }}
+        title="Mejoras (opcionales)"
+      >
+        <span>MEJORAS ✦</span>
+        <span className="flex gap-1">{mejorasVisibles.map((m) => <Punto key={m.id} estado={estMejoras[m.id]} />)}</span>
+      </button>
+      {mejora && (
+        <div className="flex flex-col">
+          {mejorasVisibles.map((m) => (
+            <button key={m.id} type="button" className="sys-row" aria-selected={m.id === mejora}
+              style={{ gridTemplateColumns: 'auto minmax(0, 1fr) auto', padding: '6px 6px' }}
+              onClick={() => abrirMejora(m.id)}>
+              <Punto estado={estMejoras[m.id]} />
+              <span className="truncate" style={{ fontFamily: vt, fontSize: 17, lineHeight: 1 }}>{m.titulo}</span>
+              <span className="label-mono" style={{ fontSize: 10, color: 'hsl(var(--tx3))' }}>{m.lang === 'sql' ? 'SQL' : 'PY'}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+
+  const mej = mejora ? MEJORA[mejora] : null
+  const faltaMej = mejora ? faltaMejora(mejora, estadoMejoras) : null
+  const panelMejora = mej && (
+    <div style={{ border: '2px solid hsl(var(--tx))', padding: 10, background: 'hsl(var(--bg))', boxShadow: '3px 3px 0 hsl(var(--tx) / 0.14)' }}>
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 style={{ fontFamily: jersey, fontSize: 22, lineHeight: 1, margin: 0 }}>✦ {mej.titulo}</h2>
+        {estMejoras[mej.id] === 'hecho' && <span aria-label="Hecha" title="Hecha" style={{ fontFamily: jersey, fontSize: 20, lineHeight: 1 }}>✓</span>}
+      </div>
+      <p style={{ fontFamily: vt, fontSize: 18, lineHeight: 1.15, margin: '6px 0 0' }}>{mej.pide}</p>
+      {faltaMej && <p style={{ fontFamily: vt, fontSize: 17, lineHeight: 1.15, margin: '8px 0 0', paddingLeft: 8, borderLeft: '2px solid hsl(var(--tx))' }}>{faltaMej}</p>}
+      <div className="flex flex-col gap-1.5" style={{ marginTop: 10 }}>
+        {pistas >= 1 && <p className="flex gap-1.5" style={{ fontFamily: vt, fontSize: 16, lineHeight: 1.15, margin: 0, color: 'hsl(var(--tx2))' }}><span style={{ marginTop: 2 }}><IconBulb size={12} color="hsl(var(--accent))" /></span><span>{mej.pista}</span></p>}
+        {pistas < 1 && (
+          <button type="button" className="sys-tool sys-tool--icono" style={{ alignSelf: 'flex-start' }} aria-label="Ver una pista" title="Pista" onClick={() => { sfx.click(); setPistas(1) }}>
+            <IconBulb size={14} color="currentColor" />
+          </button>
+        )}
+      </div>
+    </div>
+  )
   const hechoPaso = estados[paso] === 'hecho'
   const falta = !hechoPaso ? queFalta(paso, estadoGuia) : null
   const guia = (
@@ -543,9 +646,11 @@ ${PLANTILLA_ELEGIR}` }))
             </div>
           )
         })}
+        {mejorasNav}
       </nav>
 
-      {/* El paso abierto */}
+      {/* El paso abierto (o la mejora abierta) */}
+      {panelMejora || (
       <div style={{ border: '2px solid hsl(var(--tx))', padding: 10, background: 'hsl(var(--bg))', boxShadow: '3px 3px 0 hsl(var(--tx) / 0.14)' }}>
         <div className="flex items-baseline justify-between gap-2">
           <h2 style={{ fontFamily: jersey, fontSize: 22, lineHeight: 1, margin: 0 }}>{paso}. {p.titulo}</h2>
@@ -605,6 +710,7 @@ ${PLANTILLA_ELEGIR}` }))
           </div>
         )}
       </div>
+      )}
     </section>
   )
 
@@ -648,6 +754,22 @@ ${PLANTILLA_ELEGIR}` }))
           ))}
         </div>
       </div>
+
+      {/* El radar (mejora): cartas por color y el poder promedio, en una línea */}
+      {estMejoras.radar === 'hecho' && filas.length > 0 && (
+        <div className="flex items-center justify-center gap-3" style={{ width: '100%', maxWidth: 300 }}
+          role="img" aria-label={`Radar: ${COLORES.map((c) => `${filas.filter((f) => leerColor(f.color) === c).length} ${c}`).join(', ')}; poder promedio ${(total / filas.length).toFixed(1)}`}
+          title="Tu radar: cartas por color y poder promedio">
+          {COLORES.map((c) => (
+            <span key={c} className="flex items-center gap-1" style={{ fontFamily: jersey, fontSize: 18, lineHeight: 1, opacity: filas.some((f) => leerColor(f.color) === c) ? 1 : 0.35 }}>
+              <IconoColor color={c} size={14} />{filas.filter((f) => leerColor(f.color) === c).length}
+            </span>
+          ))}
+          <span style={{ fontFamily: jersey, fontSize: 18, lineHeight: 1, marginLeft: 'auto' }}>
+            <span className="label-mono" style={{ fontSize: 10, color: 'hsl(var(--tx3))' }}>prom </span>{(total / filas.length).toFixed(1).replace('.', ',')}
+          </span>
+        </div>
+      )}
 
       {/* Las 6 ranuras en miniatura */}
       <div className="flex flex-wrap justify-center gap-1.5" role="group" aria-label="Tus cartas">
@@ -715,23 +837,52 @@ ${PLANTILLA_ELEGIR}` }))
     >{label}</button>
   )
 
+  // En pantalla completa: el editor ocupa casi todo el alto y todo se agranda.
+  const conEditor = pestana === 'sql' || pestana === 'python'
+  const enGrande = grande && conEditor
+  const cajaEditor = { border: '2px solid hsl(var(--tx))', ...(enGrande ? { height: '45vh', flexShrink: 0 } : {}) }
+  const letraEditor = enGrande ? 26 : undefined
+  const zoomSalida = enGrande ? { zoom: 1.6 } : undefined
+
   const codigo = (
-    <section aria-label="Código" className="flex flex-col gap-3" style={{ minWidth: 0 }}>
+    <section
+      aria-label="Código"
+      className="flex flex-col gap-3"
+      style={enGrande
+        ? { position: 'fixed', inset: 0, zIndex: 60, background: 'hsl(var(--bg))', color: 'hsl(var(--tx))', padding: angosto ? 10 : 24, overflowY: 'auto' }
+        : { minWidth: 0 }}
+    >
       <div className="flex gap-2" role="group" aria-label="Lenguaje">
         {tab('sql', 'SQL')}
         {tab('python', 'PYTHON')}
         {tab('diseno', 'DISEÑO')}
+        {conEditor && (
+          <button
+            type="button"
+            className="sys-tool sys-tool--icono"
+            style={{ marginLeft: 'auto' }}
+            aria-pressed={enGrande}
+            aria-label={enGrande ? 'Salir de pantalla completa' : 'Código a pantalla completa'}
+            title={enGrande ? 'Achicar (Esc)' : 'Pantalla completa, para proyectar'}
+            onClick={() => { sfx.click(); setGrande((g) => !g) }}
+          >
+            <PixelBitmap rows={enGrande ? ICON_ACHICAR : ICON_AMPLIAR} scale={2} ink="currentColor" />
+          </button>
+        )}
       </div>
 
       {pestana === 'sql' && (
         <>
-          <div style={{ border: '2px solid hsl(var(--tx))' }}>
+          <div style={cajaEditor}>
             <CodeMirrorEditor
               value={proyecto.sql_borrador}
               onChange={(v) => cambiar((x) => ({ ...x, sql_borrador: v }))}
               language="sql"
               onCtrlEnter={ejecutarSql}
               accentColor="#38BDF8"
+              fillHeight={enGrande}
+              fontSize={letraEditor}
+              wrap={enGrande}
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -740,7 +891,7 @@ ${PLANTILLA_ELEGIR}` }))
             {ordenSql && !ordenPendiente && <span className="sys-sub">orden de batalla: {ordenOk ? 'guardado ✓' : 'no anda (¿trae el id?)'}</span>}
           </div>
           {r && resultado && (
-            <Win title={r.error ? 'ERROR.EXE' : 'RESULTADO.TXT'} tone={r.error ? 'danger' : 'safe'} active className="win-pop" bodyStyle={{ padding: 12 }}>
+            <Win style={zoomSalida} title={r.error ? 'ERROR.EXE' : 'RESULTADO.TXT'} tone={r.error ? 'danger' : 'safe'} active className="win-pop" bodyStyle={{ padding: 12 }}>
               {resultado.notice || r.error === MENSAJE_REGLAS ? (
                 <p style={{ fontFamily: vt, fontSize: 20, lineHeight: 1.15, margin: 0 }}>{resultado.notice ?? MENSAJE_REGLAS}</p>
               ) : (
@@ -764,27 +915,30 @@ ${PLANTILLA_ELEGIR}` }))
 
       {pestana === 'python' && (
         <>
-          <div style={{ border: '2px solid hsl(var(--tx))' }}>
+          <div style={cajaEditor}>
             <CodeMirrorEditor
               value={proyecto.python_code}
               onChange={(v) => cambiar((x) => ({ ...x, python_code: v }))}
               language="python"
               onCtrlEnter={ejecutarPython}
               accentColor="#DC143C"
+              fillHeight={enGrande}
+              fontSize={letraEditor}
+              wrap={enGrande}
             />
           </div>
           <div className="flex items-center gap-2">
             <button type="button" className="cta-btn cta-btn--primary" onClick={ejecutarPython} disabled={busy || !proyecto.python_code.trim()}>▶ Ejecutar</button>
           </div>
           {prueba && (
-            <ul style={{ margin: 0, padding: '8px 12px', listStyle: 'none', border: '2px solid hsl(var(--tx))', fontFamily: vt, fontSize: 17, lineHeight: 1.2 }} aria-label="Prueba de la plataforma">
+            <ul style={{ ...zoomSalida, margin: 0, padding: '8px 12px', listStyle: 'none', border: '2px solid hsl(var(--tx))', fontFamily: vt, fontSize: 17, lineHeight: 1.2 }} aria-label="Prueba de la plataforma">
               {prueba.map((l, i) => (
                 <li key={i} style={{ color: l.ok ? 'hsl(var(--tx))' : 'hsl(var(--danger))' }}>{l.ok ? '✓' : '✘'} {l.text}</li>
               ))}
             </ul>
           )}
           {pyOut && (
-            <pre style={{ margin: 0, padding: 12, minHeight: 80, maxHeight: 320, overflow: 'auto', border: '2px solid hsl(var(--border2))', background: 'hsl(var(--bg))', fontFamily: mono, fontSize: 13, lineHeight: 1.4, whiteSpace: 'pre-wrap', color: pyOut.error ? 'hsl(var(--danger))' : 'hsl(var(--tx))' }}>{pyOut.text}</pre>
+            <pre style={{ ...zoomSalida, margin: 0, padding: 12, minHeight: 80, maxHeight: 320, overflow: 'auto', border: '2px solid hsl(var(--border2))', background: 'hsl(var(--bg))', fontFamily: mono, fontSize: 13, lineHeight: 1.4, whiteSpace: 'pre-wrap', color: pyOut.error ? 'hsl(var(--danger))' : 'hsl(var(--tx))' }}>{pyOut.text}</pre>
           )}
         </>
       )}
@@ -871,7 +1025,7 @@ ${PLANTILLA_ELEGIR}` }))
                 key={`${arena.cpu}-${arena.seed}`}
                 seed={arena.seed}
                 a={{
-                  nombre: 'Vos', titulo: proyecto.titulo || 'tu mazo', cartas: validacion.cartas,
+                  nombre: 'Vos', titulo: proyecto.titulo || 'tu mazo', cartas: validacion.cartas, gritos,
                   arte: proyecto.disenos.frente, reverso: proyecto.disenos.reverso, volteo: proyecto.disenos.volteo, control: { tipo: 'humano' },
                 }}
                 b={(() => {

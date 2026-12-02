@@ -7,6 +7,7 @@ import BossTopicIcon from '@/components/game/map/BossTopicIcon'
 import { sfx } from '@/lib/game/architect/sound'
 import { BOSSES, getBossById } from '@/lib/game/bosses'
 import { getPlanClase, PLAN_CLASES, PLAN_DURACION, PLAN_INTENSIVO, type PlanClase, type PlanEjercicio, type PlanIntensivo, type PlanLang, type PlanTema } from '@/lib/game/planificacion'
+import { MEJORA } from '@/lib/game/cartas/mejoras'
 import { AVISOS_CARTAS, CALENDARIO_CARTAS, CLASES_CARTAS, DIAS_TURNO, MI_REINO_EXPLICADO, PASOS_CARTAS, diaCorto, type PasoCartas } from '@/lib/game/cartas/paso-a-paso'
 import { getTextZoom, setTextZoom, TEXT_ZOOM_DEFAULT } from '@/lib/storage/local-store'
 
@@ -533,7 +534,27 @@ function CartasClase({ n, ritmo, go, abrir }: { n: number; ritmo: Ritmo; go: (p:
         </span>
       </CartasTop>
       <div key={n} className="plan-page plan-cartas repaso-wipe">
-        {extra && <p className="plan-cartas-extra">{extra === 'terminan' ? `⭐ ${c.siTerminan}` : c.enElPanel}</p>}
+        {extra === 'terminan' && (
+          <div className="plan-cartas-extra">
+            <p>⭐ {c.siTerminan}</p>
+            {/* Después, las Mejoras ✦ de esta clase: nombre, qué practican y qué ganan */}
+            {c.mejoras.length > 0 && (
+              <>
+                <p className="plan-cartas-mej-head">Después: Mejoras ✦</p>
+                <ol className="plan-cartas-mej">
+                  {c.mejoras.map((id) => (
+                    <li key={id}>
+                      <span>{MEJORA[id].titulo}</span>
+                      <code>{MEJORA[id].practica}</code>
+                      <span className="plan-cartas-mej-premio">{MEJORA[id].premio}</span>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+          </div>
+        )}
+        {extra === 'panel' && <p className="plan-cartas-extra">{c.enElPanel}</p>}
 
         {/* Minuto a minuto: cada tramo ocupa lo que dura */}
         <ol className="plan-cartas-ritmo" aria-label="La clase, minuto a minuto">

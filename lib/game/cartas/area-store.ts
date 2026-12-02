@@ -205,6 +205,10 @@ export interface FotoPublicada {
   python_code: string
   /** Lo que devuelve carta(fila) para cada carta (por id), si anda. */
   textos_carta: Record<string, string>
+  /** Mejora Gritos: la frase de cada carta (por id) de su tabla gritos. */
+  gritos?: Record<string, string>
+  /** Mejora Presentador: lo que devuelve describir(fila) para cada carta (por id). */
+  frases?: Record<string, string>
   disenos: DisenosMazo
   publicado_at: string
 }

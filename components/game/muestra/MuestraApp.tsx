@@ -52,6 +52,7 @@ function lado(m: MazoMuestra, control: LadoArena['control']): LadoArena {
   return {
     nombre: m.equipo, titulo: m.titulo, subtitulo: `${m.titulo} · ${m.alias}`, cartas: m.cartas,
     arte: m.foto.disenos.frente, reverso: m.foto.disenos.reverso, volteo: m.foto.disenos.volteo, control,
+    gritos: m.foto.gritos,
   }
 }
 

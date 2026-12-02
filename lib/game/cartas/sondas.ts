@@ -6,6 +6,7 @@
 
 import { REGLAS } from './reglas'
 import { MAZOS_CPU } from './cpu'
+import { PRUEBAS_MEJORAS_PY, type ResultadoMejoraPy } from './mejoras'
 
 /** Las 4 cartas de prueba de revisar(): 2 cumplen y 2 están rotas. */
 export const FILAS_PRUEBA_REVISAR = [
@@ -105,10 +106,15 @@ def _probar_elegir():
             return {'ok': False, 'motivo': 'no_en_mano', 'devolvio': type(r).__name__}
     return {'ok': True}
 
+${PRUEBAS_MEJORAS_PY}
+
 try:
     _probar('carta', _probar_carta)
     _probar('revisar', _probar_revisar)
     _probar('elegir', _probar_elegir)
+    _probar('describir', _probar_describir)
+    _probar('contar_colores', _probar_contar)
+    _probar('lujo', _probar_lujo)
 finally:
     globals()['print'] = _print_alumno
 
@@ -130,6 +136,9 @@ export interface ResultadoProgramar {
   carta?: ResultadoFuncion
   revisar?: ResultadoFuncion
   elegir?: ResultadoFuncion
+  describir?: ResultadoMejoraPy
+  contar_colores?: ResultadoMejoraPy
+  lujo?: ResultadoMejoraPy
   error?: string
 }
 
@@ -162,6 +171,8 @@ export function explicarRevisar(r: ResultadoFuncion | undefined): string | null 
 // ─── Al publicar: el texto de carta(fila) de cada carta ─────────────────────
 // La presentación de la muestra lo muestra en "Así lo programé". Si carta()
 // no existe o falla, esa carta queda sin texto (no frena la publicación).
+// También la frase de describir() de cada carta (mejora Presentador).
+// Devuelve {"textos": {id: texto}, "frases": {id: frase}}.
 export const SONDA_TEXTOS = `
 import json, sqlite3
 _textos = {}
@@ -170,10 +181,12 @@ _print_alumno = globals().get('print')
 def _guardar_print(*a, **k):
     _salida.append(' '.join(str(x) for x in a))
 globals()['print'] = _guardar_print
+_frases = {}
 try:
     _f = globals().get('carta')
-    if callable(_f):
-        for _fila in sqlite3.connect('reino.db').execute('SELECT * FROM cartas').fetchall():
+    _d = globals().get('describir')
+    for _fila in sqlite3.connect('reino.db').execute('SELECT * FROM cartas').fetchall():
+        if callable(_f):
             try:
                 _reiniciar_reloj()
                 del _salida[:]
@@ -184,9 +197,19 @@ try:
                 pass
             except Exception:
                 pass
+        if callable(_d):
+            try:
+                _reiniciar_reloj()
+                _r = _d(_fila)
+                if isinstance(_r, str) and _r.strip():
+                    _frases[str(_fila['id'])] = _r.strip()[:120]
+            except _Freno:
+                pass
+            except Exception:
+                pass
 finally:
     globals()['print'] = _print_alumno
-_pycraft_result = json.dumps(_textos)
+_pycraft_result = json.dumps({'textos': _textos, 'frases': _frases})
 `
 
 export function explicarElegir(r: ResultadoFuncion | undefined): string | null {

@@ -182,3 +182,31 @@ export const ICON_MONIGOTE: Bitmap = [
   '..#....#..',
   '.##....##.',
 ]
+
+/** Ampliar: el código a pantalla completa (para proyectar). */
+export const ICON_AMPLIAR: Bitmap = [
+  '####..####',
+  '##......##',
+  '#.#....#.#',
+  '#........#',
+  '..........',
+  '..........',
+  '#........#',
+  '#.#....#.#',
+  '##......##',
+  '####..####',
+]
+
+/** Achicar: volver de pantalla completa. */
+export const ICON_ACHICAR: Bitmap = [
+  '.#......#.',
+  '..#....#..',
+  '####..####',
+  '..........',
+  '..........',
+  '..........',
+  '..........',
+  '####..####',
+  '..#....#..',
+  '.#......#.',
+]

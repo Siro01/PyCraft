@@ -11,6 +11,7 @@ import { DURACION_VOLTEO, type ArteCarta, type Volteo } from '@/lib/game/cartas/
 import { PixelBitmap, ICON_OJOS } from '@/components/game/architect/desktop/PixelBitmap'
 import CartaPixel, { IconoColor } from './CartaPixel'
 import CartaVolteo from './CartaVolteo'
+import ReglasPelea from './ReglasPelea'
 
 // ─── La arena de cartas ─────────────────────────────────────────────────────
 // Una partida entre dos mazos: 5 rondas, una carta por lado, la plataforma es
@@ -34,6 +35,8 @@ export interface LadoArena {
   reverso: string | null
   volteo: Volteo
   control: { tipo: 'humano' } | { tipo: 'cpu'; estrategia: Estrategia }
+  /** Mejora Gritos: la frase que grita cada carta (por id) cuando gana una ronda. */
+  gritos?: Record<string, string>
 }
 
 type Fase = 'elegir' | 'revelar' | 'ventaja' | 'choque' | 'fin'
@@ -121,6 +124,8 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const finAvisado = useRef(false)
   const anchoMano = useAnchoMano(disposicion === 'lados')
+  const [verReglas, setVerReglas] = useState(false)
+  const cerrarReglas = useCallback(() => setVerReglas(false), [])
 
   const despues = (ms: number, f: () => void) => { timers.current.push(setTimeout(f, quieto() ? Math.min(ms, 150) : ms)) }
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
@@ -150,10 +155,13 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
       despues(r.ventaja ? 420 : 120, () => {
         setFase('choque')
         if (r.ganador !== 'empate') sfx.hit(); else sfx.bump()
+        // Si la carta ganadora tiene grito, la pausa es más larga (para leerlo).
+        const ganadora = r.ganador === 'a' ? ca : r.ganador === 'b' ? cb : null
+        const grita = !!ganadora && !!(r.ganador === 'a' ? a : b).gritos?.[String(ganadora.id)]
         despues(420, () => {
           setEstado(siguiente!)
           if (r.ganador !== 'empate') setPop(r.ganador)
-          despues(700, () => {
+          despues(grita ? 1600 : 700, () => {
             setPop(null)
             setResultado(null)
             setElegidaA(null)
@@ -165,7 +173,7 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
         })
       })
     })
-  }, [a.volteo.velocidad, b.volteo.velocidad, estado]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [a.volteo.velocidad, b.volteo.velocidad, a.gritos, b.gritos, estado]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Dos CPU: se espera un poco (para que se pueda seguir) y se resuelve.
   useEffect(() => {
@@ -222,6 +230,8 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
     const poder = resultado ? (lado === 'a' ? resultado.poderA : resultado.poderB) : null
     const conVentaja = resultado?.ventaja === lado && fase !== 'revelar'
     const sacude = fase === 'choque' && resultado?.ganador !== 'empate'
+    // El grito de la carta que ganó la ronda, en un globo arriba de la carta.
+    const grito = c && (gana || pop === lado) ? l.gritos?.[String(c.id)] : undefined
     return (
       <div className="flex flex-col items-center gap-2" style={{ minWidth: ancho }}>
         <div style={{ position: 'relative' }} className={[gana ? `arena-gana-${lado}` : pierde ? 'arena-pierde' : '', sacude ? 'arena-centro--choque' : ''].join(' ').trim() || undefined}>
@@ -239,6 +249,15 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
           {conVentaja && (
             <span className="arena-ventaja" style={{ position: 'absolute', top: -14, right: -10, fontFamily: jersey, fontSize: 26, lineHeight: 1, padding: '2px 8px', background: 'hsl(var(--accent))', color: 'var(--on-accent, hsl(var(--bg)))', border: '2px solid hsl(var(--tx))' }}>
               +{REGLAS.ventaja}
+            </span>
+          )}
+          {grito && (
+            <span role="status" style={{ position: 'absolute', left: '50%', bottom: 'calc(100% + 10px)', transform: 'translateX(-50%)', zIndex: 3, width: 'max-content', maxWidth: ancho + 60 }}>
+              <span className="arena-pop" style={{
+                display: 'block', padding: lados ? '8px 14px' : '5px 10px', textAlign: 'center',
+                fontFamily: vt, fontSize: lados ? 28 : 22, lineHeight: 1.1,
+                background: 'hsl(var(--bg))', color: 'hsl(var(--tx))', border: '2px solid hsl(var(--tx))', boxShadow: '3px 3px 0 hsl(var(--tx))',
+              }}>¡{grito.replace(/^¡+|!+$/g, '')}!</span>
             </span>
           )}
         </div>
@@ -334,6 +353,13 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
 
   const rondas = <Rondas jugadas={estado.rondas.length} size={lados ? 16 : 10} />
 
+  // El "?" de las reglas, al lado del círculo de ventajas.
+  const botonReglas = (
+    <button type="button" className="sys-tool sys-tool--icono" aria-expanded={verReglas} aria-label="Ver las reglas de la pelea" title="Reglas: por qué gana una carta"
+      onClick={() => { sfx.click(); setVerReglas((v) => !v) }}>?</button>
+  )
+  const reglas = verReglas && <ReglasPelea onCerrar={cerrarReglas} />
+
   // ── Dos lados (la muestra): cada equipo con su tema, nombres enormes ───────
   if (lados) {
     const mitad = (lado: Lado) => {
@@ -364,11 +390,12 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
           </div>
           {mitad('b')}
         </div>
-        <div style={{ padding: '12px 0', borderTop: '2px solid hsl(var(--tx))' }}><CirculoVentajas activo={ventajaActiva} size={30} /></div>
+        <div className="flex items-center justify-center gap-4" style={{ padding: '12px 0', borderTop: '2px solid hsl(var(--tx))' }}><CirculoVentajas activo={ventajaActiva} size={30} />{botonReglas}</div>
         {fase === 'fin' && final && (
           <div style={{ position: 'absolute', inset: 0, zIndex: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'hsl(var(--bg) / 0.86)' }}>{final}</div>
         )}
         {traspaso}
+        {reglas}
       </div>
     )
   }
@@ -396,6 +423,7 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
             {centro('a')}
             <div className="flex flex-col items-center justify-center gap-2" style={{ minHeight: 224 }}>
               {resultado?.ganador === 'empate' && fase === 'choque' ? <span style={{ fontFamily: jersey, fontSize: 24 }}>¡empate!</span> : <CirculoVentajas activo={ventajaActiva} size={18} />}
+              {botonReglas}
             </div>
             {centro('b')}
           </div>
@@ -403,6 +431,7 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
         </>
       )}
       {traspaso}
+      {reglas}
     </div>
   )
 }

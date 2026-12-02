@@ -3877,6 +3877,14 @@ button.lobby-row:disabled { cursor: not-allowed; opacity: 0.55; }
 .plan-cartas-clase-fecha { font-family: var(--font-text), monospace; font-size: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; opacity: 0.75; }
 @media (max-width: 640px) { .plan-cartas-clase { grid-template-columns: minmax(0, 1fr) 14px; } .plan-cartas-clase-tema, .plan-cartas-clase-fecha { grid-column: 1; } }
 .plan-cartas-extra { margin: 0; max-width: 70ch; padding: 8px 12px; border: 2px dashed hsl(var(--tx)); font-family: var(--font-text), monospace; font-size: 19px; line-height: 1.2; color: hsl(var(--tx)); }
+.plan-cartas-extra p { margin: 0; }
+/* Las Mejoras ✦ de la clase: tres columnas alineadas (nombre · qué practican · qué ganan) */
+.plan-cartas-extra .plan-cartas-mej-head { margin-top: 10px; font-family: var(--font-mono), monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: hsl(var(--tx2)); }
+.plan-cartas-mej { margin: 4px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); gap: 3px 18px; align-items: baseline; }
+.plan-cartas-mej > li { display: contents; }
+.plan-cartas-mej code { font-family: var(--font-mono), monospace; font-size: 14px; color: hsl(var(--tx2)); }
+.plan-cartas-mej-premio { color: hsl(var(--tx3)); }
+@media (max-width: 640px) { .plan-cartas-mej { grid-template-columns: minmax(0, 1fr); gap: 0; } .plan-cartas-mej-premio { margin-bottom: 6px; } }
 .plan-cartas-ritmo { margin: 0; padding: 0; list-style: none; display: flex; gap: 3px; max-width: 900px; }
 .plan-cartas-ritmo > li { flex-basis: 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: 2px solid hsl(var(--tx)); }
 .plan-cartas-ritmo-min { font-family: var(--font-jersey), monospace; font-size: 22px; line-height: 1; font-variant-numeric: tabular-nums; }

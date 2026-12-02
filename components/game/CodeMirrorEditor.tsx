@@ -19,11 +19,11 @@ import { penguinAutocomplete } from '@/lib/game/items/penguin-completions'
 // ─── Theme — sigue los tokens del sitio; el acento es el color del jefe actual ──
 // Fondo/gutter/texto salen de las CSS custom properties (se adaptan a los 3 temas
 // del sitio), el caret/foco/selección/bracket-match toman el color del jefe.
-function buildEditorTheme(accentColor: string, fillHeight: boolean) {
+function buildEditorTheme(accentColor: string, fillHeight: boolean, fontSize: number) {
   return EditorView.theme(
     {
       '&': {
-        fontSize: '13.5px',
+        fontSize: `${fontSize}px`,
         fontFamily: "var(--font-mono), monospace",
         background: 'hsl(var(--bg))',
         color: 'hsl(var(--tx))',
@@ -125,6 +125,10 @@ interface CodeMirrorEditorProps {
   accentColor: string
   /** Ocupa el 100% del contenedor en vez de crecer solo con el contenido — para pantalla completa. */
   fillHeight?: boolean
+  /** Tamaño de la letra en px (más grande para proyectar). */
+  fontSize?: number
+  /** Las líneas largas bajan de renglón (para proyectar, sin barra de costado). */
+  wrap?: boolean
   /** Pingüino Linux equipado: sugerencias de autocompletado con su ícono. */
   penguin?: boolean
   /** Resaltar la línea del cursor (apagado en la Biblioteca, para no competir con las líneas marcadas). */
@@ -141,6 +145,8 @@ export default function CodeMirrorEditor({
   className,
   accentColor,
   fillHeight = false,
+  fontSize = 13.5,
+  wrap = false,
   penguin = false,
   markLines,
   activeLine = true,
@@ -191,7 +197,8 @@ export default function CodeMirrorEditor({
         closeBrackets(),
         lineNumbers(),
         ...(activeLine ? [highlightActiveLine()] : []),
-        buildEditorTheme(accentColor, fillHeight),
+        buildEditorTheme(accentColor, fillHeight, fontSize),
+        ...(wrap ? [EditorView.lineWrapping] : []),
         syntaxHighlighting(buildHighlight(accentColor)),
         penguinSlot.current.of(penguinRef.current ? penguinAutocomplete(language) : []),
         ...(markLines?.length ? [markLinesField(markLines)] : []),
@@ -207,7 +214,7 @@ export default function CodeMirrorEditor({
       viewRef.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language, accentColor, fillHeight]) // Recreate when the language, el jefe (= su color) o fillHeight cambian
+  }, [language, accentColor, fillHeight, fontSize, wrap]) // Recreate when the language, el jefe (= su color), fillHeight o la letra cambian
 
   useEffect(() => {
     viewRef.current?.dispatch({

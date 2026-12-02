@@ -151,6 +151,17 @@ export default function Presentacion({ mazos, temaDe, limite, onFin }: Presentac
         })}
       </div>
 
+      {/* Mejora Presentador: la frase de describir() de la última carta que se dio vuelta */}
+      {Object.keys(m.foto.frases ?? {}).length > 0 && (() => {
+        const ultima = dadas > 0 ? m.cartas[Math.min(dadas, n) - 1] : null
+        const frase = ultima ? m.foto.frases?.[String(ultima.id)] : null
+        return (
+          <div style={{ minHeight: 'clamp(30px, 2.6vw, 44px)', marginTop: -8, textAlign: 'center' }} aria-live="polite">
+            {frase && <span key={ultima!.id} className="muestra-fade" style={{ fontFamily: vt, fontSize: 'clamp(22px, 2vw, 34px)', lineHeight: 1.2 }}>{frase}</span>}
+          </div>
+        )
+      })()}
+
       {/* Abajo: alterna código y números */}
       <div style={{ minHeight: 200, display: 'flex', justifyContent: 'center' }}>
         {abajo === 'codigo' || !numeros ? (

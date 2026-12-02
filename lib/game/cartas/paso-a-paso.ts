@@ -7,6 +7,7 @@
 // un solo mazo de ejemplo.
 
 import { PLAN_FINAL, VALORES_VALIDOS, type CodigoPlan, type LugarPlan } from './plan-final'
+import type { MejoraId } from './mejoras'
 
 export interface PasoCartas {
   titulo: string
@@ -187,6 +188,8 @@ export interface ClaseCartas {
   tramos: Tramo[]
   /** ⭐ Para el que termina antes (va escondido). */
   siTerminan: string
+  /** Y después, las Mejoras ✦ que tocan en esta clase (en orden). */
+  mejoras: MejoraId[]
   /** Qué mirar en el panel docente (va escondido). */
   enElPanel: string
   pasos: PasoCartas[]
@@ -194,8 +197,8 @@ export interface ClaseCartas {
 
 export const MINUTOS_CLASE = 90
 
-const clase = (titulo: string, tema: string, tramos: Tramo[], siTerminan: string, enElPanel: string): ClaseCartas => ({
-  titulo, tema, fechas: fechasDe(titulo), tramos, siTerminan, enElPanel,
+const clase = (titulo: string, tema: string, tramos: Tramo[], siTerminan: string, enElPanel: string, mejoras: MejoraId[] = []): ClaseCartas => ({
+  titulo, tema, fechas: fechasDe(titulo), tramos, siTerminan, mejoras, enElPanel,
   pasos: PASOS_CARTAS.filter((p) => p.cuando === titulo),
 })
 
@@ -214,11 +217,13 @@ export const CLASES_CARTAS: ClaseCartas[] = [
   clase('Proyecto 2', 'balancear y empezar a programar',
     [{ min: 10, que: 'explicar las reglas' }, { min: 30, que: 'balancear' }, { min: 15, que: 'monigote' }, { min: 35, que: 'carta()' }],
     terminan('proyecto-1'),
-    'areatrabajo.exe: quién quedó en CREAR o BALANCEAR.'),
+    'areatrabajo.exe: quién quedó en CREAR o BALANCEAR.',
+    ['radar', 'gritos', 'ajuste']),
   clase('Proyecto 3', 'terminar de programar y pelear',
     [{ min: 10, que: 'explicar revisar()' }, { min: 35, que: 'revisar()' }, { min: 15, que: 'monigote' }, { min: 30, que: 'probar contra la CPU' }],
     terminan('proyecto-3'),
-    'areatrabajo.exe: quién no llegó a PROGRAMAR.'),
+    'areatrabajo.exe: quién no llegó a PROGRAMAR.',
+    ['presentador', 'informe', 'lujo']),
   clase('Terminar y publicar', 'colchón para los atrasados',
     [{ min: 10, que: 'explicar publicar' }, { min: 30, que: 'publicar y ponerse al día' }, { min: 40, que: 'dibujar' }, { min: 10, que: 'exportar la muestra' }],
     terminan('jefe-14'),
@@ -229,6 +234,7 @@ export const CLASES_CARTAS: ClaseCartas[] = [
 export const AVISOS_CARTAS: string[] = [
   'Antes del Proyecto 1, abrí el proyecto para cada aula en aulas.exe (columna Proyecto). Sin eso, los chicos no ven areatrabajo.exe.',
   'Al cerrar CREAR, BALANCEAR y PROGRAMAR aparece un **monigote**: 3 ataques cortos con su propio mazo. No frena publicar; quien lo deja para después lo encuentra en el ícono del capítulo.',
+  'Para quien termina antes: **MEJORAS ✦** al final de la guía. 3 de SQL (aparecen al cerrar BALANCEAR: GROUP BY y AVG, tabla gritos, UPDATE con WHERE) y 3 de Python (aparecen con carta() andando). Son opcionales y no dan poder: dan un radar en la mesa, un grito en la arena y una frase en la muestra.',
   'Para publicar no hace falta dibujar. Si el 15/12 falta tiempo, primero publicar y el dibujo después.',
   'Torneo Mañana vs Tarde (16 y 17/12): botón "Correr torneo" en el panel, con los mazos publicados. Se proyecta el marcador por equipo, nunca quién quedó último.',
   'Muestra (18/12): "Exportar muestra" en el panel al terminar la clase del 15/12 (y de nuevo si alguien vuelve a publicar), y probar /muestra sin wifi en la PC del stand. Ese día pelean contra el Arquitecto.',
