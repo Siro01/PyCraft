@@ -3884,6 +3884,11 @@ button.lobby-row:disabled { cursor: not-allowed; opacity: 0.55; }
 .plan-cartas-mej > li { display: contents; }
 .plan-cartas-mej code { font-family: var(--font-mono), monospace; font-size: 14px; color: hsl(var(--tx2)); }
 .plan-cartas-mej-premio { color: hsl(var(--tx3)); }
+.plan-cartas-mej-nombre { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.plan-cartas-mej-nombre:hover, .plan-cartas-mej-nombre[aria-expanded="true"] { text-decoration: underline; text-underline-offset: 3px; }
+.plan-cartas-mej-nombre:focus-visible { outline: 2px solid hsl(var(--accent)); outline-offset: 2px; }
+.plan-cartas-mej-codigo { grid-column: 1 / -1; margin: 4px 0 8px; }
+.plan-cartas-extra:has(.plan-cartas-mej-codigo) { max-width: none; }
 @media (max-width: 640px) { .plan-cartas-mej { grid-template-columns: minmax(0, 1fr); gap: 0; } .plan-cartas-mej-premio { margin-bottom: 6px; } }
 .plan-cartas-ritmo { margin: 0; padding: 0; list-style: none; display: flex; gap: 3px; max-width: 900px; }
 .plan-cartas-ritmo > li { flex-basis: 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: 2px solid hsl(var(--tx)); }

@@ -7,7 +7,7 @@ import BossTopicIcon from '@/components/game/map/BossTopicIcon'
 import { sfx } from '@/lib/game/architect/sound'
 import { BOSSES, getBossById } from '@/lib/game/bosses'
 import { getPlanClase, PLAN_CLASES, PLAN_DURACION, PLAN_INTENSIVO, type PlanClase, type PlanEjercicio, type PlanIntensivo, type PlanLang, type PlanTema } from '@/lib/game/planificacion'
-import { MEJORA } from '@/lib/game/cartas/mejoras'
+import { MEJORA, type MejoraId } from '@/lib/game/cartas/mejoras'
 import { AVISOS_CARTAS, CALENDARIO_CARTAS, CLASES_CARTAS, DIAS_TURNO, MI_REINO_EXPLICADO, PASOS_CARTAS, diaCorto, type PasoCartas } from '@/lib/game/cartas/paso-a-paso'
 import { getTextZoom, setTextZoom, TEXT_ZOOM_DEFAULT } from '@/lib/storage/local-store'
 
@@ -523,6 +523,7 @@ function CartasClase({ n, ritmo, go, abrir }: { n: number; ritmo: Ritmo; go: (p:
   const c = CLASES_CARTAS[n - 1]
   const [extra, setExtra] = useState<'terminan' | 'panel' | null>(null)
   const alternar = (x: 'terminan' | 'panel') => { sfx.click(); setExtra((e) => (e === x ? null : x)) }
+  const [verMejora, setVerMejora] = useState<MejoraId | null>(null)
   const arq = getBossById('el-arquitecto')!
   const siguiente = n < ULTIMA_CARTAS ? CLASES_CARTAS[n].titulo : arq.name
   return (
@@ -544,9 +545,17 @@ function CartasClase({ n, ritmo, go, abrir }: { n: number; ritmo: Ritmo; go: (p:
                 <ol className="plan-cartas-mej">
                   {c.mejoras.map((id) => (
                     <li key={id}>
-                      <span>{MEJORA[id].titulo}</span>
+                      {/* Tocar el nombre abre el código resuelto, para mostrarlo en el proyector */}
+                      <button type="button" className="plan-cartas-mej-nombre" aria-expanded={verMejora === id} onClick={() => { sfx.click(); setVerMejora((v) => (v === id ? null : id)) }}>
+                        <span aria-hidden>{verMejora === id ? '▾' : '▸'}</span> {MEJORA[id].titulo}
+                      </button>
                       <code>{MEJORA[id].practica}</code>
                       <span className="plan-cartas-mej-premio">{MEJORA[id].premio}</span>
+                      {verMejora === id && (
+                        <div className="plan-cartas-mej-codigo">
+                          <CodeBlock code={MEJORA[id].plantilla} answers={MEJORA[id].respuestas} />
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ol>

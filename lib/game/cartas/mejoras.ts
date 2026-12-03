@@ -24,6 +24,8 @@ export interface Mejora {
   pista: string
   /** Se agrega al final del editor al abrirla (nunca pisa lo escrito). */
   plantilla: string
+  /** Lo que va en cada hueco ___, en orden: la solución que muestra el docente. */
+  respuestas: string[]
 }
 
 export const MEJORAS: Mejora[] = [
@@ -33,6 +35,7 @@ export const MEJORAS: Mejora[] = [
     premio: 'un radar en la mesa',
     lang: 'sql',
     titulo: 'El radar',
+    respuestas: ['color', 'poder'],
     pide: 'Contá tus cartas por color con GROUP BY y sacá el poder promedio con AVG. Tu mesa gana un radar.',
     pista: 'GROUP BY junta las filas que tienen el mismo valor en esa columna. AVG va con la columna de los números.',
     plantilla: `-- MEJORA · El radar --
@@ -48,6 +51,7 @@ SELECT AVG(___) FROM cartas;`,
     premio: 'un grito en la arena',
     lang: 'sql',
     titulo: 'Gritos de batalla',
+    respuestas: ["¡A la carga!"],
     pide: 'Creá la tabla gritos y dale una frase a cada carta. La grita cuando gana una ronda.',
     pista: 'Un INSERT por carta. El id_carta es el id de la carta en tu tabla cartas.',
     plantilla: `-- MEJORA · Gritos de batalla --
@@ -63,6 +67,7 @@ INSERT INTO gritos (id_carta, frase) VALUES (1, '___');`,
     premio: 'pulir el balance',
     lang: 'sql',
     titulo: 'Ajuste fino',
+    respuestas: ['rayas'],
     pide: 'Con un solo UPDATE y un WHERE, cambiá varias cartas a la vez sin pasarte del presupuesto.',
     pista: 'El WHERE elige a qué cartas les toca: por color, por rareza o por tipo. Si te pasás de 30, probá con poder - 1.',
     plantilla: `-- MEJORA · Ajuste fino --
@@ -76,6 +81,7 @@ WHERE color = '___';`,
     premio: 'su frase en la muestra',
     lang: 'python',
     titulo: 'Presentador',
+    respuestas: ['color'],
     pide: 'Escribí describir(fila): una frase con el nombre, la rareza, el color y el poder. En la muestra presenta a cada carta.',
     pista: 'El poder es un número: para pegarlo a un texto, str(fila["poder"]).',
     plantilla: `# --- MEJORA · Presentador ---
@@ -88,6 +94,7 @@ def describir(fila):
     premio: 'Python = SQL',
     lang: 'python',
     titulo: 'Python contra SQL',
+    respuestas: ['1'],
     pide: 'Contá tus cartas por color con un for, sin SQL. Tiene que dar lo mismo que el GROUP BY.',
     pista: 'La primera vez que aparece un color, su cuenta arranca en 1. Probala con print(contar_colores(mi_reino("SELECT * FROM cartas"))).',
     plantilla: `# --- MEJORA · Python contra SQL ---
@@ -107,6 +114,7 @@ def contar_colores(mazo):
     premio: 'su carta en la muestra',
     lang: 'python',
     titulo: 'Carta de lujo',
+    respuestas: ['color'],
     pide: 'Mejorá carta(fila): un borde distinto por rareza y un símbolo por color. Así se ve en la muestra.',
     pista: 'MARCOS y SIMBOLOS son diccionarios: con .get(clave, otro) sacás el valor (y si no está, usa el otro).',
     plantilla: `# --- MEJORA · Carta de lujo ---

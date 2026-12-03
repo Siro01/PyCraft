@@ -37,6 +37,14 @@ describe('Mejoras', () => {
     }
   })
 
+  it('la solución del docente tiene una respuesta por hueco, y la del radar gana la marca', () => {
+    for (const m of MEJORAS) expect(m.respuestas, m.id).toHaveLength(m.plantilla.split('___').length - 1)
+    let i = 0
+    const resuelto = MEJORA.radar.plantilla.replace(/___/g, () => MEJORA.radar.respuestas[i++])
+    const marcas = Object.assign({}, ...sentencias(resuelto).map((s) => marcasMejoraSql(db, s)))
+    expect(marcas).toEqual({ 'mej-radar-grupo': true, 'mej-radar-prom': true })
+  })
+
   it('radar: la plantilla completada gana las dos mitades', () => {
     const lleno = MEJORA.radar.plantilla.replace('GROUP BY ___', 'GROUP BY color').replace('AVG(___)', 'AVG(poder)')
     const marcas = Object.assign({}, ...sentencias(lleno).map((s) => marcasMejoraSql(db, s)))
