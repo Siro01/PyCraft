@@ -63,6 +63,8 @@ Guía para las sesiones de Claude Code en este repo. Lo que hace la plataforma, 
 | Guardado del proyecto y publicar | `lib/game/cartas/area-store.ts` |
 | Pruebas de `carta()`, `revisar()` y `elegir()` | `lib/game/cartas/sondas.ts` |
 | Monigotes (cierre de etapa, se pelean con consultas sobre el mazo propio; plan en `PLAN-MONIGOTES.md`) | `lib/game/cartas/monigotes.ts` → `components/game/area/MonigoteFight.tsx` (el dibujo es el muñeco de práctica de la Biblioteca: `DUMMY` en `components/game/biblioteca/LibrarySprites.tsx`) |
+| Monigotes de práctica (Contador, Detective, Mago: aparecen con CREAR ✓, repetibles, no frenan nada) | `PRACTICA` en `lib/game/cartas/monigotes.ts`, misma `MonigoteFight`; plan en `PLAN-DUELOS-Y-PRACTICA.md` |
+| Duelos de mazos en vivo entre alumnos del aula (mazo publicado, amistoso o por diamantes, solo alias; migración 022) | `lib/game/cartas/duelos.ts` (lógica pura), `duelo-cliente.ts` (API o aula de mentira en `/dev/area-trabajo`), `app/api/cartas-duelo/route.ts`, `components/game/area/DueloCartas.tsx` + `ArenaCartas` (lado `remoto`) |
 | Mejoras ✦ (6 misiones opcionales del Acto III para quien termina antes: radar, gritos, ajuste fino, describir(), contar_colores(), carta de lujo; no dan poder) | `lib/game/cartas/mejoras.ts` (datos, revisión SQL y pruebas de Python que van en `SONDA_PROGRAMAR`) → panel en la guía de `AreaTrabajoApp.tsx`; los gritos y las frases viajan en la foto publicada (`gritos`, `frases`) a la arena y a `/muestra` |
 | Paleta, frente, dorso y volteo | `lib/game/cartas/paleta.ts`, `plantillas-arte.ts` |
 | Mazos de la CPU | `lib/game/cartas/cpu.ts` |
@@ -116,7 +118,7 @@ Lo que más gasta es el **largo de la sesión**: cada respuesta relee toda la co
 
 ## Estado y pendientes (noviembre 2026)
 
-- Las migraciones `020_area_trabajo.sql` y `021_avatares.sql` ya están corridas. Las 016 y 017 (Arena 2 vs 2) siguen sin correr.
+- Las migraciones `020_area_trabajo.sql` y `021_avatares.sql` ya están corridas. Las 016 y 017 (Arena 2 vs 2) y la 022 (duelos de mazos) siguen sin correr.
 - Falta probar AreaTrabajo con una cuenta real y abrir el proyecto ("Proyecto" en aulas.exe) para cada aula antes del Proyecto 1 (1/12).
 - Todos los chicos ya vencieron el Acto III; ninguno armó cartas antes del proyecto (los bloques de Mi Reino de los jefes 8 a 11 no se hicieron). El Arquitecto se pelea el día de la muestra (la pelea de siempre).
 - Calendario (fuente: `CALENDARIO_CARTAS` en `paso-a-paso.ts`; mañana mar/mié, tarde mar/jue): Proyecto 1 (1/12) → Proyecto 2 (2 y 3/12) → feriado 8/12 → Proyecto 3 (9 y 10/12) → Terminar y publicar, exportar la muestra (15/12) → Torneo (16 y 17/12) → Muestra + Arquitecto (18/12).

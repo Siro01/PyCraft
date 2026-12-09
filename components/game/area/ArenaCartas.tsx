@@ -34,7 +34,8 @@ export interface LadoArena {
   arte: Record<string, ArteCarta>
   reverso: string | null
   volteo: Volteo
-  control: { tipo: 'humano' } | { tipo: 'cpu'; estrategia: Estrategia }
+  /** `remoto`: un compañero en otra PC (duelo en vivo); sus cartas llegan en `remoto.rondas`. */
+  control: { tipo: 'humano' } | { tipo: 'cpu'; estrategia: Estrategia } | { tipo: 'remoto' }
   /** Mejora Gritos: la frase que grita cada carta (por id) cuando gana una ronda. */
   gritos?: Record<string, string>
 }
@@ -107,9 +108,14 @@ export interface ArenaCartasProps {
   temaB?: CSSProperties
   /** Espera antes de cada ronda cuando juegan dos CPU (para poder seguirla). */
   pausaCpu?: number
+  /** Duelo en vivo (b es `remoto`): las rondas que ya resolvió el servidor
+   *  (carta de cada lado, por id), si el rival ya eligió la ronda en curso y
+   *  qué hacer cuando elijo. El servidor manda: si no elegí a tiempo, la
+   *  carta que jugué es la que dice él. */
+  remoto?: { rondas: { a: number; b: number }[]; rivalListo: boolean; onElegir: (c: Carta) => void }
 }
 
-export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, disposicion = 'vertical', temaA, temaB, pausaCpu = 0 }: ArenaCartasProps) {
+export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, disposicion = 'vertical', temaA, temaB, pausaCpu = 0, remoto }: ArenaCartasProps) {
   const rng = useMemo(() => crearRng(seed), [seed])
   const [estado, setEstado] = useState<EstadoPartida>(() => crearPartida(a.cartas, b.cartas))
   const [fase, setFase] = useState<Fase>('elegir')
@@ -118,6 +124,7 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
   const [resultado, setResultado] = useState<ResultadoRonda | null>(null)
   const [pop, setPop] = useState<Lado | null>(null)
   const dosHumanos = a.control.tipo === 'humano' && b.control.tipo === 'humano'
+  const enVivo = b.control.tipo === 'remoto' && !!remoto
   // Dos humanos: elige A, traspaso, elige B. `listo` = ya apretó "Estoy listo".
   const [turno, setTurno] = useState<Lado>('a')
   const [listo, setListo] = useState(false)
@@ -175,6 +182,20 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
     })
   }, [a.volteo.velocidad, b.volteo.velocidad, a.gritos, b.gritos, estado]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Duelo en vivo: cuando el servidor tiene las dos cartas de la ronda, se juega.
+  const rondasRemotas = remoto?.rondas
+  useEffect(() => {
+    if (!enVivo || fase !== 'elegir' || estado.ganador) return
+    const r = rondasRemotas?.[estado.rondas.length]
+    if (!r) return
+    const ca = estado.manoA.find((c) => c.id === r.a)
+    const cb = estado.manoB.find((c) => c.id === r.b)
+    if (!ca || !cb) return
+    setElegidaA(ca)
+    setElegidaB(cb)
+    resolver(ca, cb)
+  }, [enVivo, fase, estado, rondasRemotas, resolver])
+
   // Dos CPU: se espera un poco (para que se pueda seguir) y se resuelve.
   useEffect(() => {
     if (fase !== 'elegir' || !elegidaA || !elegidaB || a.control.tipo !== 'cpu') return
@@ -184,6 +205,13 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
 
   const jugar = (lado: Lado, c: Carta) => {
     if (fase !== 'elegir') return
+    if (enVivo) {
+      if (lado !== 'a' || elegidaA || estado.ganador) return
+      sfx.select()
+      setElegidaA(c)
+      remoto!.onElegir(c)
+      return
+    }
     sfx.select()
     if (dosHumanos) {
       if (lado === 'a' && turno === 'a') { setElegidaA(c); setTurno('b'); setListo(false) }
@@ -215,6 +243,7 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
   /** ¿Este lado puede tocar una carta ahora? */
   const puedeElegir = (lado: Lado) => {
     if (fase !== 'elegir' || ladoDe(lado).control.tipo !== 'humano') return false
+    if (enVivo) return lado === 'a' && !elegidaA && !estado.ganador
     if (dosHumanos) return turno === lado && listo
     return lado === 'a' && !!elegidaB
   }
@@ -298,6 +327,14 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
     const l = ladoDe(lado)
     const c = lado === 'a' ? elegidaA : elegidaB
     const otro = ladoDe(lado === 'a' ? 'b' : 'a')
+    // En vivo: del rival solo se sabe si ya eligió (nunca qué).
+    if (enVivo && l.control.tipo === 'remoto' && fase === 'elegir' && !estado.ganador) {
+      return (
+        <span role="status" style={{ fontFamily: jersey, fontSize: lados ? 28 : 20, lineHeight: 1, padding: '4px 10px', border: `2px ${remoto!.rivalListo ? 'solid' : 'dashed'} hsl(var(--tx))` }}>
+          {remoto!.rivalListo ? '✓ eligió' : 'eligiendo…'}
+        </span>
+      )
+    }
     if (l.control.tipo !== 'cpu' || otro.control.tipo !== 'humano' || !c || fase !== 'elegir') return null
     const t = lados ? 28 : 20
     return (

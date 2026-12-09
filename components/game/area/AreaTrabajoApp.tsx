@@ -28,13 +28,16 @@ import {
 } from '@/lib/game/cartas/guia'
 import {
   PROYECTO_VACIO, cargarProyecto, crearVersion, equipoDelAlumno, guardarPartidaPrueba, guardarProyecto, limitar,
-  listarVersiones, publicarProyecto, type AreaProyecto, type EstadoGuardado, type Version,
+  listarVersiones, publicarProyecto, usuarioActual, type AreaProyecto, type EstadoGuardado, type Version,
 } from '@/lib/game/cartas/area-store'
+import DueloCartas from './DueloCartas'
+import { crearSandbox, transporteVivo, type TransporteDuelo } from '@/lib/game/cartas/duelo-cliente'
+import { aliasPublico, type MazoDuelo } from '@/lib/game/cartas/duelos'
 import { MAZOS_CPU, mazoCpu, type MazoCpu } from '@/lib/game/cartas/cpu'
 import { SONDA_TEXTOS } from '@/lib/game/cartas/sondas'
 import ArenaCartas from './ArenaCartas'
 import MonigoteFight from './MonigoteFight'
-import { MONIGOTES, marcaMonigote, monigoteDe, type EtapaMonigote } from '@/lib/game/cartas/monigotes'
+import { PRACTICA, PRACTICA_IDS, marcaMonigote, monigoteDe, monigotePorId, type EtapaMonigote, type MonigoteId } from '@/lib/game/cartas/monigotes'
 import {
   MEJORA, MEJORAS, esAjusteFino, estadosMejoras, explicarMejoraPy, faltaMejora, leerGritos, marcasMejoraSql, type MejoraId,
 } from '@/lib/game/cartas/mejoras'
@@ -135,8 +138,13 @@ export default function AreaTrabajoApp() {
   const [aviso, setAviso] = useState<{ key: number; text: string } | null>(null)
   const [versiones, setVersiones] = useState<Version[] | null>(null)
   const [arena, setArena] = useState<{ cpu: MazoCpu['id']; seed: number } | null>(null)
+  const [duelo, setDuelo] = useState(false)
+  /** Hay un reto de un compañero esperando (se marca en el botón ⚔ duelo). */
+  const [retado, setRetado] = useState(false)
+  const [conCuenta, setConCuenta] = useState<boolean | null>(null)
+  useEffect(() => { void usuarioActual().then((uid) => setConCuenta(!!uid)) }, [])
   const [publicando, setPublicando] = useState(false)
-  const [monigote, setMonigote] = useState<EtapaMonigote | null>(null)
+  const [monigote, setMonigote] = useState<MonigoteId | null>(null)
   const [ask, confirmNode] = useSysConfirm()
   const angosto = useAncho(1100)
 
@@ -466,6 +474,33 @@ ${PLANTILLA_ELEGIR}` }))
     decir('¡Listo! Tu mazo volvió a esa versión.')
   }
 
+  // Duelo de mazos en vivo. Sin cuenta, un aula de mentira con el mazo de ahora.
+  const mazoLocal = useRef<MazoDuelo | null>(null)
+  mazoLocal.current = validacion.ok
+    ? { alias: aliasPublico(proyecto.alias), titulo: proyecto.titulo || 'Mi mazo', cartas: validacion.cartas, arte: proyecto.disenos.frente, reverso: proyecto.disenos.reverso, volteo: proyecto.disenos.volteo, gritos }
+    : null
+  const transporte = useMemo<TransporteDuelo | null>(
+    () => (conCuenta === null ? null : conCuenta ? transporteVivo : crearSandbox(() => mazoLocal.current)),
+    [conCuenta],
+  )
+  // ¿Me retaron? Se pregunta cada tanto (solo con cuenta, mazo publicado y la ventana del duelo cerrada).
+  const retoAvisado = useRef<string | null>(null)
+  useEffect(() => {
+    if (!conCuenta || !proyecto.publicado || duelo) return
+    const mirar = () => transporteVivo.lobby().then((l) => {
+      setRetado(!!l.entrante)
+      if (l.entrante && retoAvisado.current !== l.entrante.id) {
+        retoAvisado.current = l.entrante.id
+        sfx.select()
+        decir(`${l.entrante.alias} te reta a un duelo. Tocá ⚔ duelo.`)
+      }
+      if (l.duelo?.status === 'active') setDuelo(true)
+    }).catch(() => { /* sin la migración 022 o sin red: no pasa nada */ })
+    void mirar()
+    const t = setInterval(mirar, 8000)
+    return () => clearInterval(t)
+  }, [conCuenta, proyecto.publicado, duelo, decir])
+
   if (!entries) {
     return (
       <Win title="AREATRABAJO.EXE" bodyStyle={{ padding: 24 }}>
@@ -484,6 +519,7 @@ ${PLANTILLA_ELEGIR}` }))
   // Para pelear alcanza con 6 cartas que se entiendan (aunque rompan reglas);
   // para publicar, los pasos 1 a 9 hechos y el mazo cumpliendo la economía.
   const puedePelear = filas.length === REGLAS.cartasPorMazo && validacion.cartas.length === REGLAS.cartasPorMazo
+
   const puedePublicar = ([1, 2, 3, 4, 5, 6, 7, 8, 9] as PasoId[]).every((id) => estados[id] === 'hecho') && validacion.ok
 
   const publicar = async () => {
@@ -646,6 +682,23 @@ ${PLANTILLA_ELEGIR}` }))
             </div>
           )
         })}
+        {/* Monigotes de práctica: con CREAR ✓, para quien quiere más (no frenan nada) */}
+        {CAPITULOS[0].pasos.every((id) => estados[id] === 'hecho') && (
+          <div className="flex items-center gap-1" role="group" aria-label="Monigotes de práctica" style={{ padding: '4px 0' }}>
+            <span className="label-mono" style={{ flex: 1 }}>práctica</span>
+            {PRACTICA_IDS.map((id) => {
+              const vencido = !!proyecto.pasos[marcaMonigote(id)]
+              return (
+                <button key={id} type="button" className="sys-tool sys-tool--icono" aria-pressed={vencido}
+                  aria-label={`${vencido ? 'Volver a pelear' : 'Pelear'} el ${PRACTICA[id].nombre}`}
+                  title={`${PRACTICA[id].nombre}${vencido ? ' ✓' : ''}`}
+                  onClick={() => { sfx.open(); setMonigote(id) }}>
+                  <PixelBitmap rows={ICON_MONIGOTE} scale={2} ink="currentColor" />
+                </button>
+              )
+            })}
+          </div>
+        )}
         {mejorasNav}
       </nav>
 
@@ -995,6 +1048,15 @@ ${PLANTILLA_ELEGIR}` }))
         >⚔ probar</button>
         <button
           type="button"
+          className={retado ? 'sys-tool sys-tool--solid' : 'sys-tool'}
+          style={{ minHeight: 30 }}
+          disabled={!transporte || (!puedePelear && !retado)}
+          aria-label={retado ? 'Duelo: un compañero te reta' : 'Duelo contra un compañero'}
+          title={conCuenta ? 'Un duelo en vivo contra el mazo publicado de un compañero' : 'Duelo de prueba (sin cuenta)'}
+          onClick={() => { sfx.open(); setRetado(false); setDuelo(true) }}
+        >⚔ duelo{retado ? ' !' : ''}</button>
+        <button
+          type="button"
           className={puedePublicar ? 'sys-tool sys-tool--solid' : 'sys-tool'}
           style={{ minHeight: 30 }}
           disabled={!puedePublicar || publicando}
@@ -1046,9 +1108,11 @@ ${PLANTILLA_ELEGIR}` }))
         </div>
       )}
 
+      {duelo && transporte && <DueloCartas transporte={transporte} decir={decir} onCerrar={() => setDuelo(false)} />}
+
       {monigote && dbRef.current && (
         <MonigoteFight
-          monigote={MONIGOTES[monigote]}
+          monigote={monigotePorId(monigote)}
           db={dbRef.current}
           disenos={proyecto.disenos}
           decir={decir}

@@ -14,9 +14,12 @@ import { COLUMNAS_FIJAS, leerPoder, type Fila } from './reglas'
 import { leerTablaCartas, sentencias } from './mazo'
 
 export type EtapaMonigote = 'crear' | 'balancear' | 'programar'
-export type MarcaMonigote = `mono-${EtapaMonigote}`
+/** Los de práctica: no cierran etapa, se pelean las veces que quieran (PLAN-DUELOS-Y-PRACTICA.md). */
+export type PracticaMonigote = 'contador' | 'detective' | 'mago'
+export type MonigoteId = EtapaMonigote | PracticaMonigote
+export type MarcaMonigote = `mono-${MonigoteId}`
 
-export const marcaMonigote = (etapa: EtapaMonigote): MarcaMonigote => `mono-${etapa}`
+export const marcaMonigote = (id: MonigoteId): MarcaMonigote => `mono-${id}`
 
 /** Lo que devolvió la consulta del alumno, ya leído. */
 export interface Respuesta {
@@ -47,6 +50,8 @@ export interface AtaqueSql extends AtaqueBase {
   lang: 'sql'
   /** Consulta correcta: lo que devuelva sobre el mazo es la respuesta esperada. */
   referencia?: (c: Contexto) => string
+  /** Si la consigna no pide orden, las filas se comparan en cualquier orden. */
+  sinOrden?: boolean
   /** Para consignas abiertas: devuelve qué falta, o null si está bien. */
   chequeo?: (r: Respuesta, c: Contexto) => string | null
   /** Qué carta pega: la de la primera fila de la respuesta, o una del mazo. */
@@ -64,7 +69,7 @@ export interface AtaquePython extends AtaqueBase {
 export type AtaqueMonigote = AtaqueSql | AtaquePython
 
 export interface Monigote {
-  etapa: EtapaMonigote
+  id: MonigoteId
   nombre: string
   /** Lo que dice al aparecer. */
   entrada: string
@@ -100,7 +105,7 @@ function cartaDeFila(r: Respuesta, fila: unknown[], cartas: Fila[]): Fila | null
 // ─── CREAR: Monigote de Paja ─────────────────────────────────────────────────
 
 const PAJA: Monigote = {
-  etapa: 'crear',
+  id: 'crear',
   nombre: 'Monigote de Paja',
   entrada: '¿Conocés tu mazo?',
   derrota: 'Me dejaste hecho paja.',
@@ -156,7 +161,7 @@ const PAJA: Monigote = {
 // ─── BALANCEAR: Monigote Balanza ─────────────────────────────────────────────
 
 const BALANZA: Monigote = {
-  etapa: 'balancear',
+  id: 'balancear',
   nombre: 'Monigote Balanza',
   entrada: '¿Tu mazo está parejo?',
   derrota: 'Ok, está balanceado.',
@@ -206,7 +211,7 @@ const BALANZA: Monigote = {
 const MAZO_FUERTE = 'mazo = mi_reino("""\n    SELECT *\n    FROM cartas\n    ORDER BY poder DESC\n""")\n'
 
 const ROBOT: Monigote = {
-  etapa: 'programar',
+  id: 'programar',
   nombre: 'Monigote Robot',
   entrada: 'Bip. ¿Sabés programar?',
   derrota: 'Bip… bop… apagado.',
@@ -245,7 +250,169 @@ const ROBOT: Monigote = {
   ],
 }
 
+// ─── PRÁCTICA: tres monigotes más, para quien termina antes ──────────────────
+// No cierran etapa ni frenan nada: aparecen con CREAR ✓ (ya hay cartas) y se
+// pelean las veces que quieran. Repasan temas del Acto III sobre el mazo propio.
+
+const MAZO_TODO = 'mazo = mi_reino("SELECT * FROM cartas")\n'
+const poderMin = (c: Contexto) => Math.min(...c.cartas.map(poderDe))
+const inicial = (v: unknown) => texto(v).charAt(0).toLowerCase()
+
+const CONTADOR: Monigote = {
+  id: 'contador',
+  nombre: 'Monigote Contador',
+  entrada: '¿Sabés hacer cuentas con tu mazo?',
+  derrota: 'Perdí la cuenta…',
+  ataques: [
+    {
+      lang: 'sql',
+      grito: '¡No sabés cuántas tenés de cada color!',
+      pide: 'Contá tus cartas de cada color con `GROUP BY`.',
+      plantilla: () => 'SELECT color, ___(*)\nFROM cartas\nGROUP BY ___;',
+      requiere: [
+        { re: /\bCOUNT\s*\(/i, falta: 'Para contar se usa COUNT(*).' },
+        { re: /GROUP\s+BY\s+color\b/i, falta: 'Para separar por color: GROUP BY color.' },
+      ],
+      referencia: () => 'SELECT color, COUNT(*) FROM cartas GROUP BY color',
+      sinOrden: true,
+      golpe: 'mazo',
+    },
+    {
+      lang: 'sql',
+      grito: '¡Tu mazo es un promedio!',
+      pide: 'Calculá el poder promedio con `AVG`.',
+      plantilla: () => 'SELECT ___(poder)\nFROM cartas;',
+      requiere: [{ re: /\bAVG\s*\(\s*poder\s*\)/i, falta: 'El promedio es AVG(poder).' }],
+      referencia: () => 'SELECT AVG(poder) FROM cartas',
+      golpe: 'mazo',
+    },
+    {
+      lang: 'sql',
+      grito: '¡Las raras no suman nada!',
+      pide: 'Sumá el poder de cada rareza.',
+      plantilla: () => 'SELECT rareza, SUM(poder)\nFROM cartas\nGROUP BY ___;',
+      requiere: [
+        { re: /\bSUM\s*\(\s*poder\s*\)/i, falta: 'Para sumar el poder: SUM(poder).' },
+        { re: /GROUP\s+BY\s+rareza\b/i, falta: 'Para separar por rareza: GROUP BY rareza.' },
+      ],
+      referencia: () => 'SELECT rareza, SUM(poder) FROM cartas GROUP BY rareza',
+      sinOrden: true,
+      golpe: 'mazo',
+    },
+  ],
+}
+
+const DETECTIVE: Monigote = {
+  id: 'detective',
+  nombre: 'Monigote Detective',
+  entrada: 'Tengo pistas. ¿Y vos?',
+  derrota: 'Caso cerrado.',
+  ataques: [
+    {
+      lang: 'sql',
+      grito: '¡Escondí las del medio!',
+      pide: 'Buscá las cartas con poder entre 3 y 6 con `BETWEEN`.',
+      plantilla: () => 'SELECT nombre, poder\nFROM cartas\nWHERE poder BETWEEN ___ AND ___;',
+      requiere: [{ re: /poder\s+BETWEEN\s+3\s+AND\s+6\b/i, falta: 'Entre 3 y 6: WHERE poder BETWEEN 3 AND 6.' }],
+      referencia: () => 'SELECT nombre, poder FROM cartas WHERE poder BETWEEN 3 AND 6',
+      sinOrden: true,
+      golpe: 'respuesta',
+    },
+    {
+      lang: 'sql',
+      grito: '¡A que no encontrás una letra!',
+      pide: "Buscá con `LIKE` las cartas que empiezan con una letra que tengas.",
+      plantilla: () => "SELECT nombre\nFROM cartas\nWHERE nombre LIKE '___%';",
+      requiere: [
+        { re: /nombre\s+LIKE\b/i, falta: 'Preguntá por el nombre con LIKE.' },
+        { re: /LIKE\s*'[^'%_]%'/i, falta: "Una sola letra y después %, por ejemplo 'T%'." },
+      ],
+      chequeo: (r, c) => {
+        if (!r.filas.length) return 'No trajo ninguna. Probá con la primera letra de una de tus cartas.'
+        const halladas = r.filas.map((f) => cartaDeFila(r, f, c.cartas))
+        if (halladas.some((x) => !x)) return 'Pedí el nombre (SELECT nombre).'
+        const letras = new Set(halladas.map((x) => inicial(x!.nombre)))
+        if (letras.size > 1) return 'Trajo cartas de más de una letra.'
+        const todas = c.cartas.filter((x) => inicial(x.nombre) === [...letras][0]).length
+        if (todas !== r.filas.length) return `Faltan cartas: con esa letra tenés ${todas}.`
+        return null
+      },
+      golpe: 'respuesta',
+    },
+    {
+      lang: 'sql',
+      grito: '¡Tus más débiles se escondieron!',
+      pide: 'Mostrá tus 2 cartas más débiles con `ORDER BY` y `LIMIT`.',
+      plantilla: () => 'SELECT nombre, poder\nFROM cartas\nORDER BY poder\nLIMIT ___;',
+      requiere: [
+        { re: /ORDER\s+BY\s+poder(\s+ASC)?\s+LIMIT\s+2\b/i, falta: 'De menor a mayor (sin DESC) y LIMIT 2.' },
+      ],
+      chequeo: (r, c) => {
+        if (r.filas.length !== 2) return 'Tienen que salir 2 cartas.'
+        const halladas = r.filas.map((f) => cartaDeFila(r, f, c.cartas))
+        if (halladas.some((x) => !x)) return 'Pedí también el nombre.'
+        const menores = c.cartas.map(poderDe).sort((x, y) => x - y).slice(0, 2)
+        const suyas = halladas.map((x) => poderDe(x!)).sort((x, y) => x - y)
+        return suyas[0] === menores[0] && suyas[1] === menores[1] ? null : 'Esas no son las más débiles.'
+      },
+      golpe: 'respuesta',
+    },
+  ],
+}
+
+const MAGO: Monigote = {
+  id: 'mago',
+  nombre: 'Monigote Mago',
+  entrada: 'Mis hechizos son de Python.',
+  derrota: 'Se me cayó la varita.',
+  ataques: [
+    {
+      lang: 'python',
+      grito: '¡No sabés cuánto suma tu mazo!',
+      pide: 'Sumá el poder de todas tus cartas con un `for`.',
+      plantilla: () => `${MAZO_TODO}total = 0\nfor fila in mazo:\n    total = total + fila["___"]\nprint(total)`,
+      requiere: [
+        { re: /\bfor\b/, falta: 'Recorré el mazo con un for.' },
+        { re: /^(?![\s\S]*\bSUM\s*\()/i, falta: 'Acá la suma la hace el for, sin SUM.' },
+      ],
+      esperado: (c) => [String(c.cartas.reduce((s, f) => s + poderDe(f), 0))],
+      golpe: (c) => masFuerte(c),
+    },
+    {
+      lang: 'python',
+      grito: '¡Ninguna carta es fuerte!',
+      pide: 'Completá `es_fuerte` (5 o más de poder) y contá cuántas lo son.',
+      plantilla: () => `${MAZO_TODO}\ndef es_fuerte(fila):\n    return fila["poder"] >= ___\n\nfuertes = 0\nfor fila in mazo:\n    if es_fuerte(fila):\n        fuertes = fuertes + 1\nprint(fuertes)`,
+      requiere: [
+        { re: /\bdef\s+es_fuerte\s*\(/, falta: 'Falta la función: def es_fuerte(fila):' },
+        { re: /\bfor\b/, falta: 'Recorré el mazo con un for.' },
+      ],
+      esperado: (c) => [String(c.cartas.filter((f) => poderDe(f) >= 5).length)],
+      golpe: (c) => c.cartas.find((f) => poderDe(f) >= 5) ?? masFuerte(c),
+    },
+    {
+      lang: 'python',
+      grito: '¡Tu carta más débil es invisible!',
+      pide: 'Buscá tu carta más débil con un `for` y un `if`.',
+      plantilla: () => `${MAZO_TODO}debil = mazo[0]\nfor fila in mazo:\n    if fila["poder"] ___ debil["poder"]:\n        debil = fila\nprint(debil["nombre"])`,
+      requiere: [
+        { re: /\bfor\b/, falta: 'Recorré el mazo con un for.' },
+        { re: /\bif\b/, falta: 'Adentro del for, un if que compare el poder.' },
+        { re: /^(?![\s\S]*ORDER\s+BY)/i, falta: 'Acá buscala con el for, sin ORDER BY.' },
+      ],
+      esperado: (c) => c.cartas.filter((f) => poderDe(f) === poderMin(c)).map((f) => texto(f.nombre)),
+      golpe: (c, linea) => c.cartas.find((f) => texto(f.nombre) === linea) ?? null,
+    },
+  ],
+}
+
 export const MONIGOTES: Record<EtapaMonigote, Monigote> = { crear: PAJA, balancear: BALANZA, programar: ROBOT }
+
+export const PRACTICA: Record<PracticaMonigote, Monigote> = { contador: CONTADOR, detective: DETECTIVE, mago: MAGO }
+export const PRACTICA_IDS = Object.keys(PRACTICA) as PracticaMonigote[]
+
+/** Cualquier monigote por su id (de etapa o de práctica). */
+export const monigotePorId = (id: MonigoteId): Monigote => (id in MONIGOTES ? MONIGOTES[id as EtapaMonigote] : PRACTICA[id as PracticaMonigote])
 
 /** El monigote de un capítulo de la guía (PELEAR no tiene: ya pelea contra la CPU). */
 export const monigoteDe = (capitulo: string): Monigote | undefined =>
@@ -282,6 +449,12 @@ const ultima = (res: QueryExecResult[]): Respuesta => {
 const igual = (a: unknown[][], b: unknown[][]) =>
   a.length === b.length && a.every((f, i) => f.length === b[i].length && f.every((v, j) => String(v) === String(b[i][j])))
 
+/** Igual, pero sin importar el orden de las filas. */
+const igualSinOrden = (a: unknown[][], b: unknown[][]) => {
+  const clave = (f: unknown[]) => JSON.stringify(f.map(String))
+  return igual(a.map((f) => [clave(f)]).sort(), b.map((f) => [clave(f)]).sort())
+}
+
 /** Lo que se revisa antes de correr: huecos y palabras que tienen que estar. */
 function antesDeCorrer(ataque: AtaqueMonigote, codigo: string): string | null {
   if (!codigo.trim()) return 'Escribí tu código y atacá.'
@@ -311,7 +484,7 @@ export function revisarAtaque(ataque: AtaqueSql, db: Database, codigo: string, n
 
   if (ataque.referencia) {
     const esperada = ultima(db.exec(ataque.referencia(ctx)))
-    if (!igual(r.filas, esperada.filas)) return { ok: false, respuesta: r, motivo: 'Casi: tu mazo responde otra cosa. Revisá la consulta.' }
+    if (!(ataque.sinOrden ? igualSinOrden : igual)(r.filas, esperada.filas)) return { ok: false, respuesta: r, motivo: 'Casi: tu mazo responde otra cosa. Revisá la consulta.' }
   }
   if (ataque.chequeo) {
     const falta = ataque.chequeo(r, ctx)
