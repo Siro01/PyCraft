@@ -8,7 +8,7 @@ import { sfx } from '@/lib/game/architect/sound'
 import { BOSSES, getBossById } from '@/lib/game/bosses'
 import { getPlanClase, PLAN_CLASES, PLAN_DURACION, PLAN_INTENSIVO, type PlanClase, type PlanEjercicio, type PlanIntensivo, type PlanLang, type PlanTema } from '@/lib/game/planificacion'
 import { MEJORA, type MejoraId } from '@/lib/game/cartas/mejoras'
-import { AVISOS_CARTAS, CALENDARIO_CARTAS, CLASES_CARTAS, DIAS_TURNO, MI_REINO_EXPLICADO, PASOS_CARTAS, diaCorto, type PasoCartas } from '@/lib/game/cartas/paso-a-paso'
+import { AVISOS_CARTAS, CALENDARIO_CARTAS, CLASES_CARTAS, DIAS_TURNO, MI_REINO_EXPLICADO, PASOS_CARTAS, completar, diaCorto, type PasoCartas } from '@/lib/game/cartas/paso-a-paso'
 import { getTextZoom, setTextZoom, TEXT_ZOOM_DEFAULT } from '@/lib/storage/local-store'
 
 // El libro de Planificación del docente: página 0 es el índice, después una
@@ -377,6 +377,17 @@ function BotonCartas({ onOpen }: { onOpen: (n?: number) => void }) {
 /** Un paso del mazo; "Si se traban" queda escondido detrás de un botón chico. */
 function PasoCartasItem({ paso: p, n, sub }: { paso: PasoCartas; n: number; sub: string }) {
   const [traban, setTraban] = useState(false)
+  const [resuelto, setResuelto] = useState(false)
+  const [copiado, setCopiado] = useState(false)
+  const copiar = async () => {
+    if (!p.resuelto) return
+    try {
+      await navigator.clipboard.writeText(resuelto ? completar(p.resuelto) : p.resuelto.plantilla)
+      sfx.click()
+      setCopiado(true)
+      setTimeout(() => setCopiado(false), 1400)
+    } catch { /* sin permiso de portapapeles: no pasa nada */ }
+  }
   return (
     <li className="plan-v plan-v--1">
       <div className="plan-v-head">
@@ -384,16 +395,25 @@ function PasoCartasItem({ paso: p, n, sub }: { paso: PasoCartas; n: number; sub:
         <span className="plan-v-label">{p.titulo}</span>
         <span className="plan-v-sub">{sub}</span>
         <span style={{ flex: 1 }} />
-        {p.traban && (
-          <span className="plan-tools">
+        <span className="plan-tools">
+          {p.resuelto && (
+            <>
+              <button type="button" className="plan-tool" aria-pressed={resuelto} onClick={() => { sfx.click(); setResuelto((o) => !o) }}>
+                {resuelto ? 'Ocultar solución' : 'Ver solución'}
+              </button>
+              <button type="button" className="plan-tool" onClick={copiar}>{copiado ? 'Copiado' : 'Copiar'}</button>
+            </>
+          )}
+          {p.traban && (
             <button type="button" className="plan-tool" aria-pressed={traban} aria-expanded={traban} onClick={() => { sfx.click(); setTraban((o) => !o) }}>
               Si se traban
             </button>
-          </span>
-        )}
+          )}
+        </span>
       </div>
       <div className="plan-v-body">
         <p className="plan-pide"><Rich text={p.hacen} /></p>
+        {p.resuelto && <CodeBlock code={p.resuelto.plantilla} answers={resuelto ? p.resuelto.respuestas : undefined} />}
         {p.ejemplo && (
           <>
             <CodeBlock code={p.ejemplo.codigo} />

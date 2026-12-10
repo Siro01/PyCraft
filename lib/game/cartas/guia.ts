@@ -120,7 +120,7 @@ FROM cartas;`,
   6: {
     id: 6,
     titulo: 'Arreglá y elegí tu orden',
-    consigna: `Arreglá las cartas rotas hasta que el mazo sume ${REGLAS.presupuesto} o menos. Después guardá tu orden de batalla.`,
+    consigna: `Arreglá las cartas rotas hasta que el mazo sume ${REGLAS.presupuesto} o menos. Después ejecutá tu orden de batalla (SELECT * FROM cartas ORDER BY …): se guarda solo.`,
     pista1: 'Una carta rota se arregla bajándole el poder o subiéndole la rareza. El orden de batalla es un SELECT * FROM cartas ORDER BY …',
     pista2: `UPDATE cartas
 SET poder = 3
@@ -352,7 +352,7 @@ export function queFalta(id: PasoId, e: EstadoGuia): string | null {
     case 6: {
       const v = e.tabla ? validarMazo(e.tabla.filas) : null
       if (!v?.ok) return v?.problemas[0]?.mensaje ?? 'Tu mazo todavía no cumple las reglas.'
-      return e.ordenOk ? null : 'Falta guardar tu orden de batalla (un SELECT * FROM cartas ORDER BY …).'
+      return e.ordenOk ? null : 'Falta tu orden de batalla: ejecutá SELECT * FROM cartas ORDER BY … y se guarda solo.'
     }
     case 7: return e.marcas['7'] ? null : 'Completá la plantilla y ejecutala: la plataforma prueba tu carta() con una carta tuya.'
     case 8: return e.marcas['8'] ? null : 'Completá la plantilla y ejecutala: la plataforma prueba tu revisar() con 4 cartas.'

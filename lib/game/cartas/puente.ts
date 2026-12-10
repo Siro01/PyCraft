@@ -3,6 +3,7 @@
 import type { Database } from 'sql.js'
 import { activeEntries, loadJournal } from '@/lib/game/reino-store'
 import { cloneReino, openReino } from '@/lib/game/reino-engine'
+import { emparejarCartas } from './mazo'
 import { TABLAS_REGLAS, sqlTablasReglas } from './reglas'
 
 // ─── Puente Python ↔ Mi Reino ────────────────────────────────────────────────
@@ -22,6 +23,7 @@ export async function reinoDesdeDb(db: Database): Promise<Uint8Array> {
   const copia = await cloneReino(db)
   try {
     inyectarReglas(copia)
+    emparejarCartas(copia)
     return copia.export()
   } finally {
     copia.close()
@@ -37,6 +39,7 @@ export async function cargarReinoParaPython(): Promise<Uint8Array | null> {
   const db = await openReino(activas)
   try {
     inyectarReglas(db)
+    emparejarCartas(db)
     return db.export()
   } finally {
     db.close()

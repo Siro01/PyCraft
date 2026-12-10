@@ -132,7 +132,6 @@ export default function AreaTrabajoApp() {
   const [verConsigna, setVerConsigna] = useState(false)
   const [busy, setBusy] = useState(false)
   const [resultado, setResultado] = useState<{ run: ReinoRun; code: string; notice?: string } | null>(null)
-  const [ordenPendiente, setOrdenPendiente] = useState<string | null>(null)
   const [pyOut, setPyOut] = useState<{ text: string; error: boolean } | null>(null)
   const [prueba, setPrueba] = useState<{ ok: boolean; text: string }[] | null>(null)
   const [aviso, setAviso] = useState<{ key: number; text: string } | null>(null)
@@ -305,9 +304,22 @@ export default function AreaTrabajoApp() {
       if (esAjusteFino(r.applied, r.changes) && validarMazo(leerTablaCartas(db)?.filas ?? []).ok) marcas['mej-ajuste'] = true
       const nuevas = Object.keys(marcas).filter((k) => !proyecto.pasos[k as keyof Marcas])
       if (nuevas.length) cambiar((p) => ({ ...p, pasos: { ...p.pasos, ...marcas } }))
-      // ¿Escribió un orden de batalla? Se ofrece guardarlo.
+      // ¿Escribió un orden de batalla? Se guarda solo (antes pedía un botón que
+      // los chicos no veían). Tiene que traer el id: si no, Rodolfo avisa.
       const ultima = r.executed[r.executed.length - 1]
-      setOrdenPendiente(!r.error && ultima && esOrdenBatalla(ultima) && ultima !== ordenSql ? ultima : null)
+      if (!r.error && ultima && esOrdenBatalla(ultima) && ultima !== ordenSql) {
+        let traeId = false
+        try { traeId = !!db.exec(ultima)[0]?.columns.some((c) => c.toLowerCase() === 'id') } catch { /* no anda: no se guarda */ }
+        if (traeId) {
+          sfx.confirm()
+          cambiar((p) => ({
+            ...p,
+            consultas: [...p.consultas.filter((c) => !c.es_orden_batalla), { nombre: 'orden de batalla', sql: ultima, es_orden_batalla: true }],
+          }))
+        } else {
+          decir('Para que sea tu orden de batalla, la consulta tiene que traer el id: usá SELECT * FROM cartas ORDER BY …')
+        }
+      }
       // Después de cargar cartas, la mesa va a la última.
       const filasDespues = leerTablaCartas(db)?.filas.length ?? 0
       if (filasDespues > filasAntes) setRanura(Math.min(filasDespues - 1, Math.max(REGLAS.cartasPorMazo, filasDespues) - 1))
@@ -319,16 +331,6 @@ export default function AreaTrabajoApp() {
       setBusy(false)
     }
   }, [busy, entries, proyecto.sql_borrador, proyecto.pasos, ordenSql, versionActual, cambiar, decir])
-
-  const guardarOrden = () => {
-    if (!ordenPendiente) return
-    sfx.confirm()
-    cambiar((p) => ({
-      ...p,
-      consultas: [...p.consultas.filter((c) => !c.es_orden_batalla), { nombre: 'orden de batalla', sql: ordenPendiente, es_orden_batalla: true }],
-    }))
-    setOrdenPendiente(null)
-  }
 
   // ── Python (lee el reino como reino.db) ───────────────────────────────────
   const ejecutarPython = useCallback(async () => {
@@ -729,7 +731,8 @@ ${PLANTILLA_ELEGIR}` }))
           </div>
         )}
 
-        {verConsigna && falta && falta !== p.consigna && (
+        {/* Lo que falta se ve solo si el paso quedó a medias (o si tocan "?") */}
+        {(verConsigna || estados[paso] === 'medio') && falta && falta !== p.consigna && (
           <p style={{ fontFamily: vt, fontSize: 17, lineHeight: 1.15, margin: '8px 0 0', paddingLeft: 8, borderLeft: '2px solid hsl(var(--tx))', color: 'hsl(var(--tx))' }}>{falta}</p>
         )}
 
@@ -940,8 +943,7 @@ ${PLANTILLA_ELEGIR}` }))
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" className="cta-btn cta-btn--primary" onClick={ejecutarSql} disabled={busy || !proyecto.sql_borrador.trim()}>▶ Ejecutar</button>
-            {ordenPendiente && <button type="button" className="sys-tool" onClick={guardarOrden}>Guardar como orden de batalla</button>}
-            {ordenSql && !ordenPendiente && <span className="sys-sub">orden de batalla: {ordenOk ? 'guardado ✓' : 'no anda (¿trae el id?)'}</span>}
+            {ordenSql && <span className="sys-sub">orden de batalla: {ordenOk ? 'guardado ✓' : 'no anda (¿trae el id?)'}</span>}
           </div>
           {r && resultado && (
             <Win style={zoomSalida} title={r.error ? 'ERROR.EXE' : 'RESULTADO.TXT'} tone={r.error ? 'danger' : 'safe'} active className="win-pop" bodyStyle={{ padding: 12 }}>

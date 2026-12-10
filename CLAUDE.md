@@ -76,7 +76,7 @@ Guía para las sesiones de Claude Code en este repo. Lo que hace la plataforma, 
 **Cómo fluyen los datos:**
 1. Las cartas son la tabla `cartas` del **Mi Reino** del alumno: viven en su registro de sentencias, que se reproduce al abrir.
 2. Las tablas `reglas` y `economia` se agregan siempre al abrir el reino y no se pueden cambiar.
-3. Desde Python, el reino se lee como `reino.db`, en solo lectura.
+3. Desde Python, el reino se lee como `reino.db`, en solo lectura. En esa copia, rareza y color llegan como los escribe el juego (`'Común'` → `'comun'`, `emparejarCartas` en `mazo.ts`); la tabla del alumno no se toca.
 4. Lo demás (título, código, consultas, pasos, dibujos) es el proyecto del alumno, en `area_proyectos`.
 5. Al publicar se guarda una foto completa del mazo. El panel la exporta como `muestra.json` y `/muestra` lee solo ese archivo, por eso funciona sin internet.
 

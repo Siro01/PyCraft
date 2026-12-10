@@ -3840,6 +3840,7 @@ button.lobby-row:disabled { cursor: not-allowed; opacity: 0.55; }
 .plan-inline { padding: 0 4px; font-family: var(--font-text), monospace; font-size: 1em; background: hsl(var(--surface2)); border: 1px solid hsl(var(--border2)); color: hsl(var(--tx)); }
 
 .plan-code {
+  font-variant-ligatures: none; /* que >= y <= se proyecten como se escriben */
   margin: 0; padding: 6px 0; overflow-x: auto; border: 2px solid hsl(var(--border2)); background: hsl(var(--surface));
   font-family: var(--font-text), monospace; font-size: 22px; line-height: 1.3; color: hsl(var(--tx));
 }

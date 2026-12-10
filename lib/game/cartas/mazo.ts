@@ -4,7 +4,7 @@
 // y armar el SQL que lo restaura. Tests en tests/cartas/mazo.test.ts.
 
 import type { Database } from 'sql.js'
-import { COLUMNAS_FIJAS, type Fila } from './reglas'
+import { COLUMNAS_FIJAS, leerColor, leerRareza, type Fila } from './reglas'
 
 export interface TablaCartas {
   columnas: string[]
@@ -23,6 +23,29 @@ export function leerTablaCartas(db: Database): TablaCartas | null {
   const res = db.exec('SELECT * FROM cartas ORDER BY rowid')
   const filas = (res[0]?.values ?? []).map((v) => Object.fromEntries(columnas.map((c, i) => [c, v[i]])) as Fila)
   return { columnas, filas, createSql }
+}
+
+/**
+ * Deja rareza y color como los escribe el juego ('Común' → 'comun'). La plataforma ya acepta esas variantes, pero Python compara letra
+ * por letra: sin esto, un mazo válido daba KeyError en el paso 8.
+ * SOLO para la copia que lee Python: el mazo del alumno no se toca. Lo que no
+ * se entiende queda igual, así el alumno ve su error.
+ */
+export function emparejarCartas(db: Database): void {
+  const t = leerTablaCartas(db)
+  if (!t) return
+  const res = db.exec('SELECT rowid, * FROM cartas ORDER BY rowid')[0]
+  if (!res) return
+  const lectores: Record<string, (v: unknown) => string | null> = { rareza: leerRareza, color: leerColor }
+  t.columnas.forEach((col, i) => {
+    const leer = lectores[col.toLowerCase()]
+    if (!leer) return
+    for (const fila of res.values) {
+      const bien = leer(fila[i + 1])
+      if (bien === null || bien === fila[i + 1]) continue
+      try { db.run(`UPDATE cartas SET ${nombreSql(col)} = ? WHERE rowid = ?`, [bien, fila[0]]) } catch { /* una fila rara no frena el resto */ }
+    }
+  })
 }
 
 /** Columnas fijas que le faltan a la tabla, y las que inventó el alumno. */

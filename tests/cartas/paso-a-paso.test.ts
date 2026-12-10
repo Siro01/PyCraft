@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CALENDARIO_CARTAS, CLASES_CARTAS, MINUTOS_CLASE, PASOS_CARTAS, diaCorto } from '@/lib/game/cartas/paso-a-paso'
+import { CALENDARIO_CARTAS, CLASES_CARTAS, MINUTOS_CLASE, PASOS_CARTAS, completar, diaCorto } from '@/lib/game/cartas/paso-a-paso'
 
 // La guía de la Planificación va por clase: cada paso tiene que estar en una
 // sola clase, y en orden (así la numeración corre de corrido).
@@ -18,6 +18,28 @@ describe('Las cartas, paso a paso', () => {
     expect(CLASES_CARTAS.map((c) => c.titulo)).toEqual(['Proyecto 1', 'Proyecto 2', 'Proyecto 3', 'Terminar y publicar'])
     expect(CLASES_CARTAS[0].fechas).toMatch(/^mar 1\/12/)
     expect(CLASES_CARTAS[1].fechas).toMatch(/^2\/12 mañana · 3\/12 tarde/)
+  })
+})
+
+describe('Código resuelto de los pasos 7 y 8', () => {
+  const resueltos = PASOS_CARTAS.flatMap((p) => (p.resuelto ? [p.resuelto] : []))
+
+  it('hay una respuesta por hueco y completo no queda ninguno', () => {
+    expect(resueltos).toHaveLength(2)
+    for (const r of resueltos) {
+      expect(r.plantilla.split('___').length - 1).toBe(r.respuestas.length)
+      expect(completar(r)).not.toContain('___')
+    }
+  })
+
+  it('cada respuesta cae en su hueco', () => {
+    const [carta, revisar] = resueltos.map(completar)
+    expect(carta).toContain('FROM cartas')
+    expect(carta).toContain("| {fila['nombre']}")
+    expect(carta).toContain("| Poder: {fila['poder']}")
+    expect(revisar).toContain('= regla["poder_max"]')
+    expect(revisar).toContain('>= 1 and fila["poder"] <= tope')
+    expect(revisar).toContain('return False')
   })
 })
 

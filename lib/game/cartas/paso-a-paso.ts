@@ -7,7 +7,20 @@
 // un solo mazo de ejemplo.
 
 import { PLAN_FINAL, VALORES_VALIDOS, type CodigoPlan, type LugarPlan } from './plan-final'
+import { PASOS, marcador } from './guia'
 import type { MejoraId } from './mejoras'
+
+export interface CodigoResuelto {
+  plantilla: string
+  /** Una por cada ___, en orden. */
+  respuestas: string[]
+}
+
+/** El código con los huecos completos, listo para copiar. */
+export const completar = (r: CodigoResuelto): string => {
+  let i = 0
+  return r.plantilla.replace(/___/g, () => r.respuestas[i++] ?? '___')
+}
 
 export interface PasoCartas {
   titulo: string
@@ -17,6 +30,8 @@ export interface PasoCartas {
   /** Qué hacen los chicos, en una o dos frases. */
   hacen: string
   ejemplo?: CodigoPlan
+  /** La plantilla que ve el chico y lo que va en cada hueco: la guía la completa con un botón. */
+  resuelto?: CodigoResuelto
   /** Cómo se da cuenta el docente de que ese paso está hecho. */
   listo: string
   /** Qué decir si se traban (va escondido detrás de un botón chico). */
@@ -27,6 +42,11 @@ function ejemploDe(paginaId: string, i: number): CodigoPlan {
   const codigo = PLAN_FINAL.find((p) => p.id === paginaId)?.proyectar[i]
   if (!codigo) throw new Error(`plan-final: no hay código ${i} en ${paginaId}`)
   return codigo
+}
+
+/** La misma plantilla que se abre en AreaTrabajo (así nunca quedan distintas). */
+function resueltoDe(paso: 7 | 8, respuestas: string[]): CodigoResuelto {
+  return { plantilla: `${marcador(paso, 'python')}\n${PASOS[paso].plantilla!.codigo}`, respuestas }
 }
 
 /** El "si se traban" de una página de plan-final (o una parte: desde, hasta). */
@@ -92,8 +112,8 @@ export const PASOS_CARTAS: PasoCartas[] = [
     titulo: 'Programar la carta',
     donde: 'AreaTrabajo',
     cuando: 'Proyecto 2',
-    hacen: 'En la pestaña PYTHON completan los huecos de `carta(fila)`, que dibuja la carta en texto.',
-    ejemplo: ejemploDe('proyecto-2', 0),
+    hacen: 'Abren el paso 7 de la guía y completan los huecos de `carta(fila)`, que dibuja la carta en texto.',
+    resuelto: resueltoDe(7, ['cartas', 'nombre', 'poder']),
     listo: 'La guía marca el paso 7 ✓.',
     traban: trabasDe('proyecto-2', 0, 2),
   },
@@ -102,7 +122,8 @@ export const PASOS_CARTAS: PasoCartas[] = [
     titulo: 'Programar el revisor',
     donde: 'AreaTrabajo',
     cuando: 'Proyecto 3',
-    hacen: 'Completan `revisar(fila)`, que dice si una carta cumple las reglas. La plataforma la prueba sola con 4 cartas: 2 bien y 2 rotas.',
+    hacen: 'Abren el paso 8 y completan `revisar(fila)`, que dice si una carta cumple las reglas. Va debajo del paso 7, sin borrarlo. La plataforma la prueba sola con 4 cartas: 2 bien y 2 rotas.',
+    resuelto: resueltoDe(8, ['poder_max', 'and', 'False']),
     listo: 'La guía marca PROGRAMAR ✓. Aparece el Monigote **Robot**.',
     traban: trabasDe('proyecto-2', 2),
   },

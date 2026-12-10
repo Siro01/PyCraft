@@ -10,7 +10,7 @@
 // Textos cortos a propósito: una línea de consigna, nada más.
 
 import type { Database, QueryExecResult } from 'sql.js'
-import { COLUMNAS_FIJAS, leerPoder, type Fila } from './reglas'
+import { COLUMNAS_FIJAS, leerPoder, leerRareza, type Fila } from './reglas'
 import { leerTablaCartas, sentencias } from './mazo'
 
 export type EtapaMonigote = 'crear' | 'balancear' | 'programar'
@@ -235,8 +235,8 @@ const ROBOT: Monigote = {
         { re: /\bfor\b/, falta: 'Recorré el mazo con un for.' },
         { re: /\bif\b/, falta: 'Adentro del for, un if que mire la rareza.' },
       ],
-      esperado: (c) => [String(c.cartas.filter((f) => texto(f.rareza).toLowerCase() === 'comun').length)],
-      golpe: (c) => c.cartas.find((f) => texto(f.rareza).toLowerCase() === 'comun') ?? c.cartas[0] ?? null,
+      esperado: (c) => [String(c.cartas.filter((f) => leerRareza(f.rareza) === 'comun').length)],
+      golpe: (c) => c.cartas.find((f) => leerRareza(f.rareza) === 'comun') ?? c.cartas[0] ?? null,
     },
     {
       lang: 'python',
