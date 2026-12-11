@@ -82,8 +82,9 @@ export async function middleware(request: NextRequest) {
   // la sesión por su cuenta (getArenaCaller): acá sería un viaje a Supabase de más.
   if (request.nextUrl.pathname.startsWith('/api/arena')) return NextResponse.next()
   // La muestra corre en la PC del stand, aunque no haya internet: no se le pregunta
-  // nada a Supabase (no usa cuentas). El keep-alive tampoco necesita sesión.
-  if (matches(request.nextUrl.pathname, ['/muestra', '/api/keep-alive'])) return NextResponse.next()
+  // nada a Supabase (no usa cuentas). /presentacion es la página del QR impreso:
+  // pública y sin cuenta. El keep-alive tampoco necesita sesión.
+  if (matches(request.nextUrl.pathname, ['/muestra', '/presentacion', '/api/keep-alive'])) return NextResponse.next()
   return handleSupabaseMode(request)
 }
 

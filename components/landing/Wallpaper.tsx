@@ -31,7 +31,8 @@ function Typewriter({ text, delay, onDone }: { text: string; delay: number; onDo
   )
 }
 
-export default function Wallpaper({ narrow, onEnter }: { narrow: boolean; onEnter: () => void }) {
+/** El título del taller. Lo comparten la landing y /presentacion. */
+export function WallpaperTitle({ narrow }: { narrow: boolean }) {
   const [typed, setTyped] = useState(false)
 
   useEffect(() => {
@@ -39,27 +40,33 @@ export default function Wallpaper({ narrow, onEnter }: { narrow: boolean; onEnte
   }, [])
 
   return (
+    <h1
+      className="wallpaper-title"
+      style={{
+        fontSize: narrow ? 'clamp(2.6rem, 13vw, 3.6rem)' : 'clamp(2.4rem, calc((100vw - 440px) / 7.6), 6rem)',
+        lineHeight: 0.95, letterSpacing: '0.02em', margin: 0,
+        filter: 'drop-shadow(4px 4px 0 hsl(var(--tx) / 0.16))',
+      }}
+    >
+      {/* data-px: de qué color salen sus píxeles cuando WallpaperFX desarma el título. */}
+      <span className="title-build inline-block">
+        <span data-px="" style={{ color: 'hsl(var(--python))' }}>Python</span>
+        <span data-px="" style={{ color: 'hsl(var(--tx3))' }}> + </span>
+        <span data-px="" style={{ color: 'hsl(var(--sql))' }}>SQL</span>
+        <span data-px="" style={{ color: 'hsl(var(--tx3))' }}> =</span>
+      </span>
+      <br />
+      {typed
+        ? <span data-px="band" style={banded}>BOSS RUSH</span>
+        : <span style={banded}><Typewriter text="BOSS RUSH" delay={500} onDone={() => setTyped(true)} /></span>}
+    </h1>
+  )
+}
+
+export default function Wallpaper({ narrow, onEnter }: { narrow: boolean; onEnter: () => void }) {
+  return (
     <div className="flex flex-col items-center text-center" style={{ gap: narrow ? 14 : 20 }}>
-      <h1
-        className="wallpaper-title"
-        style={{
-          fontSize: narrow ? 'clamp(2.6rem, 13vw, 3.6rem)' : 'clamp(2.4rem, calc((100vw - 440px) / 7.6), 6rem)',
-          lineHeight: 0.95, letterSpacing: '0.02em', margin: 0,
-          filter: 'drop-shadow(4px 4px 0 hsl(var(--tx) / 0.16))',
-        }}
-      >
-        {/* data-px: de qué color salen sus píxeles cuando WallpaperFX desarma el título. */}
-        <span className="title-build inline-block">
-          <span data-px="" style={{ color: 'hsl(var(--python))' }}>Python</span>
-          <span data-px="" style={{ color: 'hsl(var(--tx3))' }}> + </span>
-          <span data-px="" style={{ color: 'hsl(var(--sql))' }}>SQL</span>
-          <span data-px="" style={{ color: 'hsl(var(--tx3))' }}> =</span>
-        </span>
-        <br />
-        {typed
-          ? <span data-px="band" style={banded}>BOSS RUSH</span>
-          : <span style={banded}><Typewriter text="BOSS RUSH" delay={500} onDone={() => setTyped(true)} /></span>}
-      </h1>
+      <WallpaperTitle narrow={narrow} />
 
       <p style={{ fontFamily: 'var(--font-text), monospace', fontSize: narrow ? 21 : 25, lineHeight: 1.15, color: 'hsl(var(--tx2))', margin: 0, maxWidth: '40ch', textWrap: 'balance' }}>
         <span style={{ color: 'hsl(var(--python))' }}>Python</span> y <span style={{ color: 'hsl(var(--sql))' }}>SQLite</span> contra 14 jefes, con código real.
