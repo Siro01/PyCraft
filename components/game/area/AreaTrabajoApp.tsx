@@ -362,9 +362,11 @@ export default function AreaTrabajoApp() {
       if (Object.keys(mejorasPy).some((k) => !proyecto.pasos[k as keyof Marcas])) cambiar((x) => ({ ...x, pasos: { ...x.pasos, ...mejorasPy } }))
       setPrueba(lineas.length ? lineas : null)
       // Los pasos 7 y 8 (y el ⭐ de elegir) siguen al último resultado: si se rompen, vuelven a medias.
-      const ok7 = !!s.carta?.ok
-      const ok8 = !!s.revisar?.ok
-      const okE = !!s.elegir?.ok
+      // Si la función no está en el editor, el ✓ queda como estaba: quien borra
+      // el 7 para escribir el 8 no pierde lo que ya hizo.
+      const ok7 = escribio('carta') ? !!s.carta?.ok : !!proyecto.pasos['7']
+      const ok8 = escribio('revisar') ? !!s.revisar?.ok : !!proyecto.pasos['8']
+      const okE = escribio('elegir') ? !!s.elegir?.ok : !!proyecto.pasos.elegir
       if (ok7 !== !!proyecto.pasos['7'] || ok8 !== !!proyecto.pasos['8'] || okE !== !!proyecto.pasos.elegir) {
         cambiar((x) => {
           const pasos = { ...x.pasos }

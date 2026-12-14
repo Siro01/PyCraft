@@ -40,6 +40,8 @@ describe('Código resuelto de los pasos 7 y 8', () => {
     expect(revisar).toContain('= regla["poder_max"]')
     expect(revisar).toContain('>= 1 and fila["poder"] <= tope')
     expect(revisar).toContain('return False')
+    // El 8 anda solo: no usa la variable filas del paso 7.
+    expect(revisar).not.toMatch(/\bfilas\b/)
   })
 })
 

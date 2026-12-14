@@ -185,7 +185,7 @@ def revisar(fila):
     else:
         return ___
 
-for fila in filas:
+for fila in mi_reino("SELECT * FROM cartas"):
     if revisar(fila):
         print("OK  ", fila["nombre"])
     else:
