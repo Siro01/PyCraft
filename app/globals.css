@@ -3065,6 +3065,11 @@ button.sys-row:hover, .sys-row--hover:hover { background: hsl(var(--surface2)); 
 .arena-grid--duelo, .arena-grid.arena-grid--duelo { grid-template-columns: minmax(0, 1fr); }
 .arena-grid--duelo .arena-boss { position: static; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; }
 .arena-grid--duelo .arena-sprite { display: none; }
+/* La presentación: la cara del Arquitecto, enorme y tenue, detrás de la pelea. */
+.arq-fondo { position: fixed; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; opacity: 0.22; }
+.arq-fondo-cara { width: min(100vw, 92vh); flex-shrink: 0; } /* la cara es 4:5: ocupa todo el alto */
+.arena--fondo > .arena-top, .arena--fondo > .arena-grid { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .arq-fondo-cara { animation: none; } }
 .arena-grid--duelo .arena-name { margin-top: 0; }
 .arena-name span { font-family: var(--font-jersey), monospace; font-size: 34px; line-height: 1; letter-spacing: 0.03em; color: hsl(var(--accent)); }
 .arena-name small { font-family: var(--font-mono), monospace; font-size: 12px; letter-spacing: 0.12em; color: hsl(var(--tx3)); text-transform: uppercase; margin-top: 4px; }

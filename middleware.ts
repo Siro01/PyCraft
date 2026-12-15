@@ -7,7 +7,7 @@ import { isLocalMode } from '@/lib/local-mode'
 const ADMIN_ONLY = [
   '/admin',
   '/demo/items', '/demo/tienda', '/demo/mercader-v2',
-  '/demo/mercader', '/demo/architect-lab', '/demo/victory', '/demo/mapa', '/demo/inventario', '/demo/stickers', '/demo/secretos', '/demo/arena', '/demo/pistolero', '/demo/manual', '/demo/ascii', '/demo/halloween', '/planificacion',
+  '/demo/mercader', '/demo/architect-lab', '/demo/victory', '/demo/mapa', '/demo/inventario', '/demo/stickers', '/demo/secretos', '/demo/arena', '/demo/pistolero', '/demo/manual', '/demo/ascii', '/demo/halloween', '/planificacion', '/presentacion/batalla',
 ]
 const PROTECTED = ['/dashboard', '/battle', '/repaso', '/reino', '/area-trabajo', '/secreto', '/arena', '/pistolero', '/raid', ...ADMIN_ONLY]
 
@@ -83,8 +83,9 @@ export async function middleware(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith('/api/arena')) return NextResponse.next()
   // La muestra corre en la PC del stand, aunque no haya internet: no se le pregunta
   // nada a Supabase (no usa cuentas). /presentacion es la página del QR impreso:
-  // pública y sin cuenta. El keep-alive tampoco necesita sesión.
-  if (matches(request.nextUrl.pathname, ['/muestra', '/presentacion', '/api/keep-alive'])) return NextResponse.next()
+  // pública y sin cuenta (la batalla de /presentacion/batalla sí pide la sesión
+  // del docente). El keep-alive tampoco necesita sesión.
+  if (request.nextUrl.pathname === '/presentacion' || matches(request.nextUrl.pathname, ['/muestra', '/api/keep-alive'])) return NextResponse.next()
   return handleSupabaseMode(request)
 }
 

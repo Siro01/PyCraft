@@ -41,6 +41,7 @@ export function drawLuma(
 ) {
   const { w, h } = logicalSize(mode)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, w, h) // con fondo transparente, que no queden rastros del cuadro anterior
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, w, h)
   ctx.fillStyle = color

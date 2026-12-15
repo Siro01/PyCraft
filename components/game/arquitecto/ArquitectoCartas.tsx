@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import ArchitectCanvas from '@/components/game/architect/ArchitectCanvas'
 import BossSprite from '@/components/game/BossSprite'
 import MascotGuide from '@/components/game/MascotGuide'
 import BattleConsole, { type BattleResult } from '@/components/game/arena/BattleConsole'
@@ -45,6 +46,8 @@ interface Props {
   sandbox?: boolean
   /** Adónde lleva "← mapa" (en el simulador del docente, de vuelta al selector). */
   salida?: { href?: string; label: string; onClick?: () => void }
+  /** La presentación: la cara del Arquitecto ocupa todo el fondo y la pelea va adelante. */
+  fondo?: boolean
 }
 
 type Fase = 'puerta' | 'golpe1' | 'duelo' | 'victoria'
@@ -66,7 +69,7 @@ const RETO: Challenge = {
 const TIP_DUELO = 'Elegí cada carta con un clic. Fijate el círculo de colores: si tu color le gana al suyo, tu carta suma +4.'
 
 export default function ArquitectoCartas({
-  boss, initialHp, initialDefeated, foto: fotoCuenta, golpe1Hecho, persist, victoryHref, practice = false, testMode = false, sandbox = false, salida,
+  boss, initialHp, initialDefeated, foto: fotoCuenta, golpe1Hecho, persist, victoryHref, practice = false, testMode = false, sandbox = false, salida, fondo = false,
 }: Props) {
   const router = useRouter()
   const guarda = !!persist && !practice && !sandbox
@@ -252,7 +255,8 @@ export default function ArquitectoCartas({
   const tip = fasePuerta === 'golpe1' ? RETO.tip : fasePuerta === 'duelo' ? (conIntencion ? 'Te ayudo: arriba, al lado de su carta boca abajo, ves el color que va a jugar el Arquitecto. Siempre dice la verdad.' : TIP_DUELO) : undefined
 
   return (
-    <div className="arena">
+    <div className={`arena${fondo ? ' arena--fondo' : ''}`}>
+      {fondo && <FondoArquitecto integridad={fasePuerta === 'victoria' ? 0.12 : bossHp / boss.hpMax} vivo={fasePuerta !== 'victoria'} golpe={hit} />}
       <MascotGuide tip={tip} alert={alerta} />
 
       <header className="arena-top">
@@ -269,7 +273,7 @@ export default function ArquitectoCartas({
         )}
       </header>
 
-      <div className={`arena-grid${fasePuerta === 'duelo' ? ' arena-grid--duelo' : ''}`}>
+      <div className={`arena-grid${fasePuerta === 'duelo' || fondo ? ' arena-grid--duelo' : ''}`}>
         <section className="arena-boss" aria-label={`Jefe: ${boss.name}`}>
           <div className="arena-sprite">
             <div className={`arena-sprite-zoom${hit ? ' animate-damage-flash-v2' : ''}`} style={{ ['--z' as string]: 1.6, ['--z-sm' as string]: 0.9 }}>
@@ -367,6 +371,25 @@ function SegBar({ value, max, label }: { value: number; max: number; label: stri
   return (
     <div className="arena-bar" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}>
       {Array.from({ length: segs }, (_, i) => <span key={i} className={i < on ? 'on' : undefined} />)}
+    </div>
+  )
+}
+
+// La cara del Arquitecto de fondo, a pantalla completa (la presentación). Se
+// pinta con el color de texto del tema, así se ve en los 3 temas, y se deshace
+// con la vida como el sprite de siempre.
+export function FondoArquitecto({ integridad, vivo, golpe }: { integridad: number; vivo: boolean; golpe: boolean }) {
+  const [tinta, setTinta] = useState<string | null>(null)
+  useEffect(() => {
+    const tx = getComputedStyle(document.documentElement).getPropertyValue('--tx').trim()
+    setTinta(tx ? `hsl(${tx})` : '#BFE9FF')
+  }, [])
+  if (!tinta) return null
+  return (
+    <div className={`arq-fondo${golpe ? ' animate-damage-flash-v2' : ''}`} aria-hidden>
+      <div className={`arq-fondo-cara${vivo ? ' animate-boss-idle' : ''}`}>
+        <ArchitectCanvas mode="ascii" integrity={integridad} color={tinta} bg="transparent" animate={vivo} label="" />
+      </div>
     </div>
   )
 }
