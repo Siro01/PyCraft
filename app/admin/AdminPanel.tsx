@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { PixelBitmap, ICON_FOLDER, ICON_TEAM_SHIELD, ICON_TERMINAL, ICON_SWORDS, ICON_RAID, ICON_KEYS, ICON_FILE, ICON_WANTED, ICON_BIN, ICON_BIN_OPEN, ICON_MESA, ICON_AVATAR } from '@/components/game/architect/desktop/PixelBitmap'
 import { PlaceNode } from '@/components/game/map/MapNodeIcon'
-import { IconSkull, IconSigma } from '@/components/ui/PixelIcons'
+import { IconSkull, IconSigma, IconCrown } from '@/components/ui/PixelIcons'
 import AdminDesktop, { type DeskProgram } from '@/components/admin/os/AdminDesktop'
 import { useAulaActiva, TODAS } from '@/components/admin/os/AulaPicker'
 import SysDialog, { DialogButton, useSysConfirm } from '@/components/ui/SysDialog'
@@ -67,7 +67,7 @@ const TURNO_LABEL: Record<string, string> = {
   'otro': 'Otro',
 }
 
-type WinId = 'jefes' | 'aulas' | 'alumnos' | 'repasos' | 'ejercicios' | 'stats' | 'reinos' | 'arena' | 'raid' | 'test' | 'planificacion' | 'areatrabajo' | 'avatares' | 'pistolero'
+type WinId = 'jefes' | 'aulas' | 'alumnos' | 'repasos' | 'ejercicios' | 'stats' | 'reinos' | 'arena' | 'raid' | 'test' | 'planificacion' | 'areatrabajo' | 'avatares' | 'pistolero' | 'arquitecto'
 
 /** Glifo de 8×8 de PixelIcons en la misma caja de 48px que `mapa.exe` del alumno. */
 function Boxed({ children }: { children: React.ReactNode }) {
@@ -146,6 +146,15 @@ export default function AdminPanel({ bosses, bossEnabledMap, students: initialSt
     if (error) { sayAulas(`${error.message} — ¿ejecutaste la migración 020_area_trabajo.sql?`, false); return }
     setAulas((prev) => prev.map((a) => (a.id === id ? { ...a, areatrabajo_habilitada: next } : a)))
     sayAulas(`AreaTrabajo ${next ? 'abierta' : 'cerrada'} en ${aulaName(id)}`)
+  }
+
+  // El Arquitecto con cartas: prendido por defecto; con OFF el aula pelea la pelea vieja.
+  const toggleArquitecto = async (id: string) => {
+    const next = !((aulas.find((a) => a.id === id)?.arquitecto_cartas ?? true) !== false)
+    const { error } = await createClient().from('aulas').update({ arquitecto_cartas: next }).eq('id', id)
+    if (error) { sayAulas(`${error.message} — ¿ejecutaste la migración 024_arquitecto_cartas.sql?`, false); return }
+    setAulas((prev) => prev.map((a) => (a.id === id ? { ...a, arquitecto_cartas: next } : a)))
+    sayAulas(`Arquitecto ${next ? 'con cartas' : 'con la pelea vieja'} en ${aulaName(id)}`)
   }
 
   const toggleTier = async (id: string, tier: ChallengeTier) => {
@@ -373,6 +382,7 @@ export default function AdminPanel({ bosses, bossEnabledMap, students: initialSt
       onSaveHorario={saveHorario}
       onToggleArena={toggleArena}
       onToggleArea={toggleArea}
+      onToggleArquitecto={toggleArquitecto}
       onGrip={(a, e) => { draggedId.current = a.id; trash.start(a, `${a.nombre} · ${TURNO_LABEL[a.turno] ?? a.turno}`, e) }}
       onDelete={deleteAula}
       dragging={trash.ghost ? draggedId.current : null}
@@ -410,7 +420,7 @@ export default function AdminPanel({ bosses, bossEnabledMap, students: initialSt
   const programs: DeskProgram<WinId>[] = [
     { id: 'jefes', file: 'jefes.exe', title: 'JEFES.EXE', w: 1080, status: jefesStatus, body: jefesBody,
       icon: <Boxed><IconSkull size={32} color="hsl(var(--tx))" /></Boxed> },
-    { id: 'aulas', file: 'aulas.exe', title: 'AULAS.EXE', w: 920, status: aulasStatus, body: aulasBody,
+    { id: 'aulas', file: 'aulas.exe', title: 'AULAS.EXE', w: 1020, status: aulasStatus, body: aulasBody,
       icon: <PixelBitmap rows={ICON_FOLDER} scale={3} /> },
     { id: 'alumnos', file: 'alumnos.exe', title: 'ALUMNOS.EXE', w: 980, status: alumnosStatus, body: alumnosBody,
       badge: flagged, badgeLabel: `${flagged} alumno${flagged === 1 ? '' : 's'} para revisar (15/10)`,
@@ -455,6 +465,8 @@ export default function AdminPanel({ bosses, bossEnabledMap, students: initialSt
       icon: <PixelBitmap rows={ICON_AVATAR} scale={3} />,
       body: <AvataresWindow aulas={aulas} aulaId={anyAula} alumnos={students.filter((s) => s.role !== 'admin')} ask={ask} say={sayAvatares}
         onAula={(id, cambios) => setAulas((prev) => prev.map((a) => (a.id === id ? { ...a, ...cambios } : a)))} /> },
+    { id: 'arquitecto', file: 'arquitecto.exe', title: 'ARQUITECTO', href: '/admin/arquitecto',
+      icon: <Boxed><IconCrown size={32} color="hsl(var(--tx))" /></Boxed> },
     { id: 'pistolero', file: 'pistolero.exe', title: 'PISTOLERO', href: '/admin/pistolero', place: 'corner',
       icon: <PixelBitmap rows={ICON_WANTED} scale={3} /> },
   ]

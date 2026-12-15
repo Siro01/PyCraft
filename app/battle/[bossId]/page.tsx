@@ -13,6 +13,9 @@ import TestHud from '@/components/game/TestHud'
 import { isTestUser } from '@/lib/test-student/server'
 import AdminViewBar from '@/components/game/AdminViewBar'
 import { ADMIN_VIEW_COOKIE, parseAdminView } from '@/lib/admin/view-mode'
+import ArquitectoCartas from '@/components/game/arquitecto/ArquitectoCartas'
+import { ARQ, ARQUITECTO_ID } from '@/lib/game/cartas/arquitecto'
+import type { FotoPublicada } from '@/lib/game/cartas/area-store'
 
 interface PageProps {
   params: Promise<{ bossId: string }>
@@ -53,7 +56,7 @@ async function SupabaseBattlePage({ bossId, practiceRequested }: { bossId: strin
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('username, role')
+    .select('username, role, aula_id')
     .eq('id', user.id)
     .single()
 
@@ -125,12 +128,48 @@ async function SupabaseBattlePage({ bossId, practiceRequested }: { bossId: strin
   const challenges = getChallengesForBoss(bossId, tier)
   const username = profile?.username ?? user.email?.split('@')[0] ?? 'Jugador'
 
+  // El Arquitecto con cartas (Junior): invocar el mazo + duelo. El docente lo
+  // apaga por aula (aulas.arquitecto_cartas, migración 024; sin la columna, prendido).
+  let arquitecto: { foto: FotoPublicada | null; golpe1Hecho: boolean } | null = null
+  if (bossId === ARQUITECTO_ID && tier === 'junior') {
+    let conCartas = true
+    const aulaId = (profile as { aula_id?: string | null } | null)?.aula_id
+    if (aulaId) {
+      const { data: aula } = await supabase.from('aulas').select('*').eq('id', aulaId).maybeSingle()
+      conCartas = (aula as { arquitecto_cartas?: boolean | null } | null)?.arquitecto_cartas !== false
+    }
+    if (conCartas) {
+      const { data: area } = await supabase.from('area_proyectos').select('publicado, publicado_snapshot').eq('user_id', user.id).maybeSingle()
+      const fila = area as { publicado?: boolean; publicado_snapshot?: FotoPublicada | null } | null
+      let golpe1Hecho = false
+      if (battle && !practice) {
+        const { data: g1 } = await supabase.from('attack_records').select('id')
+          .eq('battle_id', battle.id).eq('challenge_id', ARQ.idGolpe1).eq('is_correct', true).limit(1)
+        golpe1Hecho = (g1 ?? []).length > 0
+      }
+      arquitecto = { foto: fila?.publicado && fila.publicado_snapshot ? fila.publicado_snapshot : null, golpe1Hecho }
+    }
+  }
+
   return (
     <div className="min-h-screen flex flex-col desk-theme">
       <Header username={username} role={profile?.role} />
 
       <main className="flex-1 mx-auto w-full px-4 py-5" style={{ maxWidth: 1180 }}>
 
+        {arquitecto ? (
+          <ArquitectoCartas
+            boss={boss}
+            initialHp={practice ? boss.hpMax : battle?.hp_current ?? boss.hpMax}
+            initialDefeated={practice ? false : battle?.is_completed ?? false}
+            foto={arquitecto.foto}
+            golpe1Hecho={arquitecto.golpe1Hecho}
+            persist={battle && !practice ? { battleId: battle.id, userId: user.id, attacksCount: battle.attacks_count } : undefined}
+            victoryHref={!practice ? '/finale' : undefined}
+            practice={practice}
+            testMode={isTest || adminTools}
+          />
+        ) : (
         <CombatArena
           boss={boss}
           challenges={challenges}
@@ -145,6 +184,7 @@ async function SupabaseBattlePage({ bossId, practiceRequested }: { bossId: strin
           adminTools={adminTools}
           persist={battle && !practice ? { battleId: battle.id, userId: user.id, attacksCount: battle.attacks_count } : undefined}
         />
+        )}
       </main>
       {isTest && <TestHud />}
       {isAdmin && <AdminViewBar view={adminView} tier={tier} />}

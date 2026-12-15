@@ -113,9 +113,12 @@ export interface ArenaCartasProps {
    *  qué hacer cuando elijo. El servidor manda: si no elegí a tiempo, la
    *  carta que jugué es la que dice él. */
   remoto?: { rondas: { a: number; b: number }[]; rivalListo: boolean; onElegir: (c: Carta) => void }
+  /** Mostrar el color que va a jugar la CPU (por defecto sí). El Arquitecto
+   *  la esconde hasta la segunda derrota del alumno. */
+  mostrarIntencion?: boolean
 }
 
-export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, disposicion = 'vertical', temaA, temaB, pausaCpu = 0, remoto }: ArenaCartasProps) {
+export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, disposicion = 'vertical', temaA, temaB, pausaCpu = 0, remoto, mostrarIntencion = true }: ArenaCartasProps) {
   const rng = useMemo(() => crearRng(seed), [seed])
   const [estado, setEstado] = useState<EstadoPartida>(() => crearPartida(a.cartas, b.cartas))
   const [fase, setFase] = useState<Fase>('elegir')
@@ -335,7 +338,7 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
         </span>
       )
     }
-    if (l.control.tipo !== 'cpu' || otro.control.tipo !== 'humano' || !c || fase !== 'elegir') return null
+    if (l.control.tipo !== 'cpu' || otro.control.tipo !== 'humano' || !c || fase !== 'elegir' || !mostrarIntencion) return null
     const t = lados ? 28 : 20
     return (
       <span className="flex items-center gap-2" style={{ fontFamily: jersey, fontSize: t, lineHeight: 1, padding: '4px 10px', border: '2px dashed hsl(var(--tx))' }}

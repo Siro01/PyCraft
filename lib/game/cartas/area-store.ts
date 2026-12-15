@@ -211,6 +211,8 @@ export interface FotoPublicada {
   frases?: Record<string, string>
   disenos: DisenosMazo
   publicado_at: string
+  /** Lo completó y publicó el docente (el alumno no llegó): pelea y va a la muestra igual. */
+  completado_por_docente?: boolean
 }
 
 const clavePublicado = (uid: string | null) => `pysql:area-publicado:${uid ?? 'local'}`

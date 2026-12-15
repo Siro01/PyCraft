@@ -76,6 +76,27 @@ export const MAZOS_CPU: MazoCpu[] = [
 
 export const mazoCpu = (id: MazoCpu['id']) => MAZOS_CPU.find((m) => m.id === id)!
 
+// ─── El mazo del Arquitecto (jefe final) ────────────────────────────────────
+// No está en MAZOS_CPU: no aparece en la arena de prueba de AreaTrabajo ni en
+// los duelos. Lo usa solo la pelea del jefe final (ArquitectoCartas). Suma 22
+// (el alumno tiene 30) y juega al azar con semilla: un mazo de alumno que
+// juega de mayor a menor le gana cerca del 70 % de las veces (tests/cartas/arquitecto.test.ts).
+export const MAZO_ARQUITECTO: Omit<MazoCpu, 'id'> & { id: 'arquitecto' } = {
+  id: 'arquitecto',
+  titulo: 'El Arquitecto',
+  lema: 'Diseñé cada carta de este mundo',
+  estrategia: alAzar,
+  cartas: [
+    carta(1, 'Plano Maestro', 'plano', 6, 'rara', 'liso'),
+    carta(2, 'Regla de Hierro', 'herramienta', 5, 'comun', 'rayas'),
+    carta(3, 'Compás Oscuro', 'herramienta', 4, 'comun', 'damero'),
+    carta(4, 'Escuadra', 'herramienta', 3, 'comun', 'ondas'),
+    carta(5, 'Borrador', 'herramienta', 2, 'comun', 'liso'),
+    carta(6, 'Lápiz Roto', 'herramienta', 2, 'comun', 'rayas'),
+  ],
+  arte: { 1: arteDe('estrella'), 2: arteDe('espada'), 3: arteDe('cara'), 4: arteDe('espada'), 5: arteDe('pocion'), 6: arteDe('bicho') },
+}
+
 /** La CPU decide primero y muestra el color de la carta que va a jugar.
  *  Lo que decide acá es lo que juega: la intención nunca miente. */
 export function intencionCpu(e: EstadoPartida, estrategia: Estrategia, rng: Rng): Carta {

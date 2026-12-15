@@ -3060,6 +3060,12 @@ button.sys-row:hover, .sys-row--hover:hover { background: hsl(var(--surface2)); 
 .arena-sprite-zoom { zoom: var(--z-sm, 1.6); image-rendering: pixelated; }
 @media (min-width: 900px) { .arena-sprite-zoom { zoom: var(--z, 2.5); } }
 .arena-name { display: flex; flex-direction: column; align-items: flex-start; margin-top: 6px; }
+/* El Arquitecto con cartas: en el duelo la mesa ocupa todo el ancho y el jefe
+   queda como una franja (nombre · vida); su cara vuelve en la victoria. */
+.arena-grid--duelo, .arena-grid.arena-grid--duelo { grid-template-columns: minmax(0, 1fr); }
+.arena-grid--duelo .arena-boss { position: static; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+.arena-grid--duelo .arena-sprite { display: none; }
+.arena-grid--duelo .arena-name { margin-top: 0; }
 .arena-name span { font-family: var(--font-jersey), monospace; font-size: 34px; line-height: 1; letter-spacing: 0.03em; color: hsl(var(--accent)); }
 .arena-name small { font-family: var(--font-mono), monospace; font-size: 12px; letter-spacing: 0.12em; color: hsl(var(--tx3)); text-transform: uppercase; margin-top: 4px; }
 .arena-bar { display: flex; gap: 2px; height: 14px; width: 100%; }

@@ -14,7 +14,7 @@ interface Props {
   /** Si hay apuntes con ejemplos para este jefe: abre la ventana de Rodolfo. */
   onOpenLesson?: () => void
   /** Aviso puntual (ej.: ejercicio repetido). Cada `key` nuevo abre el globo con este texto. */
-  alert?: { key: number; text: string } | null
+  alert?: { key: number; text: string; /** Se vuelve a esconder solo después de estos ms. */ ms?: number } | null
 }
 
 type MascotState = 'peeking' | 'open'
@@ -39,7 +39,8 @@ export default function MascotGuide({ tip, variant = 'gif', onOpenLesson, alert 
     setWiggling(true)
     setReactKey((k) => k + 1)
     const t = setTimeout(() => setWiggling(false), 600)
-    return () => clearTimeout(t)
+    const c = alert.ms ? setTimeout(() => setState('peeking'), alert.ms) : undefined
+    return () => { clearTimeout(t); if (c) clearTimeout(c) }
   }, [alert])
   useEffect(() => { if (state === 'peeking') setAlertText(null) }, [state])
 

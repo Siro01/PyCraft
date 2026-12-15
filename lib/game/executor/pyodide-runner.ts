@@ -160,6 +160,13 @@ def _tracer_local(frame, event, arg):
         raise _Freno('tiempo')
     return _tracer_local
 
+# El preludio puede darle a un tramo su propio freno (el Arquitecto corre en
+# silencio la carta() guardada con 2 s) y después devolverle el reloj entero
+# al código del alumno: _pycraft_reloj(2) … _pycraft_reloj().
+def _pycraft_reloj(seg=None):
+    global _deadline
+    _deadline = time.monotonic() + (_LIMITE_SEG if seg is None else float(seg))
+
 def _custom_input(prompt=''):
     if not _respuestas:
         raise _PideInput(str(prompt))
@@ -181,7 +188,7 @@ try:
     _compiled = compile(_user_code, '<alumno>', 'exec')
     sys.settrace(_tracer)
     try:
-        _ns = {'__name__': '__main__', 'input': _custom_input, 'print': _custom_print}
+        _ns = {'__name__': '__main__', 'input': _custom_input, 'print': _custom_print, '_pycraft_reloj': _pycraft_reloj}
         if _preludio:
             exec(compile(_preludio, '<pycraft>', 'exec'), _ns)
         exec(_compiled, _ns)
@@ -392,11 +399,15 @@ export interface RunPythonOptions {
   sonda?: string
   /** Patio en modo Python: precarga sql() y cargar_ejemplo() (ver MAQUINA_SQL). */
   maquinaSql?: boolean
+  /** Preludio propio (reemplaza a la máquina del Nexo): corre antes del código,
+   *  en su mismo espacio de nombres, compilado como '<pycraft>'. Lo usa el
+   *  golpe 1 del Arquitecto (ver preludioInvocar en lib/game/cartas/arquitecto.ts). */
+  preludio?: string
 }
 
 export async function runPython(code: string, opts: RunPythonOptions = {}): Promise<PythonRunResult> {
   const py = await getPyodide()
-  const preludio = opts.maquinaSql && USA_MAQUINA.test(code) ? MAQUINA_SQL : ''
+  const preludio = opts.preludio ?? (opts.maquinaSql && USA_MAQUINA.test(code) ? MAQUINA_SQL : '')
   if (preludio || /\bsqlite3\b/.test(code)) {
     sqlitePromise ??= py.loadPackage('sqlite3').catch((e) => { sqlitePromise = null; throw e })
     try { await sqlitePromise } catch { return { output: '', display: '', error: 'No se pudo cargar sqlite3. Revisá la conexión a internet y probá de nuevo.' } }

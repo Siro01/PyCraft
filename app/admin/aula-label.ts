@@ -10,6 +10,8 @@ export interface AdminAula {
   arena_enabled?: boolean | null
   /** AreaTrabajo (proyecto final) abierta para esta aula (migración 020; sin la columna, cerrada). */
   areatrabajo_habilitada?: boolean | null
+  /** El Arquitecto con cartas (migración 024; sin la columna, con cartas). */
+  arquitecto_cartas?: boolean | null
   /** Mi Avatar abierto para esta aula (migración 021; sin la columna, cerrado). */
   avatar_habilitado?: boolean | null
   /** Herramientas de Mi Avatar que ven (además de lápiz y goma). */
