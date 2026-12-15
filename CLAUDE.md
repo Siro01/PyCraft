@@ -118,7 +118,7 @@ Lo que más gasta es el **largo de la sesión**: cada respuesta relee toda la co
 
 ## Estado y pendientes (noviembre 2026)
 
-- Las migraciones `020_area_trabajo.sql` y `021_avatares.sql` ya están corridas. Las 016 y 017 (Arena 2 vs 2) y la 022 (duelos de mazos) siguen sin correr.
+- Las migraciones `020_area_trabajo.sql` y `021_avatares.sql` ya están corridas; falta correr `023_avatares_fix_check.sql` (sin ella, ningún avatar se guarda en la cuenta). Las 016 y 017 (Arena 2 vs 2) y la 022 (duelos de mazos) siguen sin correr.
 - Falta probar AreaTrabajo con una cuenta real y abrir el proyecto ("Proyecto" en aulas.exe) para cada aula antes del Proyecto 1 (1/12).
 - Todos los chicos ya vencieron el Acto III; ninguno armó cartas antes del proyecto (los bloques de Mi Reino de los jefes 8 a 11 no se hicieron). El Arquitecto se pelea el día de la muestra (la pelea de siempre).
 - Calendario (fuente: `CALENDARIO_CARTAS` en `paso-a-paso.ts`; mañana mar/mié, tarde mar/jue): Proyecto 1 (1/12) → Proyecto 2 (2 y 3/12) → feriado 8/12 → Proyecto 3 (9 y 10/12) → Terminar y publicar, exportar la muestra (15/12) → Torneo (16 y 17/12) → Muestra + Arquitecto (18/12).

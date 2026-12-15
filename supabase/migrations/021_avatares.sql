@@ -17,8 +17,8 @@ ALTER TABLE aulas
 -- Un avatar por alumno: 16×16, un carácter por casilla ('.' = transparente).
 CREATE TABLE IF NOT EXISTS avatares (
   user_id     UUID PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
-  pixeles     TEXT NOT NULL CHECK (pixeles ~ '^[0-9a-z.]{256}$'),
-  cuadro2     TEXT CHECK (cuadro2 IS NULL OR cuadro2 ~ '^[0-9a-z.]{256}$'),
+  pixeles     TEXT NOT NULL CHECK (char_length(pixeles) = 256 AND pixeles ~ '^[0-9a-z.]+$'),
+  cuadro2     TEXT CHECK (cuadro2 IS NULL OR (char_length(cuadro2) = 256 AND cuadro2 ~ '^[0-9a-z.]+$')),
   animacion   TEXT NOT NULL DEFAULT 'quieto' CHECK (char_length(animacion) <= 30),
   oculto      BOOLEAN NOT NULL DEFAULT FALSE,   -- lo maneja solo el docente
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
