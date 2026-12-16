@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { armarEscenas, calcularPresentacion, letrasGrandes, temasDePasada, fechaEnCubos, grillaPara, letrasEnGrilla, tablaPsql, codigosCofre, enRecuadros, COFRES_SECRETOS, PRIMER_JEFE, TEMAS } from '@/lib/game/presentacion'
+import { armarEscenas, calcularPresentacion, letrasGrandes, temasDePasada, fechaEnCubos, grillaPara, letrasEnGrilla, tablaPsql, COFRES_SECRETOS, PRIMER_JEFE, TEMAS } from '@/lib/game/presentacion'
 
 const alumnos = [
   { id: 'a', turno: 'mañana' }, { id: 'b', turno: 'mañana' }, { id: 'c', turno: 'tarde' },
@@ -13,6 +13,13 @@ const victorias = [
 ]
 
 describe('presentación', () => {
+  it('las habilidades blandas van justo antes de la despedida', () => {
+    const e = armarEscenas(null)
+    const i = e.findIndex((x) => x.tipo === 'blandas')
+    expect(i).toBe(e.length - 2)
+    expect(e[i].tipo === 'blandas' && e[i].habilidades).toContain('Tolerancia a la frustración')
+  })
+
   it('cuenta jefes distintos y victorias por turno, y la primera victoria', () => {
     const d = calcularPresentacion(alumnos, victorias, [])
     expect(d.alumnos).toBe(3)
@@ -46,24 +53,19 @@ describe('presentación', () => {
     expect(d.jefesSecretos?.find((j) => j.id === 'secreto-vigia')?.vencidos).toBe(0)
   })
 
-  it('el mapa de cofres: un código por hallazgo y el texto partido en recuadros', () => {
-    expect(codigosCofre(4, 3)).toEqual(['040101', '040102', '040103'])
-    expect(enRecuadros('Slime while True', 9)).toEqual(['Slime whi', 'le True'])
-  })
-
   it('con una foto vieja (sin detalle) los cofres y los jefes quedan sin número', () => {
     const viejo = { generado: '', inicio: null, alumnos: 1, turnos: [], cofresSecretos: 32 }
     const esc = armarEscenas(viejo)
-    const cofres = esc.find((e) => e.tipo === 'cofres')
+    const cofres = esc.find((e) => e.tipo === 'mapa')
     const secretos = esc.find((e) => e.tipo === 'secretos')
-    expect(cofres?.tipo === 'cofres' && cofres.total).toBe(32)
-    expect(cofres?.tipo === 'cofres' && cofres.cofres.map((c) => c.abiertos)).toEqual([null, null, null, null])
+    expect(cofres?.tipo === 'mapa' && cofres.total).toBe(32)
+    expect(cofres?.tipo === 'mapa' && cofres.cofres.map((c) => c.abiertos)).toEqual([null, null, null, null])
     expect(secretos?.tipo === 'secretos' && secretos.jefes.every((j) => j.vencidos === null)).toBe(true)
   })
 
   it('sin datos, la presentación igual tiene título, aprendizajes y la descarga', () => {
     const tipos = armarEscenas(null).map((e) => (e.tipo === 'texto' ? e.arriba : e.tipo))
-    expect(tipos).toEqual(['titulo', 'aprendieron', 'Desde el 21 de diciembre'])
+    expect(tipos).toEqual(['titulo', 'aprendieron', 'blandas', 'despedida'])
   })
 
   it('cada pasada del cilindro frena en 3 temas distintos, y dos pasadas seguidas los muestran todos', () => {
@@ -103,13 +105,14 @@ describe('presentación', () => {
     expect(turnos[0].tipo === 'turno' && turnos[0].filas).toEqual([['programadores', 2], ['jefes vencidos', 2], ['batallas ganadas', 3]])
   })
 
-  it('las cartas de jefes: solo los vencidos, en el orden del mapa, antes de la página final', () => {
+  it('las cartas de jefes: solo los vencidos, en el orden del mapa, antes de las habilidades y la página final', () => {
     const d = calcularPresentacion(alumnos, victorias, [])
     expect(d.jefesVencidos).toEqual([PRIMER_JEFE, 'guardian-puerta'])
     const esc = armarEscenas(d)
     const k = esc.findIndex((e) => e.tipo === 'jefes')
-    expect(k).toBe(esc.length - 2)
-    expect(esc[esc.length - 1].tipo).toBe('texto')
+    expect(k).toBe(esc.length - 3)
+    expect(esc[k + 1].tipo).toBe('blandas')
+    expect(esc[esc.length - 1]).toEqual({ tipo: 'despedida', fecha: '21 de diciembre' })
   })
 
   it('las letras grandes tienen 5 filas', () => {

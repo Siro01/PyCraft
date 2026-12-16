@@ -92,6 +92,19 @@ export function fechaLarga(iso: string): string {
 
 // ─── Escenas ────────────────────────────────────────────────────────────────
 
+/** Lo que practicaron además del código. Las cuatro primeras las eligió el
+ *  docente; las otras salen de lo que hicieron: leer cada error hasta encontrar
+ *  la falla, diseñar sus cartas y su avatar, explicarle a un compañero. */
+export const HABILIDADES_BLANDAS = [
+  'Resolución de problemas',
+  'Tolerancia a la frustración',
+  'Lógica',
+  'Trabajo en equipo',
+  'Atención al detalle',
+  'Creatividad',
+  'Comunicación',
+]
+
 export type Escena =
   | { tipo: 'titulo' }
   | { tipo: 'texto'; arriba: string; lineas: string[] }
@@ -99,12 +112,16 @@ export type Escena =
   | { tipo: 'aprendieron'; titulo: string; temas: Tema[] }
   /** Grilla de cubos: la primera ola escribe la pregunta, la segunda la borra y escribe la respuesta. */
   | { tipo: 'cubos'; pregunta: string[]; respuesta: string[]; detalle?: string }
-  /** El mapa de cofres secretos: cada cofre arma su grupo de recuadros y en el medio, el total. */
-  | { tipo: 'cofres'; total: number; cofres: CofreMapa[] }
+  /** El mapa de jefes: recorre los 4 actos, abre los cofres y muestra lo que tenían. */
+  | { tipo: 'mapa'; total: number; cofres: CofreMapa[]; jefes: string[] }
   /** Los jefes secretos, de a uno: el recuadro crece, muestra el dibujo y lo marca X (vencido) o ? (pendiente). */
   | { tipo: 'secretos'; jefes: JefeMapa[] }
   /** Cartas boca abajo: se dan vuelta de a una, crecen y muestran cada jefe vencido y su tema. */
   | { tipo: 'jefes'; jefes: string[] }
+  /** Un menú: la barra baja por las habilidades blandas; de vez en cuando una se pixela y se vuelve a armar. */
+  /** Glitch, el Arquitecto, y una consola limpia que imprime el agradecimiento, la descarga y el cierre. */
+  | { tipo: 'despedida'; fecha: string }
+  | { tipo: 'blandas'; pregunta: string; habilidades: string[] }
   /** Una terminal que "presenta" al turno: título grande y una tabla al estilo psql. */
   | { tipo: 'turno'; turno: 'mañana' | 'tarde'; filas: [string, number][] }
 
@@ -122,20 +139,6 @@ export function cofresDelMapa(d: DatosPresentacion): CofreMapa[] {
     const [acto, tema] = ACTOS[s.act] ?? ['ACTO', s.act.toUpperCase()]
     return { id: s.id, acto, tema, contenido: s.name, abiertos: d.cofres?.find((c) => c.id === s.id)?.abiertos ?? null }
   })
-}
-
-/** Códigos de los recuadros apilados del mapa: uno por cada vez que se abrió el cofre
- *  (acto, cofre y número de hallazgo, como "040103"). */
-export function codigosCofre(acto: number, abiertos: number): string[] {
-  const dd = (n: number) => String(n).padStart(2, '0')
-  return Array.from({ length: abiertos }, (_, k) => `${dd(acto)}${dd(Math.floor(k / 99) + 1)}${dd((k % 99) + 1)}`)
-}
-
-/** Corta un texto en pedazos del mismo largo, como los recuadros del afiche (la palabra puede quedar partida). */
-export function enRecuadros(texto: string, ancho: number): string[] {
-  const out: string[] = []
-  for (let i = 0; i < texto.length; i += ancho) out.push(texto.slice(i, i + ancho))
-  return out
 }
 
 /** Lo que aprendieron, en palabras para las familias. Gira en un cilindro:
@@ -173,17 +176,15 @@ export function armarEscenas(d: DatosPresentacion | null): Escena[] {
   }
   escenas.push({ tipo: 'aprendieron', titulo: '¿Qué aprendieron?', temas: TEMAS })
   if (d && d.cofresSecretos > 0) {
-    escenas.push({ tipo: 'cofres', total: d.cofresSecretos, cofres: cofresDelMapa(d) })
+    escenas.push({ tipo: 'mapa', total: d.cofresSecretos, cofres: cofresDelMapa(d), jefes: d.jefesVencidos ?? [] })
     escenas.push({
       tipo: 'secretos',
       jefes: SECRET_BOSSES.map((b) => ({ id: b.id, vencidos: d.jefesSecretos?.find((j) => j.id === b.id)?.vencidos ?? null })),
     })
   }
   if (d?.jefesVencidos?.length) escenas.push({ tipo: 'jefes', jefes: d.jefesVencidos })
-  escenas.push({
-    tipo: 'texto', arriba: `Desde el ${FECHA_DESCARGA}`,
-    lineas: ['cada uno puede descargar su proyecto', 'entrando con su usuario y contraseña.'],
-  })
+  escenas.push({ tipo: 'blandas', pregunta: '¿Qué habilidades blandas practicaron?', habilidades: HABILIDADES_BLANDAS })
+  escenas.push({ tipo: 'despedida', fecha: FECHA_DESCARGA })
   return escenas
 }
 
