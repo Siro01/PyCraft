@@ -17,7 +17,7 @@ import { publishSighting } from '@/lib/game/raid/watch-state'
 
 const SummonOverlay = dynamic(() => import('./SummonOverlay'), { ssr: false })
 
-const QUIET = ['/login', '/admin', '/demo', '/pistolero']
+const QUIET = ['/login', '/admin', '/demo', '/pistolero', '/fiesta']
 const RECHECK_MS = 90_000
 const BUSY = ['/battle', '/secreto', '/arena', '/repaso', '/reino', '/raid']
 

@@ -4259,3 +4259,46 @@ html:root[data-season="halloween"] { --cursor-arrow: url("data:image/svg+xml,%3C
 .muestra-fade { animation: muestra-fade 300ms steps(4) both; }
 @keyframes muestra-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .abanico-carta, .muestra-fade { animation: none !important; } }
+
+/* ── Fiesta de despedida (el kahoot de PyCraft): opciones, barras, podio, papelitos ── */
+.fiesta-op {
+  display: flex; align-items: stretch; gap: 0; width: 100%; min-height: 64px; text-align: left; cursor: pointer; padding: 0;
+  background: hsl(var(--surface)); color: hsl(var(--tx)); border: 2px solid hsl(var(--tx));
+  box-shadow: 4px 4px 0 hsl(var(--tx) / 0.2); font-family: var(--font-text), monospace;
+}
+.fiesta-op:disabled { cursor: default; }
+.fiesta-op:not(:disabled):hover, .fiesta-op:not(:disabled):focus-visible { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 hsl(var(--tx) / 0.28); outline: none; }
+.fiesta-op:not(:disabled):active { transform: translate(2px, 2px); box-shadow: none; }
+.fiesta-op__forma { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 58px; border-right: 2px solid hsl(var(--tx)); background: hsl(var(--surface)); }
+.fiesta-op--0 .fiesta-op__forma { background: hsl(var(--tx)); }
+.fiesta-op--1 .fiesta-op__forma { background: hsl(var(--accent)); }
+.fiesta-op--2 .fiesta-op__forma { background-color: hsl(var(--surface)); background-image: linear-gradient(45deg, hsl(var(--tx) / 0.45) 25%, transparent 25%, transparent 50%, hsl(var(--tx) / 0.45) 50%, hsl(var(--tx) / 0.45) 75%, transparent 75%); background-size: 6px 6px; }
+.fiesta-op__texto { display: flex; align-items: center; flex: 1; min-width: 0; padding: 10px 14px; line-height: 1.2; overflow-wrap: anywhere; }
+.fiesta-op--elegida { border-color: hsl(var(--accent)); box-shadow: 4px 4px 0 hsl(var(--accent) / 0.5); }
+.fiesta-op--correcta { background: hsl(var(--tx)); color: hsl(var(--bg)); }
+.fiesta-op--correcta .fiesta-op__forma { border-right-color: hsl(var(--bg)); }
+.fiesta-op--apagada { opacity: 0.4; }
+.fiesta-barra { width: 100%; background: hsl(var(--tx)); border: 2px solid hsl(var(--tx)); transform-origin: bottom; animation: fiesta-crece 420ms steps(6) both; }
+.fiesta-barra--correcta { background: hsl(var(--accent)); border-color: hsl(var(--accent)); }
+@keyframes fiesta-crece { from { transform: scaleY(0); } }
+.fiesta-escalon { animation: fiesta-sube 600ms steps(6) both; animation-delay: var(--retraso, 0ms); }
+@keyframes fiesta-sube { from { transform: translateY(100%); opacity: 0; } }
+.fiesta-entra { animation: fiesta-entra 260ms steps(4) both; animation-delay: var(--retraso, 0ms); }
+@keyframes fiesta-entra { from { opacity: 0; transform: translateY(8px); } }
+.fiesta-latido { animation: fiesta-latido 1s steps(2) infinite; }
+@keyframes fiesta-latido { 50% { transform: scale(1.08); } }
+.fiesta-confeti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fiesta-confeti i { position: absolute; top: -12px; width: 8px; height: 8px; background: hsl(var(--accent)); animation: fiesta-cae var(--dur, 3.2s) steps(16) infinite; animation-delay: var(--retraso, 0s); }
+.fiesta-confeti i:nth-child(3n) { background: hsl(var(--tx)); }
+.fiesta-confeti i:nth-child(4n) { width: 6px; height: 10px; background: hsl(var(--tx2)); }
+@keyframes fiesta-cae { to { transform: translate(var(--deriva, 20px), 110vh) rotate(180deg); } }
+.fiesta-burbuja { position: relative; background: hsl(var(--surface)); border: 2px solid hsl(var(--tx)); box-shadow: 4px 4px 0 hsl(var(--tx) / 0.2); padding: 10px 14px; font-family: var(--font-text), monospace; line-height: 1.25; }
+.fiesta-burbuja::before { content: ''; position: absolute; left: -10px; bottom: 14px; width: 10px; height: 10px; background: hsl(var(--surface)); border-left: 2px solid hsl(var(--tx)); border-bottom: 2px solid hsl(var(--tx)); transform: skewY(-35deg); }
+.fiesta-codigo { margin: 0; padding: 12px 16px; background: hsl(var(--bg)); border: 2px solid hsl(var(--tx)); font-family: var(--font-mono), monospace; line-height: 1.35; white-space: pre; overflow-x: auto; text-align: left; }
+.fiesta-jugador { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; background: hsl(var(--surface)); border: 2px solid hsl(var(--tx)); font-family: var(--font-text), monospace; }
+button.fiesta-jugador { cursor: pointer; color: inherit; }
+button.fiesta-jugador:hover { border-color: hsl(var(--danger)); text-decoration: line-through; }
+@media (prefers-reduced-motion: reduce) {
+  .fiesta-barra, .fiesta-escalon, .fiesta-entra, .fiesta-latido { animation: none !important; }
+  .fiesta-confeti { display: none; }
+}

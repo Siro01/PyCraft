@@ -235,6 +235,7 @@ function Indice({ go, openCartas }: { go: (p: number) => void; openCartas: () =>
               ))}
             </ol>
           </section>
+          {acto.type === 'final' && <DespedidaEntrada />}
           </Fragment>
         ))}
       </div>
@@ -363,6 +364,29 @@ function CartasEntrada({ onOpen }: { onOpen: (n?: number) => void }) {
             </span>
             <span className="plan-index-count"><span>{PASOS_CARTAS.length} pasos</span></span>
           </button>
+        </li>
+      </ol>
+    </section>
+  )
+}
+
+/** Después del Arquitecto: la guía de las últimas clases (Fiesta y jefes extra). */
+function DespedidaEntrada() {
+  return (
+    <section aria-label="La despedida">
+      <h2 className="plan-index-act"><span>Después del Arquitecto</span> La despedida</h2>
+      <ol className="plan-index-rows">
+        <li>
+          <a className="plan-index-jefe" href="/fiesta/guia" onMouseEnter={() => sfx.hover()}>
+            <span className="plan-index-week">Últimas clases</span>
+            <span className="plan-index-boss">
+              <span>
+                <span className="plan-index-boss-name">Fiesta y jefes extra</span>
+                <span className="plan-index-boss-topic">El kahoot del taller y el repaso de SQL en el circo</span>
+              </span>
+            </span>
+            <span className="plan-index-day-temas"><span>Malabarista</span><span>Domador</span><span>Fiesta</span></span>
+          </a>
         </li>
       </ol>
     </section>
@@ -680,6 +704,7 @@ function IndiceIntensivo({ go, openCartas }: { go: (p: number) => void; openCart
               ))}
             </ol>
           </section>
+          {acto.type === 'final' && <DespedidaEntrada />}
           </Fragment>
         ))}
       </div>
