@@ -32,7 +32,8 @@ interface Ring { x: number; y: number; t0: number; ink: string }
 
 const token = (root: CSSStyleDeclaration, name: string) => `hsl(${root.getPropertyValue(name).trim()})`
 
-export default function WallpaperFX({ areaRef, titleSelector }: { areaRef: RefObject<HTMLElement>; titleSelector: string }) {
+/** mudo: sin el sonidito del clic (la presentación del QR, que corre sola). */
+export default function WallpaperFX({ areaRef, titleSelector, mudo = false }: { areaRef: RefObject<HTMLElement>; titleSelector: string; mudo?: boolean }) {
   const ambientRef = useRef<HTMLCanvasElement>(null)
   const fxRef = useRef<HTMLCanvasElement>(null)
 
@@ -247,7 +248,7 @@ export default function WallpaperFX({ areaRef, titleSelector }: { areaRef: RefOb
       }
       rings.push(ringAt(cx, cy))
       if (rings.length > 4) rings.shift()
-      sfx.glitch()
+      if (!mudo) sfx.glitch()
       if (!raf) raf = requestAnimationFrame(frame)
     }
     area.addEventListener('pointerdown', onDown)
@@ -260,7 +261,7 @@ export default function WallpaperFX({ areaRef, titleSelector }: { areaRef: RefOb
       area.removeEventListener('pointerdown', onDown)
       title()?.removeAttribute('data-fx')
     }
-  }, [areaRef, titleSelector])
+  }, [areaRef, titleSelector, mudo])
 
   return (
     <>

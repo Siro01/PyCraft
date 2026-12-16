@@ -13,7 +13,7 @@ import CompletarMazo, { type AlumnoSinMazo } from './CompletarMazo'
 // partidas de mayor a menor y 2000 al azar, ¿su carta() anda? y ¿el golpe 1
 // con la solución imprime todas sus cartas? Todo corre en este navegador.
 
-export interface MazoPrueba { key: string; alias: string; aula: string; foto: FotoPublicada }
+export interface MazoPrueba { key: string; alias: string; aula: string; foto: FotoPublicada; alumno: AlumnoSinMazo }
 export interface SinMazo { key: string; alias: string; aula: string; proyecto: boolean; alumno: AlumnoSinMazo }
 
 const PARTIDAS = 2000
@@ -56,6 +56,8 @@ async function copiarATest(m: MazoPrueba, testId: string): Promise<string | null
 export default function PruebaArquitecto({ mazos, sinMazo, testId }: { mazos: MazoPrueba[]; sinMazo: SinMazo[]; testId: string | null }) {
   const [copia, setCopia] = useState('')
   const [completar, setCompletar] = useState<AlumnoSinMazo | null>(null)
+  const [arreglar, setArreglar] = useState<MazoPrueba | null>(null)
+  const [arreglados, setArreglados] = useState<string[]>([])
   const [completados, setCompletados] = useState<string[]>([])
   const filas = useMemo(() => mazos.map((m, i) => {
     const v = validarMazo(Array.isArray(m.foto.filas) ? m.foto.filas : [])
@@ -129,7 +131,12 @@ export default function PruebaArquitecto({ mazos, sinMazo, testId }: { mazos: Ma
                   <tr key={f.key} style={{ borderBottom: '1px solid hsl(var(--tx3))' }}>
                     <td>{f.alias}</td>
                     <td>{f.aula}</td>
-                    <td style={f.valido ? undefined : rojo} title={f.problema}>{f.valido ? 'sí' : `no: ${f.problema}`}</td>
+                    <td style={f.valido ? undefined : rojo} title={f.problema}>
+                      {f.valido ? 'sí' : arreglados.includes(f.key) ? <b>arreglado ✓</b> : <>
+                        no: {f.problema}{' '}
+                        <button type="button" className="sys-tool" onClick={() => setArreglar(f)} title="Corrige lo que rompe las reglas (con relleno si faltan cartas), conserva su código y sus dibujos, y lo vuelve a publicar">arreglar mazo</button>
+                      </>}
+                    </td>
                     <td style={f.mayor !== null && f.mayor < MINIMO ? rojo : undefined}>{pct(f.mayor)}</td>
                     <td>{pct(f.azar)}</td>
                     {ajustar && <><td>{pct(f.mayorBajo)}</td><td>{pct(f.azarBajo)}</td></>}
@@ -179,6 +186,14 @@ export default function PruebaArquitecto({ mazos, sinMazo, testId }: { mazos: Ma
           ))}
         </ul>
       </Win>
+      {arreglar && (
+        <CompletarMazo
+          alumno={{ ...arreglar.alumno, alias: arreglar.alias }}
+          foto={arreglar.foto}
+          onCerrar={() => setArreglar(null)}
+          onPublicado={() => { setArreglados((c) => [...c, arreglar.key]); setArreglar(null) }}
+        />
+      )}
       {completar && (
         <CompletarMazo
           alumno={completar}

@@ -67,7 +67,7 @@ const TURNO_LABEL: Record<string, string> = {
   'otro': 'Otro',
 }
 
-type WinId = 'jefes' | 'aulas' | 'alumnos' | 'repasos' | 'ejercicios' | 'stats' | 'reinos' | 'arena' | 'raid' | 'test' | 'planificacion' | 'areatrabajo' | 'avatares' | 'pistolero' | 'arquitecto'
+type WinId = 'jefes' | 'aulas' | 'alumnos' | 'repasos' | 'ejercicios' | 'stats' | 'reinos' | 'arena' | 'raid' | 'test' | 'planificacion' | 'areatrabajo' | 'avatares' | 'pistolero' | 'arquitecto' | 'presentacion'
 
 /** Glifo de 8×8 de PixelIcons en la misma caja de 48px que `mapa.exe` del alumno. */
 function Boxed({ children }: { children: React.ReactNode }) {
@@ -467,6 +467,8 @@ export default function AdminPanel({ bosses, bossEnabledMap, students: initialSt
         onAula={(id, cambios) => setAulas((prev) => prev.map((a) => (a.id === id ? { ...a, ...cambios } : a)))} /> },
     { id: 'arquitecto', file: 'arquitecto.exe', title: 'ARQUITECTO', href: '/admin/arquitecto',
       icon: <Boxed><IconCrown size={32} color="hsl(var(--tx))" /></Boxed> },
+    { id: 'presentacion', file: 'presentacion.json', title: 'PRESENTACION', href: '/admin/presentacion',
+      icon: <PixelBitmap rows={ICON_FILE} scale={4} /> },
     { id: 'pistolero', file: 'pistolero.exe', title: 'PISTOLERO', href: '/admin/pistolero', place: 'corner',
       icon: <PixelBitmap rows={ICON_WANTED} scale={3} /> },
   ]

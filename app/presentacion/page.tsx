@@ -3,7 +3,7 @@ import PresentacionApp from '@/components/presentacion/PresentacionApp'
 
 export const metadata: Metadata = {
   title: 'Presentación · PyCraft BossRush',
-  description: 'La presentación del taller PyCraft BossRush, en desarrollo.',
+  description: 'El taller PyCraft BossRush: qué hicieron y qué aprendieron los chicos.',
 }
 
 // A esta dirección apunta el QR impreso: se puede cambiar todo lo que muestra,

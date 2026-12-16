@@ -3070,6 +3070,28 @@ button.sys-row:hover, .sys-row--hover:hover { background: hsl(var(--surface2)); 
 .arq-fondo-cara { width: min(100vw, 92vh); flex-shrink: 0; } /* la cara es 4:5: ocupa todo el alto */
 .arena--fondo > .arena-top, .arena--fondo > .arena-grid { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .arq-fondo-cara { animation: none; } }
+/* La presentación del QR: la cara del Arquitecto de fondo y las letras grandes de caracteres. */
+.pres-fondo { position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0.16; }
+.pres-fondo-cara { width: min(100vw, 92vh); flex-shrink: 0; }
+.pres-ascii { margin: 0; font-family: var(--font-mono), monospace; font-weight: 800; line-height: 1; letter-spacing: 0; white-space: pre; display: inline-block; }
+.pres-escena { animation: pres-entra 0.36s steps(4) both; }
+@keyframes pres-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pres-escena { animation: none; } }
+.pres-aparece { animation: pres-aparece 0.5s ease both; }
+@keyframes pres-aparece { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pres-aparece { animation-duration: 0.01s; } }
+/* El glitch leve al entrar a la terminal de un turno: un temblor corto, menos amplio que el crash del login. */
+@keyframes pres-tiembla { 0% { transform: translate(0, 0); } 25% { transform: translate(-3px, 1px) skewX(1deg); } 50% { transform: translate(3px, -2px); } 75% { transform: translate(-2px, 2px) skewX(-1.5deg); } 100% { transform: none; } }
+.pres-tiembla { animation: pres-tiembla 0.1s steps(1) 5; }
+@media (prefers-reduced-motion: reduce) { .pres-tiembla { animation: none; } }
+/* Recuadros del mapa de cofres: se arman de izquierda a derecha, a pasos. */
+.pres-recuadro { animation: pres-recuadro 0.34s steps(4) both; }
+@keyframes pres-recuadro { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .pres-recuadro { animation: none; } }
+/* El sello X / ? de un jefe secreto: cae grande y se asienta, a pasos. */
+.pres-sello { animation: pres-sello 0.45s steps(3) both; }
+@keyframes pres-sello { from { opacity: 0; transform: scale(2.2) rotate(-8deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pres-sello { animation: none; } }
 .arena-grid--duelo .arena-name { margin-top: 0; }
 .arena-name span { font-family: var(--font-jersey), monospace; font-size: 34px; line-height: 1; letter-spacing: 0.03em; color: hsl(var(--accent)); }
 .arena-name small { font-family: var(--font-mono), monospace; font-size: 12px; letter-spacing: 0.12em; color: hsl(var(--tx3)); text-transform: uppercase; margin-top: 4px; }

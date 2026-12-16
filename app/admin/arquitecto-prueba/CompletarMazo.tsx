@@ -13,6 +13,9 @@ import { DISENOS_VACIOS, sanearDisenos, type DisenosMazo } from '@/lib/game/cart
 // hecho (más relleno), muestra cómo queda y, solo al confirmar, lo publica en
 // su cuenta (va a la muestra y pelea con el Arquitecto). No toca su Mi Reino
 // ni su código; si después publica él, su foto pisa esta.
+// Con `foto` (un mazo ya publicado que rompe las reglas) lo ARREGLA: parte de
+// las cartas publicadas, corrige lo que rompe las reglas y conserva todo lo
+// demás de su foto (título, código, dibujos, gritos, frases, orden).
 
 export interface AlumnoSinMazo { userId: string; username: string; alias: string; aulaId: string | null; turno: string | null }
 
@@ -26,6 +29,19 @@ interface Cargado {
 }
 
 const jersey = 'var(--font-jersey), monospace'
+
+/** Arreglar un mazo publicado: las cartas salen de la foto, no del reino. */
+function desdeFoto(foto: FotoPublicada): Cargado {
+  const filas = Array.isArray(foto.filas) ? foto.filas : []
+  return {
+    mazo: completarMazo(filas),
+    titulo: foto.titulo ?? '',
+    lema: foto.lema ?? '',
+    python_code: foto.python_code ?? '',
+    disenos: sanearDisenos(foto.disenos),
+    teniaCartas: filas.length,
+  }
+}
 
 async function cargar(a: AlumnoSinMazo): Promise<Cargado> {
   const { createClient } = await import('@/lib/supabase/client')
@@ -52,7 +68,7 @@ async function cargar(a: AlumnoSinMazo): Promise<Cargado> {
   }
 }
 
-export default function CompletarMazo({ alumno, onCerrar, onPublicado }: { alumno: AlumnoSinMazo; onCerrar: () => void; onPublicado: () => void }) {
+export default function CompletarMazo({ alumno, foto: fotoVieja, onCerrar, onPublicado }: { alumno: AlumnoSinMazo; foto?: FotoPublicada; onCerrar: () => void; onPublicado: () => void }) {
   const [datos, setDatos] = useState<Cargado | null>(null)
   const [error, setError] = useState('')
   const [alias, setAlias] = useState(alumno.alias)
@@ -61,11 +77,11 @@ export default function CompletarMazo({ alumno, onCerrar, onPublicado }: { alumn
 
   useEffect(() => {
     let vivo = true
-    cargar(alumno)
+    ;(fotoVieja ? Promise.resolve(desdeFoto(fotoVieja)) : cargar(alumno))
       .then((d) => { if (vivo) { setDatos(d); setTitulo(d.titulo || 'Mi mazo') } })
       .catch((e: Error) => { if (vivo) setError(`No se pudo leer su reino: ${e.message}`) })
     return () => { vivo = false }
-  }, [alumno])
+  }, [alumno, fotoVieja])
 
   const publicar = async () => {
     if (!datos || !alias.trim() || !mazoCompletoValido(datos.mazo.cartas)) return
@@ -78,20 +94,23 @@ export default function CompletarMazo({ alumno, onCerrar, onPublicado }: { alumn
         const t = PLANTILLAS_FRENTE.find((x) => x.id === plantilla)
         if (t) frente[id] = { p: t.p, liso: false }
       }
-      const orden: number[] = []
-      let mano = [...cartas]
+      // Al arreglar, se respeta el orden de batalla que eligió (las cartas que siguen), y las nuevas van al final.
+      const ids = new Set(cartas.map((c) => c.id))
+      const orden: number[] = fotoVieja ? (fotoVieja.orden_ids ?? []).filter((id, i, xs) => ids.has(id) && xs.indexOf(id) === i) : []
+      let mano = cartas.filter((c) => !orden.includes(c.id))
       while (mano.length) { const c = porPoder({ mano, manoRival: [], ronda: 1, rng: Math.random }); orden.push(c.id); mano = mano.filter((x) => x.id !== c.id) }
       const ahora = new Date().toISOString()
       const foto: FotoPublicada = {
+        ...(fotoVieja ?? {}),
         titulo: limitar('titulo', titulo.trim() || 'Mi mazo'),
         lema: datos.lema,
         alias: limitar('alias', alias.trim()),
-        equipo: EQUIPO_POR_TURNO[alumno.turno ?? ''] ?? null,
+        equipo: EQUIPO_POR_TURNO[alumno.turno ?? ''] ?? fotoVieja?.equipo ?? null,
         columnas: ['id', 'nombre', 'tipo', 'poder', 'rareza', 'color'],
         filas: cartas.map(filaDeCarta),
         orden_ids: orden,
         python_code: datos.python_code,
-        textos_carta: {},
+        textos_carta: fotoVieja?.textos_carta ?? {},
         disenos: { ...datos.disenos, frente },
         publicado_at: ahora,
         completado_por_docente: true,
@@ -114,13 +133,14 @@ export default function CompletarMazo({ alumno, onCerrar, onPublicado }: { alumn
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3" style={{ background: 'hsl(var(--bg) / 0.78)' }}
       onClick={(e) => { if (e.target === e.currentTarget) onCerrar() }}>
       <div className="w-full win-pop" style={{ maxWidth: 560 }}>
-        <Win title="COMPLETAR_MAZO.EXE" active onClose={onCerrar} bodyStyle={{ padding: 16 }}>
+        <Win title={fotoVieja ? 'ARREGLAR_MAZO.EXE' : 'COMPLETAR_MAZO.EXE'} active onClose={onCerrar} bodyStyle={{ padding: 16 }}>
           {!datos && !error && <p role="status">Leyendo su reino…</p>}
+          {fotoVieja && datos && <p className="label-mono" style={{ marginBottom: 8 }}>Mazo publicado que rompe las reglas: se arregla y se vuelve a publicar.</p>}
           {error && <p role="alert">{error}</p>}
           {datos && (
             <>
               <p className="label-mono" style={{ marginBottom: 8 }}>
-                {datos.teniaCartas ? `Tenía ${datos.teniaCartas} carta${datos.teniaCartas === 1 ? '' : 's'}` : 'No tenía cartas'} · {datos.python_code.trim() ? 'tiene código' : 'sin código (pelea con la carta de repuesto)'}
+                {fotoVieja ? `Publicó ${datos.teniaCartas} carta${datos.teniaCartas === 1 ? '' : 's'}` : datos.teniaCartas ? `Tenía ${datos.teniaCartas} carta${datos.teniaCartas === 1 ? '' : 's'}` : 'No tenía cartas'} · {datos.python_code.trim() ? 'tiene código' : 'sin código (pelea con la carta de repuesto)'}
               </p>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 16 }}>
                 <tbody>
@@ -152,7 +172,7 @@ export default function CompletarMazo({ alumno, onCerrar, onPublicado }: { alumn
               <div className="flex gap-2" style={{ marginTop: 14, justifyContent: 'flex-end' }}>
                 <button type="button" className="sys-tool" onClick={onCerrar}>Cancelar</button>
                 <button type="button" className="sys-tool sys-tool--solid" disabled={guardando || !alias.trim()} onClick={publicar}>
-                  {guardando ? 'Publicando…' : 'Publicar en su cuenta'}
+                  {guardando ? 'Publicando…' : fotoVieja ? 'Publicar arreglado' : 'Publicar en su cuenta'}
                 </button>
               </div>
             </>

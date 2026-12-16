@@ -49,6 +49,7 @@ Guía para las sesiones de Claude Code en este repo. Lo que hace la plataforma, 
 | Mi Reino | `lib/game/reino-store.ts` (registro de sentencias, cola sin conexión), `reino-engine.ts` (replay + tablas del juego), `reino-boot.ts` |
 | Panel docente | `app/admin/AdminPanel.tsx` + `app/admin/windows/*` (un archivo por programa del escritorio) |
 | Mapa del alumno | `components/game/BossMap.tsx`, `components/game/map/*`, `lib/game/act-maps.ts` |
+| Presentación del QR (`/presentacion`, pública): escenas que avanzan solas con letras ASCII y la cara del Arquitecto de fondo; números de la foto `public/presentacion.json` (solo totales por turno), que se exporta desde `/admin/presentacion` (presentacion.json en el panel) y se sube con el deploy | `lib/game/presentacion.ts` (cálculo, escenas, "qué aprendieron", fecha de descarga), `components/presentacion/PresentacionApp.tsx`, `app/admin/presentacion/*` |
 | Mi Avatar (dibujo 16×16 al lado del nombre; el docente lo abre por aula y prende herramientas de a una) | `lib/game/avatar/*` (datos, animaciones, acceso, guardado), `components/game/avatar/*`, `app/avatar`, `app/admin/windows/AvataresWindow.tsx`; animaciones pagas en la solapa Avatar del Mercader. Prueba: `/dev/avatar?h=balde,espejo` |
 
 ### Proyecto final (Arena de Cartas)

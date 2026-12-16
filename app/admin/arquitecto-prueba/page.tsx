@@ -35,7 +35,10 @@ export default async function ArquitectoPruebaPage() {
     const p = proyectoDe.get(a.id)
     const aula = a.aula_id ? aulaDe.get(a.aula_id) ?? 'sin aula' : 'sin aula'
     if (p?.publicado && p.publicado_snapshot) {
-      mazos.push({ key: a.id, alias: String(p.publicado_snapshot.alias || p.alias || '').trim() || 'Sin alias', aula, foto: p.publicado_snapshot })
+      mazos.push({
+        key: a.id, alias: String(p.publicado_snapshot.alias || p.alias || '').trim() || 'Sin alias', aula, foto: p.publicado_snapshot,
+        alumno: { userId: a.id, username: a.username, alias: String(p.publicado_snapshot.alias || p.alias || '').trim(), aulaId: a.aula_id, turno: a.aula_id ? turnoDe.get(a.aula_id) ?? null : null },
+      })
     } else {
       // Página privada del docente: si no puso alias todavía, se muestra el usuario para poder ubicarlo.
       sinMazo.push({
