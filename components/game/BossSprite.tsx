@@ -13,6 +13,7 @@ import { ACTIVE_GOLEM, GOLEM_FRAMES, GOLEM_FRAME_MS, golemSrc } from '@/lib/game
 import { ACTIVE_CRAFTERO, CRAFTERO_FRAMES, CRAFTERO_FRAME_MS, crafteroSrc } from '@/lib/game/craftero-sprite'
 import { ACTIVE_ARCHIVISTA, ARCHIVISTA_FRAMES, ARCHIVISTA_FRAME_MS, archivistaSrc } from '@/lib/game/archivista-sprite'
 import { ACTIVE_ORACULO, ORACULO_FRAMES, ORACULO_FRAME_MS, oraculoSrc } from '@/lib/game/oraculo-sprite'
+import { ACTIVE_MERCADER_V3, mercaderV3Src } from '@/lib/game/mercader-v3-sprite'
 
 // Jefes rediseñados en tiras de cuadros de 64×64 (scripts/sprites/*.py): cada uno
 // tiene su animación idle y su propio cuadro de derrota, así que no se agrisan.
@@ -369,6 +370,36 @@ function useSpriteStatus(src: string): 'loading' | 'ok' | 'missing' {
     return () => { alive = false }
   }, [src])
   return status
+}
+
+/** Las imágenes que usa el dibujo de un jefe (animado o derrotado). Los que se
+ *  dibujan por código (Arquitecto, Nexo, Falsificador) no necesitan ninguna. */
+function imagenesDe(bossId: string, defeated: boolean): { src: string; estatico: boolean }[] {
+  if (bossId === 'el-arquitecto' || bossId === 'el-nexo' || bossId === 'falsificador') return []
+  if (bossId === 'mercader-abismo') return [{ src: mercaderV3Src(ACTIVE_MERCADER_V3, defeated), estatico: false }]
+  if (GIF_SPRITES[bossId]) return [{ src: `/sprites/${bossId}${defeated ? '-defeated.png' : '.gif'}`, estatico: false }]
+  const strip = STRIP_SPRITES[bossId]
+  if (strip) return [{ src: strip.src(defeated), estatico: false }]
+  return [{ src: `/sprites/${bossId}${defeated ? '-defeated' : ''}.gif`, estatico: true }]
+}
+
+/** Baja y decodifica de antemano los dibujos de estos jefes (para pantallas que
+ *  los muestran de golpe, como las cartas de la presentación): así ninguno
+ *  aparece en blanco mientras carga. Los estáticos quedan anotados como "ok"
+ *  y se dibujan al instante. */
+export function precargarJefes(bossIds: string[], { defeated = false } = {}): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve()
+  const tareas = bossIds.flatMap((id) => imagenesDe(id, defeated)).map(({ src, estatico }) => new Promise<void>((listo) => {
+    if (estatico && readCached(src)) { listo(); return }
+    const img = new window.Image()
+    img.onload = () => {
+      if (estatico) spriteStatus.set(src, 'ok')
+      img.decode?.().catch(() => {}).finally(() => listo()) ?? listo()
+    }
+    img.onerror = () => { if (estatico) spriteStatus.set(src, 'missing'); listo() }
+    img.src = src
+  }))
+  return Promise.all(tareas).then(() => {})
 }
 
 function StaticBossSprite({ boss, size, defeated, animated }: { boss: Boss; size: 'sm' | 'md' | 'lg'; defeated: boolean; animated: boolean }) {

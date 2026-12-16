@@ -77,46 +77,48 @@ export default function CartasJefes({ jefes, reduced }: { jefes: string[]; reduc
         {lista.map((b, i) => {
           const a = T.inicio + i * POR_CARTA
           const grande = t >= a && t < a + POR_CARTA - T.crece
-          const volteada = t >= a
-          const conTexto = grande && t >= a + T.crece * 0.7
+          // Volteo plano (sin 3D): se angosta mostrando el dorso y se vuelve a
+          // abrir mostrando el frente. El 3D con la cara oculta dejaba algunas
+          // imágenes en negro según la placa de video.
+          const v = Math.min(1, Math.max(0, (t - a) / T.crece))
+          const volteada = v >= 0.5
+          const ancho = reduced ? 1 : Math.max(0.02, Math.abs(Math.cos(v * Math.PI)))
           const p = lugar(i, n)
           const caja: CSSProperties = grande
             ? { left: (W - GRANDE.w) / 2, top: (H - GRANDE.h) / 2, width: GRANDE.w, height: GRANDE.h, zIndex: 2 }
             : { left: p.x, top: p.y, width: CARTA.w, height: CARTA.h, zIndex: 1 }
           const numero = String(b.classNumber).padStart(2, '0')
+          const ir = reduced ? 'none' : `${T.crece}ms ${curva}`
           return (
             <div key={b.id} style={{
-              position: 'absolute', ...caja, perspective: 1400,
+              position: 'absolute', ...caja,
               opacity: hayGrande && !grande ? 0.14 : 1,
-              transition: reduced ? 'none' : `left ${T.crece}ms ${curva}, top ${T.crece}ms ${curva}, width ${T.crece}ms ${curva}, height ${T.crece}ms ${curva}, opacity 600ms ease`,
+              transition: reduced ? 'none' : `left ${ir}, top ${ir}, width ${ir}, height ${ir}, opacity ${grande ? 0 : 600}ms ease`, // la que crece aparece entera de una
             }}>
-              <div style={{
-                position: 'absolute', inset: 0, transformStyle: 'preserve-3d',
-                transform: volteada ? 'rotateY(180deg)' : 'none',
-                transition: reduced ? 'none' : `transform ${T.crece}ms ${curva}`,
-              }}>
-                <div style={cara}><Dorso /></div>
-                <div style={{ ...cara, transform: 'rotateY(180deg)', background: 'hsl(var(--bg))', border: '2px solid hsl(var(--tx))' }}>
-                  {conTexto ? (
-                    <div className="pres-aparece" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', padding: '14px 18px 18px', gap: 10 }}>
-                      <div style={{ alignSelf: 'stretch', display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono), monospace', fontSize: 14, color: 'hsl(var(--tx3))', letterSpacing: '0.08em' }}>
-                        <span>JEFE {numero}</span><span>✕ VENCIDO</span>
-                      </div>
-                      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 0 }}>
-                        <BossSprite boss={b} size="lg" animated />
-                      </div>
-                      <div style={{ fontFamily: 'var(--font-jersey), monospace', fontSize: 40, lineHeight: 0.95, color: 'hsl(var(--tx))', textAlign: 'center' }}>{b.name}</div>
-                      <div style={{ alignSelf: 'stretch', borderTop: '2px solid hsl(var(--tx3))', paddingTop: 10, textAlign: 'center' }}>
-                        <div style={{ fontFamily: 'var(--font-mono), monospace', fontSize: 13, color: 'hsl(var(--tx3))', letterSpacing: '0.08em' }}>APRENDIERON</div>
-                        <div style={{ fontFamily: 'var(--font-mono), monospace', fontSize: 19, color: 'hsl(var(--accent))', marginTop: 4, lineHeight: 1.25 }}>{b.topic}</div>
-                      </div>
+              <div style={{ position: 'absolute', inset: 0, transform: `scaleX(${ancho})` }}>
+                <div style={{ ...cara, visibility: volteada ? 'hidden' : 'visible' }}><Dorso /></div>
+                {/* El frente está armado desde el principio (oculto mientras se ve el
+                    dorso), con el tamaño de la carta grande y achicado: así el dibujo
+                    del jefe ya está cargado y crece junto con la carta. */}
+                <div style={{ ...cara, visibility: volteada ? 'visible' : 'hidden', background: 'hsl(var(--bg))', border: '2px solid hsl(var(--tx))' }}>
+                  <div style={{
+                    position: 'absolute', left: 0, top: 0, width: GRANDE.w - 4, height: GRANDE.h - 4,
+                    transform: `scale(${grande ? 1 : CARTA.w / GRANDE.w})`, transformOrigin: '0 0',
+                    transition: reduced ? 'none' : `transform ${ir}`,
+                    display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '14px 18px 18px', gap: 10,
+                  }}>
+                    <div style={{ alignSelf: 'stretch', display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono), monospace', fontSize: 14, color: 'hsl(var(--tx3))', letterSpacing: '0.08em' }}>
+                      <span>JEFE {numero}</span><span>✕ VENCIDO</span>
                     </div>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', padding: 8, gap: 6 }}>
-                      <span style={{ fontFamily: 'var(--font-jersey), monospace', fontSize: 40, lineHeight: 0.9, color: 'hsl(var(--tx))' }}>{numero}</span>
-                      <span style={{ fontFamily: 'var(--font-mono), monospace', fontSize: 11, lineHeight: 1.2, color: 'hsl(var(--tx2))', textAlign: 'center' }}>{b.name}</span>
+                    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 0 }}>
+                      <BossSprite boss={b} size="lg" animated />
                     </div>
-                  )}
+                    <div style={{ fontFamily: 'var(--font-jersey), monospace', fontSize: 40, lineHeight: 0.95, color: 'hsl(var(--tx))', textAlign: 'center' }}>{b.name}</div>
+                    <div style={{ alignSelf: 'stretch', borderTop: '2px solid hsl(var(--tx3))', paddingTop: 10, textAlign: 'center' }}>
+                      <div style={{ fontFamily: 'var(--font-mono), monospace', fontSize: 13, color: 'hsl(var(--tx3))', letterSpacing: '0.08em' }}>APRENDIERON</div>
+                      <div style={{ fontFamily: 'var(--font-mono), monospace', fontSize: 19, color: 'hsl(var(--accent))', marginTop: 4, lineHeight: 1.25 }}>{b.topic}</div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -131,8 +133,7 @@ export default function CartasJefes({ jefes, reduced }: { jefes: string[]; reduc
 }
 
 const cara: CSSProperties = {
-  position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
-  overflow: 'hidden', boxShadow: '5px 5px 0 hsl(var(--tx) / 0.2)',
+  position: 'absolute', inset: 0, overflow: 'hidden', boxShadow: '5px 5px 0 hsl(var(--tx) / 0.2)',
 }
 
 /** El dorso de PyCraft (DORSO_PYCRAFT en plantillas-arte.ts) con los colores del tema:

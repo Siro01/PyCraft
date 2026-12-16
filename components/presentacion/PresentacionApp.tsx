@@ -9,9 +9,13 @@ import { armarEscenas, letrasGrandes, temasDePasada, TEMAS_POR_PASADA, type Dato
 import CilindroTemas, { duracionCilindro } from './CilindroTemas'
 import CubosOla, { duracionCubos, respuestaLista } from './CubosOla'
 import TerminalTurno, { duracionTurno } from './TerminalTurno'
-import CofresMapa, { duracionCofres } from './CofresMapa'
+import MapaCofres, { duracionMapa } from './MapaCofres'
 import JefesSecretos, { duracionSecretos } from './JefesSecretos'
 import CartasJefes, { duracionCartas } from './CartasJefes'
+import HabilidadesBlandas, { duracionBlandas } from './HabilidadesBlandas'
+import Despedida, { duracionDespedida } from './Despedida'
+import { precargarJefes } from '@/components/game/BossSprite'
+import { BOSSES } from '@/lib/game/bosses'
 
 // La página del QR: una presentación que avanza sola (en el proyector queda en
 // loop; en el celular se puede tocar para pasar). Los números salen de la foto
@@ -32,9 +36,11 @@ function duracion(e: Escena) {
   if (e.tipo === 'aprendieron') return duracionCilindro(TEMAS_POR_PASADA)
   if (e.tipo === 'cubos') return duracionCubos()
   if (e.tipo === 'turno') return duracionTurno(e.turno, e.filas)
-  if (e.tipo === 'cofres') return duracionCofres(e.cofres)
+  if (e.tipo === 'mapa') return duracionMapa(e.cofres)
   if (e.tipo === 'secretos') return duracionSecretos(e.jefes.length)
   if (e.tipo === 'jefes') return duracionCartas(e.jefes.length)
+  if (e.tipo === 'despedida') return duracionDespedida(e.fecha)
+  if (e.tipo === 'blandas') return duracionBlandas(e.habilidades.length)
   return e.tipo === 'texto' ? Math.max(MS_ESCENA, 2500 + e.lineas.length * MS_POR_LINEA) : MS_ESCENA
 }
 
@@ -64,6 +70,10 @@ export default function PresentacionApp() {
       .then((d) => { if (d && Array.isArray(d.turnos)) setDatos(d as DatosPresentacion) })
       .catch(() => {})
   }, [])
+
+  // Los dibujos de los jefes se bajan apenas abre la presentación (las cartas
+  // aparecen minutos después): así ninguna carta sale en blanco.
+  useEffect(() => { void precargarJefes(BOSSES.map((b) => b.id)) }, [])
 
   const pasar = useCallback((paso: number) => setI((n) => (n + paso + escenas.length) % escenas.length), [escenas.length])
 
@@ -177,8 +187,10 @@ function Ascii({ texto, escala }: { texto: string; escala: string }) {
 
 function EscenaVista({ escena, reduced, paradas }: { escena: Escena; reduced: boolean; paradas: Tema[] }) {
   if (escena.tipo === 'cubos') return <EscenaCubos escena={escena} reduced={reduced} />
-  if (escena.tipo === 'cofres') return <div className="w-full flex justify-center"><CofresMapa total={escena.total} cofres={escena.cofres} reduced={reduced} /></div>
+  if (escena.tipo === 'mapa') return <div className="w-full flex justify-center"><MapaCofres total={escena.total} cofres={escena.cofres} jefes={escena.jefes} reduced={reduced} /></div>
   if (escena.tipo === 'secretos') return <div className="w-full flex justify-center"><JefesSecretos jefes={escena.jefes} reduced={reduced} /></div>
+  if (escena.tipo === 'despedida') return <Despedida fecha={escena.fecha} reduced={reduced} />
+  if (escena.tipo === 'blandas') return <div className="w-full flex justify-center"><HabilidadesBlandas pregunta={escena.pregunta} habilidades={escena.habilidades} reduced={reduced} /></div>
   if (escena.tipo === 'jefes') return <div className="w-full flex justify-center"><CartasJefes jefes={escena.jefes} reduced={reduced} /></div>
   if (escena.tipo === 'turno') return <div className="w-full flex justify-center"><TerminalTurno turno={escena.turno} filas={escena.filas} reduced={reduced} /></div>
   if (escena.tipo === 'aprendieron') {
