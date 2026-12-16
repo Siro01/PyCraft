@@ -210,8 +210,6 @@ function EscenaVista({ escena, reduced, paradas }: { escena: Escena; reduced: bo
         <h1 className="wallpaper-title" style={{ fontSize: 'clamp(4rem, 15vw, 10rem)', lineHeight: 0.9, letterSpacing: '0.02em', margin: 0, filter: 'drop-shadow(4px 4px 0 hsl(var(--tx) / 0.16))' }}>
           <span className="title-build inline-block"><span data-px="band" style={banded}>PYCRAFT</span></span>
         </h1>
-        <Tipeado texto="BossRush · taller de programación para chicos" reduced={reduced} demora={300}
-          style={{ display: 'block', fontFamily: jersey, fontSize: 'clamp(1.6rem, 4.4vw, 3.2rem)', lineHeight: 1.05, marginTop: 'clamp(16px, 4vh, 36px)' }} />
       </div>
     )
   }
