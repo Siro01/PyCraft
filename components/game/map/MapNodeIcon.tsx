@@ -4,6 +4,8 @@ import { IconCheck, IconLock } from '@/components/ui/PixelIcons'
 import { CHEST_CLOSED, CHEST_OPEN, ICON_ARROW_DOWN, PixelBitmap, type Bitmap } from '@/components/game/architect/desktop/PixelBitmap'
 import { PixelGrid } from '@/components/game/items/ItemSprites'
 import BossTopicIcon from './BossTopicIcon'
+import { CARPA_ROWS } from '@/components/game/fiesta/carpa'
+import { SPRITE_DOMADOR, SPRITE_MALABARISTA } from '@/components/game/extras/sprites'
 import type { Boss } from '@/types'
 
 export type NodeState = 'defeated' | 'current' | 'available' | 'locked'
@@ -197,8 +199,8 @@ const REINO = [
   '................',
 ]
 
-export type PlaceKind = 'shop' | 'playground' | 'practice' | 'school' | 'library' | 'reino'
-const PLACE_ROWS: Record<PlaceKind, string[]> = { shop: SHOP_FRONT, playground: SWING, practice: TERMINAL, school: SCHOOL, library: LIBRARY, reino: REINO }
+export type PlaceKind = 'shop' | 'playground' | 'practice' | 'school' | 'library' | 'reino' | 'fiesta' | 'malabarista' | 'domador'
+const PLACE_ROWS: Record<PlaceKind, string[]> = { shop: SHOP_FRONT, playground: SWING, practice: TERMINAL, school: SCHOOL, library: LIBRARY, reino: REINO, fiesta: CARPA_ROWS, malabarista: SPRITE_MALABARISTA, domador: SPRITE_DOMADOR }
 
 // "!" para un repaso esperando — mismo lenguaje que el candado, pero en acento.
 const BANG = ['##', '##', '##', '##', '..', '##']

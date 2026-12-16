@@ -10,6 +10,7 @@
 import type { Boss } from '@/types'
 import { BOSSES } from './bosses'
 import { getChestSticker, type ChestKind } from './chest-stickers'
+import type { ExtraId } from './extras/jefes'
 
 export type MapTheme = 'light' | 'dark' | 'red'
 
@@ -127,6 +128,10 @@ export interface ActMapDef {
   library: MapPoint
   /** Mi Reino (solo el acto de SQL): la base de datos propia del alumno. */
   reino: MapPoint | null
+  /** La carpa de la Fiesta de despedida (solo el Acto IV). */
+  fiesta: MapPoint | null
+  /** Jefes extra opcionales (repaso de SQL, Acto III). */
+  extras: (MapPoint & { id: ExtraId })[]
   /** Dos por acto: uno a la vista y uno secreto, al final de un camino escondido. */
   chests: MapChest[]
   /** Jefes secretos (uno por acto). */
@@ -163,6 +168,8 @@ interface Layout {
   school: P
   library: P
   reino?: P
+  fiesta?: P
+  extras?: { id: ExtraId; at: P }[]
   chests: { sticker: string; at: P }[]
   lairs?: { secret: string; at: P; afterChest: string }[]
   routes: MapRoute[]
@@ -208,6 +215,8 @@ function buildAct(meta: {
     ]
     if (l.exit) must.push(['salida', l.exit])
     if (l.reino) must.push(['mi reino', l.reino])
+    if (l.fiesta) must.push(['fiesta', l.fiesta])
+    for (const e of l.extras ?? []) must.push([`extra ${e.id}`, e.at])
     for (const c of l.chests) must.push([`cofre ${c.sticker}`, c.at])
     for (const [name, p] of must) {
       if (!links[key(p[0], p[1])]) console.warn(`[act-maps] ${meta.key}: ${name} (${p}) no está sobre ninguna ruta`)
@@ -263,6 +272,8 @@ function buildAct(meta: {
     school: pt(l.school),
     library: pt(l.library),
     reino: l.reino ? pt(l.reino) : null,
+    fiesta: l.fiesta ? pt(l.fiesta) : null,
+    extras: (l.extras ?? []).map((e) => ({ id: e.id, ...pt(e.at) })),
     chests,
     lairs,
     hiddenTiles,
@@ -432,6 +443,7 @@ const ACT_III: Layout = {
   mercader: [27, 12],
   school: [7, 4],
   library: [1, 10],
+  extras: [{ id: 'malabarista', at: [24, 10] }, { id: 'domador', at: [15, 16] }],
   chests: [{ sticker: 'sticker-cofre-huevo', at: [6, 16] }, { sticker: 'sticker-secreto-nexo', at: [30, 15] }],
   lairs: [{ secret: 'secreto-ouroboros', at: [24, 17], afterChest: 'sticker-secreto-nexo' }],
   routes: [
@@ -441,6 +453,9 @@ const ACT_III: Layout = {
     { pts: [[20, 8], [20, 4], [26, 4], [31, 4]] },
     { pts: [[20, 8], [20, 14]] },
     { pts: [[10, 14], [10, 16], [6, 16]], dotted: true },
+    // Jefes extra (repaso de SQL, opcionales): el circo que llegó para la despedida.
+    { pts: [[24, 8], [24, 10]] },
+    { pts: [[15, 14], [15, 16]] },
     // Secreto: baja desde la tienda y se mete en el bosque del sureste.
     { pts: [[27, 12], [27, 15], [30, 15]], hidden: 'sticker-secreto-nexo' },
     // Una vuelta más por el bosque: el Ouroboros.
@@ -484,6 +499,7 @@ const ACT_IV: Layout = {
   mercader: [15, 2],
   school: [1, 9],
   library: [12, 10],
+  fiesta: [29, 14],
   chests: [{ sticker: 'sticker-cofre-ojo', at: [21, 15] }, { sticker: 'sticker-secreto-gato', at: [1, 1] }],
   lairs: [{ secret: 'secreto-vigia', at: [5, 1], afterChest: 'sticker-secreto-gato' }],
   routes: [
@@ -493,6 +509,8 @@ const ACT_IV: Layout = {
     { pts: [[9, 3], [9, 1]] },
     { pts: [[15, 8], [15, 2]] },
     { pts: [[15, 14], [21, 14], [21, 15]], dotted: true },
+    // La Fiesta de despedida: la carpa del circo, más allá del Arquitecto.
+    { pts: [[25, 8], [29, 8], [29, 14]], dotted: true },
     // Secreto: la esquina de arriba del sistema, «un archivo que no figura en ningún lado».
     { pts: [[3, 3], [1, 3], [1, 1]], hidden: 'sticker-secreto-gato' },
     // Detrás del archivo del gato hay otro que tampoco figura: el Vigía.
