@@ -20,7 +20,8 @@ type Step = 'continue' | 'no' | 'morph' | 'intro' | 'ask' | 'saving' | 'thanks'
 
 // ── Guion ─────────────────────────────────────────────────────────────────────
 
-// Lo que dice el Arquitecto I cuando el alumno elige NO. Nunca obliga: siempre hay salida.
+// Lo que dice el Arquitecto I cuando el alumno elige NO. Después igual se
+// transforma en el gato: todos ven el final y el cuestionario.
 const NO_LINES = [
   '¿NO? ¿En serio? Ni siquiera me dejaste presentarme. Descortés, pero respeto tu decisión.',
   'Un NO. Interesante. En SQL un DELETE sin WHERE borra todo, pero yo acepto tu respuesta sin borrar nada.',
@@ -197,7 +198,13 @@ export default function FinaleFlow() {
     setStep('no')
   }
 
-  const leave = () => router.push(viewer.loggedIn ? '/dashboard' : '/demo/victory')
+  // Con NO, cuando terminó de decir su frase, espera un rato y se transforma igual.
+  useEffect(() => {
+    if (step !== 'no' || !noReady) return
+    const t = setTimeout(onYes, 3500)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, noReady])
 
   // ── Transición rostro → gato ───────────────────────────────────────────────
   useEffect(() => {
@@ -336,8 +343,7 @@ export default function FinaleFlow() {
               {step === 'no' && <ArchitectLine key={noLine} text={NO_LINES[noLine]} onTyped={() => setNoReady(true)} />}
               {step === 'no' && (
                 <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center', padding: '4px 14px 16px', visibility: noReady ? 'visible' : 'hidden' }}>
-                  <PixelButton onClick={leave}>Irme</PixelButton>
-                  <PixelButton filled onClick={onYes}>Bueno… YES</PixelButton>
+                  <PixelButton filled onClick={onYes}>Seguir ▸</PixelButton>
                 </div>
               )}
               {step === 'morph' && (
