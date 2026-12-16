@@ -22,6 +22,8 @@ export const MARGEN_MS = 1500
 export const APODO_MAX = 14
 /** Cuántos se ven en el podio del proyector (el resto ve su puesto en su PC). */
 export const PODIO_VISIBLE = 5
+/** Sin noticias de una PC en este tiempo = se le cortó internet. */
+export const SIN_SENAL_MS = 7000
 
 export interface Jugador {
   uid: string
@@ -29,8 +31,8 @@ export interface Jugador {
   avatar: AvatarDatos | null
   puntos: number
   racha: number
-  /** Resultado de la última pregunta revelada. */
-  ultima: { idx: number; ok: boolean; gano: number } | null
+  /** Resultado de la última pregunta revelada (cortado = se quedó sin internet y no contestó: no pierde la racha). */
+  ultima: { idx: number; ok: boolean; gano: number; cortado?: boolean } | null
 }
 
 export interface Partida {
@@ -88,16 +90,33 @@ export function restanteMs(p: Partida, ahora: number): number {
   return Math.max(0, p.inicio + limiteMs(p) - ahora)
 }
 
-/** Una respuesta: solo vale una por pregunta, en la pregunta que corre y a tiempo. */
-export function responder(p: Partida, uid: string, idx: number, op: number, ahora: number): Partida {
+/**
+ * Una respuesta: solo vale una por pregunta, en la pregunta que corre y a tiempo.
+ * `msAlumno` es lo que tardó según su PC: si se le cortó internet, la respuesta
+ * llega tarde pero vale igual si la eligió a tiempo. Como ese tiempo lo dice la
+ * PC del chico, una respuesta demorada cuenta como mínimo la mitad del tiempo
+ * (vale hasta 750): no pierde, pero tampoco gana de más.
+ */
+export function responder(p: Partida, uid: string, idx: number, op: number, ahora: number, msAlumno?: number): Partida {
   if (p.fase !== 'pregunta' || idx !== p.idx || !p.jugadores[uid] || p.respuestas[uid]) return p
   const q = preguntaActual(p)
   if (!q || !Number.isInteger(op) || op < 0 || op >= q.opciones.length) return p
-  const ms = Math.max(0, ahora - p.inicio)
-  if (ms > limiteMs(p) + MARGEN_MS) return p
-  return { ...p, respuestas: { ...p.respuestas, [uid]: { op, ms: Math.min(ms, limiteMs(p)) } } }
+  const limite = limiteMs(p)
+  const llego = Math.max(0, ahora - p.inicio)
+  const suyo = typeof msAlumno === 'number' && Number.isFinite(msAlumno) ? Math.max(0, msAlumno) : null
+  // A tiempo: llegó dentro del margen, o la eligió a tiempo en su PC.
+  if (llego > limite + MARGEN_MS && (suyo === null || suyo > limite)) return p
+  // Si su PC dice que eligió antes de lo que tardó en llegar (internet lento o cortado), se le cree
+  // hasta la mitad del tiempo; más rápido que eso, solo lo que vio el docente.
+  const ms = suyo === null ? llego : Math.min(llego, Math.max(suyo, Math.min(llego, limite / 2)))
+  return { ...p, respuestas: { ...p.respuestas, [uid]: { op, ms: Math.min(ms, limite) } } }
 }
 
+/**
+ * Contestaron todos: la pregunta se revela antes de tiempo. Si a alguien se le
+ * cortó internet, no se adelanta: se espera al reloj, así tiene tiempo de volver
+ * y su respuesta llega.
+ */
 export function todosRespondieron(p: Partida): boolean {
   const ids = Object.keys(p.jugadores)
   return ids.length > 0 && ids.every((id) => p.respuestas[id])
@@ -115,14 +134,22 @@ export function esCorrecta(q: Pregunta, op: number): boolean {
   return q.correcta === 'todas' ? op >= 0 && op < q.opciones.length : op === q.correcta
 }
 
-/** Cierra la pregunta: reparte los puntos y pasa a mostrar la respuesta. */
-export function revelar(p: Partida): Partida {
+/**
+ * Cierra la pregunta: reparte los puntos y pasa a mostrar la respuesta.
+ * `cortados`: los que se quedaron sin internet durante la pregunta; si no
+ * llegaron a contestar, no pierden la racha (se les corta, no se equivocaron).
+ */
+export function revelar(p: Partida, cortados: ReadonlySet<string> = new Set()): Partida {
   const q = preguntaActual(p)
   if (!q || p.fase !== 'pregunta') return p
   const limite = q.segundos * 1000
   const jugadores: Record<string, Jugador> = {}
   for (const j of Object.values(p.jugadores)) {
     const r = p.respuestas[j.uid]
+    if (!r && cortados.has(j.uid)) {
+      jugadores[j.uid] = { ...j, ultima: { idx: p.idx, ok: false, gano: 0, cortado: true } }
+      continue
+    }
     const ok = !!r && esCorrecta(q, r.op)
     const racha = ok ? j.racha + 1 : 0
     const gano = ok ? (q.correcta === 'todas' ? PUNTOS_MAX : puntosPorTiempo(r.ms, limite) + plusRacha(racha)) : 0
@@ -166,11 +193,15 @@ export function ranking(p: Partida): Puesto[] {
 
 // ── La foto pública que viaja a las PCs de los chicos ─────────────────────────
 
-/** Por jugador: [puntos, puesto, última (-1 nada · 0 mal · 1 bien), ganó en la última, ¿ya contestó esta?]. */
-export type FilaJugador = [number, number, -1 | 0 | 1, number, 0 | 1]
+/** Por jugador: [puntos, puesto, última (-2 se cortó · -1 nada · 0 mal · 1 bien), ganó en la última, ¿ya contestó esta?]. */
+export type FilaJugador = [number, number, -2 | -1 | 0 | 1, number, 0 | 1]
 
 export interface FotoFiesta {
   partida: string
+  /** Número de foto (crece siempre): las PCs descartan las viejas que llegan tarde o de golpe. */
+  seq: number
+  /** Cuándo la mandó el docente (su reloj): sirve para saber si llegó demorada. */
+  enviada: number
   fase: FaseFiesta
   idx: number
   total: number
@@ -187,17 +218,19 @@ export interface FotoFiesta {
   echados: string[]
 }
 
-export function foto(p: Partida, ahora: number): FotoFiesta {
+export function foto(p: Partida, ahora: number, seq = ahora): FotoFiesta {
   const q = preguntaActual(p)
   const abierta = p.fase !== 'sala' && p.fase !== 'pregunta'
   const puestos = new Map(ranking(p).map((r) => [r.uid, r.puesto]))
   const tabla: Record<string, FilaJugador> = {}
   for (const j of Object.values(p.jugadores)) {
     const ult = j.ultima && j.ultima.idx === p.idx && abierta ? j.ultima : null
-    tabla[j.uid] = [j.puntos, puestos.get(j.uid) ?? 0, ult ? (ult.ok ? 1 : 0) : -1, ult?.gano ?? 0, p.respuestas[j.uid] ? 1 : 0]
+    tabla[j.uid] = [j.puntos, puestos.get(j.uid) ?? 0, ult ? (ult.cortado ? -2 : ult.ok ? 1 : 0) : -1, ult?.gano ?? 0, p.respuestas[j.uid] ? 1 : 0]
   }
   return {
     partida: p.id,
+    seq,
+    enviada: ahora,
     fase: p.fase,
     idx: p.idx,
     total: p.preguntas.length,

@@ -20,11 +20,15 @@ export type MensajeFiesta =
   | { t: 'cerrar'; partida: string }
   /** Alumno → docente: entrar (o volver a entrar) con su apodo y su avatar. */
   | { t: 'hola'; uid: string; apodo: string; avatar: AvatarDatos | null }
-  /** Alumno → docente: su respuesta. */
-  | { t: 'resp'; uid: string; partida: string; idx: number; op: number }
+  /** Alumno → docente: su respuesta (ms = lo que tardó según su PC; sirve si llega tarde por un corte). */
+  | { t: 'resp'; uid: string; partida: string; idx: number; op: number; ms?: number }
+  /** Alumno → docente: «sigo acá» (cada pocos segundos; así el docente ve quién se quedó sin internet). */
+  | { t: 'ping'; uid: string }
 
 export interface CanalFiesta {
   enviar: (m: MensajeFiesta) => void
+  /** Tira la conexión y la arma de nuevo (después de un corte de internet). */
+  reabrir: () => void
   cerrar: () => void
 }
 
@@ -35,12 +39,38 @@ export const temaAula = (aulaId: string) => `raid-aula-${aulaId}`
 export async function abrirCanalAula(aulaId: string, onMsg: (m: MensajeFiesta) => void, onListo?: () => void): Promise<CanalFiesta> {
   const { createClient } = await import('@/lib/supabase/client')
   const supabase = createClient()
-  const ch = supabase.channel(temaAula(aulaId), { config: { private: true, broadcast: { self: false } } })
-  ch.on('broadcast', { event: EVENTO_FIESTA }, ({ payload }) => onMsg(payload as MensajeFiesta))
-    .subscribe((status) => { if (status === 'SUBSCRIBED') onListo?.() })
+  let cerrado = false
+  let reabriendo = false
+  let reintento: ReturnType<typeof setTimeout> | null = null
+  const armar = () => {
+    const c = supabase.channel(temaAula(aulaId), { config: { private: true, broadcast: { self: false } } })
+    c.on('broadcast', { event: EVENTO_FIESTA }, ({ payload }) => onMsg(payload as MensajeFiesta))
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') onListo?.()
+        // Si el canal se cayó del todo (y no lo cerramos nosotros), se arma de nuevo.
+        else if ((status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') && !cerrado && !reabriendo && c === ch) programar(3000)
+      })
+    return c
+  }
+  let ch = armar()
+  const reabrir = () => {
+    if (cerrado || reabriendo) return
+    if (reintento) { clearTimeout(reintento); reintento = null }
+    // Supabase devuelve el mismo canal si el tema ya existe: primero se saca el viejo.
+    reabriendo = true
+    const viejo = ch
+    void supabase.removeChannel(viejo).catch(() => {}).finally(() => { reabriendo = false; if (!cerrado) ch = armar() })
+  }
+  const programar = (ms: number) => { if (!reintento) reintento = setTimeout(() => { reintento = null; reabrir() }, ms) }
   return {
-    enviar: (m) => { void ch.send({ type: 'broadcast', event: EVENTO_FIESTA, payload: m }) },
-    cerrar: () => { void supabase.removeChannel(ch) },
+    enviar: (m) => {
+      // Una foto vieja que queda en cola llega tarde y de golpe (parpadeos en las PCs):
+      // si el canal no está listo no se manda; el latido manda una nueva enseguida.
+      if (m.t === 'foto' && ch.state !== 'joined') return
+      void ch.send({ type: 'broadcast', event: EVENTO_FIESTA, payload: m }).catch(() => { /* sin internet: se reintenta solo */ })
+    },
+    reabrir,
+    cerrar: () => { cerrado = true; if (reintento) clearTimeout(reintento); void supabase.removeChannel(ch) },
   }
 }
 
@@ -51,6 +81,7 @@ export function abrirCanalLocal(onMsg: (m: MensajeFiesta) => void, onListo?: () 
   setTimeout(() => onListo?.(), 0)
   return {
     enviar: (m) => bc.postMessage(m),
+    reabrir: () => setTimeout(() => onListo?.(), 0),
     cerrar: () => bc.close(),
   }
 }
