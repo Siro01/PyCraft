@@ -131,3 +131,44 @@ describe('partida', () => {
     expect(foto(p, T0).echados).toContain('u1')
   })
 })
+
+describe('cortes de internet', () => {
+  it('una respuesta demorada por un corte vale si se eligió a tiempo (y cuenta como mínimo la mitad del tiempo)', () => {
+    const p = partidaCon(2)
+    const lim = p.preguntas[0].segundos * 1000
+    const tarde = T0 + lim + 5000
+    // Sin el tiempo del alumno: llegó tarde, no vale.
+    expect(responder(p, 'u0', 0, 1, tarde).respuestas.u0).toBeUndefined()
+    // Eligió a los 2 s según su PC: vale, pero no más rápido que la mitad.
+    const r = responder(p, 'u0', 0, 1, tarde, 2000).respuestas.u0
+    expect(r).toEqual({ op: 1, ms: lim / 2 })
+    // Dice que eligió después del límite: no vale.
+    expect(responder(p, 'u0', 0, 1, tarde, lim + 1).respuestas.u0).toBeUndefined()
+    // A tiempo de verdad: manda el reloj del docente, no el del alumno.
+    expect(responder(p, 'u0', 0, 1, T0 + 3000, 0).respuestas.u0!.ms).toBe(3000)
+    // Llegó a tiempo pero demorada por un corte: cuenta lo que tardó en elegir (con el mismo tope).
+    expect(responder(p, 'u0', 0, 1, T0 + lim - 500, 1000).respuestas.u0!.ms).toBe(lim / 2)
+    expect(responder(p, 'u0', 0, 1, T0 + lim - 500, lim * 0.8).respuestas.u0!.ms).toBe(lim * 0.8)
+  })
+
+  it('al que se le cortó y no contestó no pierde la racha y la foto lo marca', () => {
+    let p = partidaCon(2)
+    const q = p.preguntas[0]
+    const ok = q.correcta === 'todas' ? 0 : q.correcta
+    p = responder(p, 'u0', 0, ok, T0 + 1000)
+    p = responder(p, 'u1', 0, ok, T0 + 1000)
+    p = siguiente(verMarcador(revelar(p)), T0 + 30_000)
+    expect(p.jugadores.u1.racha).toBe(1)
+    const r = revelar(p, new Set(['u1']))
+    expect(r.jugadores.u1.racha).toBe(1)
+    expect(r.jugadores.u1.ultima).toMatchObject({ cortado: true, gano: 0 })
+    expect(r.jugadores.u0.racha).toBe(0)
+    expect(foto(r, T0).tabla.u1[2]).toBe(-2)
+  })
+
+  it('cada foto lleva número y hora de envío', () => {
+    const f = foto(partidaCon(1), T0 + 5, 42)
+    expect(f.seq).toBe(42)
+    expect(f.enviada).toBe(T0 + 5)
+  })
+})

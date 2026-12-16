@@ -65,17 +65,20 @@ export function RodolfoDice({ children, size = 120, fontSize = 22 }: { children:
   )
 }
 
-export function Jugador({ apodo, avatar, size = 32, fontSize = 18, onClick, title }: {
+export function Jugador({ apodo, avatar, size = 32, fontSize = 18, onClick, title, sinSenal = false }: {
   apodo: string; avatar: AvatarDatos | null | undefined; size?: number; fontSize?: number; onClick?: () => void; title?: string
+  /** Se le cortó internet: se ve apagado hasta que vuelve. */
+  sinSenal?: boolean
 }) {
+  const clase = `fiesta-jugador fiesta-entra${sinSenal ? ' fiesta-jugador--sin' : ''}`
   const cuerpo = (
     <>
       <AvatarPixel avatar={avatar} size={size} placeholder />
       <span style={{ fontSize, whiteSpace: 'nowrap' }}>{apodo}</span>
     </>
   )
-  if (onClick) return <button type="button" className="fiesta-jugador fiesta-entra" onClick={onClick} title={title}>{cuerpo}</button>
-  return <span className="fiesta-jugador fiesta-entra" title={title}>{cuerpo}</span>
+  if (onClick) return <button type="button" className={clase} onClick={onClick} title={title}>{cuerpo}</button>
+  return <span className={clase} title={title}>{cuerpo}</span>
 }
 
 /** Papelitos de fiesta (se apagan solos con «menos movimiento»). */

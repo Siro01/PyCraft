@@ -9,7 +9,7 @@ import { avatarDeEjemplo, type AvatarDatos } from '@/lib/game/avatar/avatar'
 import { abrirCanalAula, abrirCanalLocal, type CanalFiesta, type MensajeFiesta } from '@/lib/game/fiesta/canal'
 import {
   conteo, echar, empezarPregunta, foto, nuevaPartida, preguntaActual, ranking, responder, restanteMs, revelar,
-  siguiente, todosRespondieron, unir, verMarcador, PODIO_VISIBLE, type Partida, type Puesto,
+  siguiente, todosRespondieron, unir, verMarcador, PODIO_VISIBLE, SIN_SENAL_MS, type Partida, type Puesto,
 } from '@/lib/game/fiesta/juego'
 import { preguntasDePartida, PREGUNTAS } from '@/lib/game/fiesta/preguntas'
 import { CARPA_ROWS, Confeti, Forma, Jugador, Opcion, RodolfoDice, jersey, texto } from './piezas'
@@ -52,11 +52,30 @@ export default function FiestaHost({ aulas, bots = false }: { aulas: AulaFiesta[
   const canal = useRef<CanalFiesta | null>(null)
   const [conectado, setConectado] = useState(false)
   const [, tic] = useState(0)
+  const seq = useRef(0)
+  /** Última vez que se supo de cada PC (hola, ping o respuesta). */
+  const vistos = useRef(new Map<string, number>())
+  /** Los que se quedaron sin internet en la pregunta que corre: si no contestan, no pierden la racha. */
+  const cortados = useRef({ clave: '', uids: new Set<string>() })
 
   const enviarFoto = useCallback(() => {
     const p = ref.current
-    if (p && canal.current) canal.current.enviar({ t: 'foto', foto: foto(p, Date.now()) })
+    if (!p || !canal.current) return
+    const ahora = Date.now()
+    seq.current = Math.max(ahora, seq.current + 1)
+    canal.current.enviar({ t: 'foto', foto: foto(p, ahora, seq.current) })
   }, [])
+
+  const visto = (uid: string) => { vistos.current.set(uid, Date.now()) }
+  const sinSenal = useCallback((p: Partida): Set<string> => {
+    const ahora = Date.now()
+    // Los bots de prueba no mandan ping: nunca cuentan como sin conexión.
+    return new Set(Object.keys(p.jugadores).filter((uid) => !uid.startsWith('bot-') && ahora - (vistos.current.get(uid) ?? 0) > SIN_SENAL_MS))
+  }, [])
+  const cortadosDe = (p: Partida): Set<string> => {
+    const c = cortados.current
+    return c.clave === `${p.id}:${p.idx}` ? c.uids : new Set()
+  }
 
   const cambiar = useCallback((fn: (p: Partida) => Partida) => {
     const antes = ref.current
@@ -71,8 +90,9 @@ export default function FiestaHost({ aulas, bots = false }: { aulas: AulaFiesta[
 
   // Lo que llega de las PCs de los chicos.
   const alMensaje = useCallback((m: MensajeFiesta) => {
-    if (m.t === 'hola') cambiar((p) => unir(p, m.uid, m.apodo, local ? m.avatar : null))
-    else if (m.t === 'resp' && ref.current && m.partida === ref.current.id) cambiar((p) => responder(p, m.uid, m.idx, m.op, Date.now()))
+    if (m.t === 'ping') visto(m.uid)
+    else if (m.t === 'hola') { visto(m.uid); cambiar((p) => unir(p, m.uid, m.apodo, local ? m.avatar : null)) }
+    else if (m.t === 'resp' && ref.current && m.partida === ref.current.id) { visto(m.uid); cambiar((p) => responder(p, m.uid, m.idx, m.op, Date.now(), m.ms)) }
   }, [cambiar, local])
   const alMensajeRef = useRef(alMensaje)
   useEffect(() => { alMensajeRef.current = alMensaje }, [alMensaje])
@@ -81,15 +101,30 @@ export default function FiestaHost({ aulas, bots = false }: { aulas: AulaFiesta[
   useEffect(() => {
     if (!aula) return
     const previa = leer(aula)
-    if (previa) { ref.current = previa; setPartida(previa) }
+    if (previa) {
+      ref.current = previa
+      setPartida(previa)
+      // Recién abierta la pantalla: a todos se les da un rato para volver a avisar que están.
+      for (const uid of Object.keys(previa.jugadores)) visto(uid)
+    }
     let cerrado = false
     const onMsg = (m: MensajeFiesta) => alMensajeRef.current(m)
     const listo = () => { setConectado(true); canal.current?.enviar({ t: 'quien' }); enviarFoto() }
     if (local) canal.current = abrirCanalLocal(onMsg, listo)
     else void abrirCanalAula(aula, onMsg, listo).then((c) => { if (cerrado) c.cerrar(); else canal.current = c })
     const latido = setInterval(enviarFoto, LATIDO_MS)
-    return () => { cerrado = true; clearInterval(latido); canal.current?.cerrar(); canal.current = null; setConectado(false) }
+    // Si se le cortó internet a esta PC, al volver se rearma el canal.
+    const volvio = () => canal.current?.reabrir()
+    window.addEventListener('online', volvio)
+    return () => { cerrado = true; clearInterval(latido); window.removeEventListener('online', volvio); canal.current?.cerrar(); canal.current = null; setConectado(false) }
   }, [aula, local, enviarFoto])
+
+  // Cada segundo: quién se quedó sin internet (se ve en la pantalla).
+  useEffect(() => {
+    if (!partida) return
+    const id = setInterval(() => tic((n) => n + 1), 1000)
+    return () => clearInterval(id)
+  }, [partida])
 
   // Reloj de la pregunta: se revela sola al terminar el tiempo o cuando contestaron todos.
   const fase = partida?.fase
@@ -98,10 +133,15 @@ export default function FiestaHost({ aulas, bots = false }: { aulas: AulaFiesta[
     const id = setInterval(() => {
       tic((n) => n + 1)
       const p = ref.current
-      if (p && p.fase === 'pregunta' && (restanteMs(p, Date.now()) <= 0 || todosRespondieron(p))) cambiar(revelar)
+      if (!p || p.fase !== 'pregunta') return
+      const sin = sinSenal(p)
+      const clave = `${p.id}:${p.idx}`
+      if (cortados.current.clave !== clave) cortados.current = { clave, uids: new Set() }
+      for (const uid of sin) cortados.current.uids.add(uid)
+      if (restanteMs(p, Date.now()) <= 0 || todosRespondieron(p)) cambiar((x) => revelar(x, cortadosDe(x)))
     }, 250)
     return () => clearInterval(id)
-  }, [fase, cambiar])
+  }, [fase, cambiar, sinSenal])  // eslint-disable-line react-hooks/exhaustive-deps
 
   // Bots de prueba (/dev/fiesta?bots=1): contestan solos, a veces bien.
   useEffect(() => {
@@ -143,12 +183,12 @@ export default function FiestaHost({ aulas, bots = false }: { aulas: AulaFiesta[
     if (!partida) return null
     switch (partida.fase) {
       case 'sala': return Object.keys(partida.jugadores).length > 0 ? { label: 'Empezar', run: () => cambiar((p) => empezarPregunta(p, Date.now())) } : null
-      case 'pregunta': return { label: 'Revelar ya', run: () => cambiar(revelar) }
+      case 'pregunta': return { label: 'Revelar ya', run: () => cambiar((x) => revelar(x, cortadosDe(x))) }
       case 'revelar': return { label: 'Ver el podio', run: () => cambiar(verMarcador) }
       case 'marcador': return { label: partida.idx + 1 >= partida.preguntas.length ? 'Podio final' : 'Siguiente pregunta', run: () => cambiar((p) => siguiente(p, Date.now())) }
       case 'podio': return null
     }
-  }, [partida, cambiar])
+  }, [partida, cambiar])  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.key === 'Enter' || e.key === ' ') && principal && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); principal.run() }
@@ -195,12 +235,14 @@ export default function FiestaHost({ aulas, bots = false }: { aulas: AulaFiesta[
   // En el proyector, solo los que ya sumaron: nadie queda expuesto con un 0.
   const tabla = ranking(partida).filter((r) => r.puntos > 0)
   const restan = Math.ceil(restanteMs(partida, Date.now()) / 1000)
+  const sin = sinSenal(partida)
+  const sinTexto = sin.size ? ` · ${sin.size} sin conexión` : ''
 
   const barra = (
     <>
       <span>{local ? 'Prueba' : aulas?.find((a) => a.id === aula)?.nombre}</span>
       {partida.fase !== 'sala' && partida.fase !== 'podio' && <span>Pregunta {partida.idx + 1} de {partida.preguntas.length}</span>}
-      <span>{jugadores.length} en la fiesta{!conectado ? ' · conectando…' : ''}</span>
+      <span>{jugadores.length} en la fiesta{sinTexto}{!conectado ? ' · conectando…' : ''}</span>
       {bots && partida.fase === 'sala' && (
         <button type="button" className="os-tray-link" onClick={() => {
           const base = Object.keys(partida.jugadores).filter((id) => id.startsWith('bot-')).length
@@ -234,7 +276,8 @@ export default function FiestaHost({ aulas, bots = false }: { aulas: AulaFiesta[
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
             {jugadores.map((j) => (
               <Jugador key={j.uid} apodo={j.apodo} avatar={avatarDe(j.uid)} size={40} fontSize={22}
-                title="Sacar de la fiesta"
+                sinSenal={sin.has(j.uid)}
+                title={sin.has(j.uid) ? 'Sin conexión: cuando vuelva, sigue con sus puntos' : 'Sacar de la fiesta'}
                 onClick={() => { if (window.confirm(`¿Sacar a «${j.apodo}» de la fiesta?`)) cambiar((p) => echar(p, j.uid)) }}
               />
             ))}
@@ -254,7 +297,7 @@ export default function FiestaHost({ aulas, bots = false }: { aulas: AulaFiesta[
           {q.codigo && <pre className="fiesta-codigo" style={{ fontSize: 'clamp(20px, 2.1vw, 34px)', justifySelf: 'start', minWidth: 'min(100%, 520px)' }}>{q.codigo}</pre>}
           <Opciones opciones={q.opciones} />
           <div style={{ fontFamily: jersey, fontSize: 30, textAlign: 'right' }}>
-            {Object.keys(partida.respuestas).length} de {jugadores.length} contestaron
+            {Object.keys(partida.respuestas).length} de {jugadores.length} contestaron{sinTexto}
           </div>
         </div>
       )}
