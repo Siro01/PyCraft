@@ -90,7 +90,7 @@ export default function TerminalTurno({ turno, filas, reduced }: { turno: string
               ))}
             </pre>
           )}
-          {filasVisibles === g.tabla.length && <div style={{ marginTop: 'clamp(6px, 1.4vh, 12px)' }}>{prompt}{cursor}</div>}
+          {filasVisibles === g.tabla.length && <div style={{ marginTop: 'clamp(6px, 1.4vh, 12px)' }}>{cursor}</div>}
         </div>
         {/* Para lectores de pantalla, todo junto y de una. */}
         <div className="sr-only">
