@@ -25,7 +25,7 @@ describe('Código resuelto de los pasos 7 y 8', () => {
   const resueltos = PASOS_CARTAS.flatMap((p) => (p.resuelto ? [p.resuelto] : []))
 
   it('hay una respuesta por hueco y completo no queda ninguno', () => {
-    expect(resueltos).toHaveLength(2)
+    expect(resueltos).toHaveLength(3)
     for (const r of resueltos) {
       expect(r.plantilla.split('___').length - 1).toBe(r.respuestas.length)
       expect(completar(r)).not.toContain('___')
@@ -42,6 +42,12 @@ describe('Código resuelto de los pasos 7 y 8', () => {
     expect(revisar).toContain('return False')
     // El 8 anda solo: no usa la variable filas del paso 7.
     expect(revisar).not.toMatch(/\bfilas\b/)
+  })
+
+  it('el código junto trae carta() y revisar(), cada una con su marcador', () => {
+    const junto = completar(resueltos[2])
+    expect(junto).toBe(`${completar(resueltos[0])}\n\n${completar(resueltos[1])}`)
+    expect(junto).toMatch(/# --- PASO 7 ---[\s\S]*def carta\(fila\)[\s\S]*# --- PASO 8 ---[\s\S]*def revisar\(fila\)/)
   })
 })
 
