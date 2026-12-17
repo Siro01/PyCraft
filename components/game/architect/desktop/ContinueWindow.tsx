@@ -66,9 +66,6 @@ export default function ContinueWindow({ onYes, onNo }: { onYes: () => void; onN
           </li>
         ))}
       </ul>
-      <p style={{ margin: 0, fontFamily: 'var(--font-mono), monospace', fontSize: 12, letterSpacing: '0.08em', color: 'hsl(var(--tx3))' }}>
-        ↑ ↓ para elegir · Enter para confirmar
-      </p>
     </div>
   )
 }

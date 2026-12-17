@@ -17,7 +17,7 @@ describe('presentación', () => {
     const e = armarEscenas(null)
     const i = e.findIndex((x) => x.tipo === 'blandas')
     expect(i).toBe(e.length - 2)
-    expect(e[i].tipo === 'blandas' && e[i].habilidades).toContain('Tolerancia a la frustración')
+    expect(e[i].tipo === 'blandas' && e[i].habilidades).toContain('Perseverancia')
   })
 
   it('cuenta jefes distintos y victorias por turno, y la primera victoria', () => {
@@ -94,7 +94,6 @@ describe('presentación', () => {
       '----------------+-------',
       ' programadores  |     7',
       ' jefes vencidos |    13',
-      '(2 filas)',
     ])
   })
 

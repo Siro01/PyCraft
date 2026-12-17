@@ -26,8 +26,7 @@ export const ARQ = {
   idDuelo: 'arq-duelo',
 } as const
 
-export const PLANTILLA_INVOCAR = `# ¡El Arquitecto te robó el mazo! Invocalo con código.
-for c in mi_reino("SELECT * FROM ___ ORDER BY ___ DESC"):
+export const PLANTILLA_INVOCAR = `for c in mi_reino("SELECT * FROM ___ ORDER BY ___ DESC"):
     print(___(c))
 `
 

@@ -11,7 +11,7 @@ import { buildTakeoverWindow, ErrorBody, type ErrWin } from './desktop/errors'
 import { PixelBitmap, STICKER_BITMAPS, ICON_CHECK } from './desktop/PixelBitmap'
 import { useAccentTriplet, keySound } from './desktop/hooks'
 import { BOSSES } from '@/lib/game/bosses'
-import { sfx, isMuted, setMuted } from '@/lib/game/architect/sound'
+import { sfx } from '@/lib/game/architect/sound'
 import { getViewer, submitFeedback, type FeedbackInput, type Viewer } from '@/lib/game/architect/feedback'
 import { W as ART_W, H as ART_H } from '@/lib/game/architect/art'
 import { RENDER_MODES, type RenderMode } from '@/lib/game/architect/render'
@@ -29,6 +29,20 @@ const NO_LINES = [
   'Vos salvaste el mundo, yo solo lo compilé. Igual, ¡gracias por jugar!',
   'Ok, ok. Si cambiás de idea, atrás mío hay algo que quizás te interese. Miau. ...Digo, ¡nada!',
   'NO es una respuesta válida para un input() sin validación. Ups. Bueno, va igual.',
+]
+
+/** Las ventanas que deja el Arquitecto: tipo y texto. Se eligen al azar. */
+const MENSAJES_ERROR: ['critical' | 'alert' | 'unknown' | 'reboot', string][] = [
+  ['critical', 'SISTEMA COMPROMETIDO'],
+  ['critical', 'ACCESO DENEGADO'],
+  ['alert', 'EL ARQUITECTO SIGUE AQUÍ'],
+  ['alert', 'NO PODÉS CERRARME'],
+  ['unknown', 'ERROR DESCONOCIDO'],
+  ['unknown', 'MEMORIA CORRUPTA'],
+  ['reboot', 'REINICIO DENEGADO_'],
+  ['reboot', 'APAGADO IMPOSIBLE_'],
+  ['critical', 'ARCHIVOS REESCRITOS'],
+  ['alert', 'TE ESTOY MIRANDO'],
 ]
 
 const INTRO_LINES = [
@@ -106,15 +120,24 @@ function ArchitectLine({ text, onTyped }: { text: string; onTyped?: () => void }
 
 // ── Flujo ─────────────────────────────────────────────────────────────────────
 
-export default function FinaleFlow() {
+// En /presentacion/arquitecto el final es el mismo (bug, CONTINUE?, el gato)
+// pero sin cuestionario y sin cuenta: el gato se despide y ofrece volver a pelear.
+const INTRO_LIBRE = [
+  ...INTRO_LINES.slice(0, -1),
+  'Podés volver a pelear conmigo las veces que quieras. Acá te espero. Miau.',
+]
+
+export interface FinalLibre { onOtraVez: () => void; onOtroMazo: () => void }
+
+export default function FinaleFlow({ libre }: { libre?: FinalLibre } = {}) {
   const router = useRouter()
+  const intro = libre ? INTRO_LIBRE : INTRO_LINES
   const accentTriplet = useAccentTriplet('--accent')
   const txTriplet = useAccentTriplet('--tx')
   const bgTriplet = useAccentTriplet('--bg')
 
   const [step, setStep] = useState<Step>('continue')
   const [viewer, setViewer] = useState<Viewer>({ loggedIn: false })
-  const [muted, setMutedState] = useState(false)
 
   const [morphT, setMorphT] = useState(0)
   const [integrity, setIntegrity] = useState(1)
@@ -141,36 +164,32 @@ export default function FinaleFlow() {
   const [catPos, setCatPos] = useState<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
-    setMutedState(isMuted())
-    getViewer().then(setViewer)
+    if (!libre) getViewer().then(setViewer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Las ventanas de error caen de a una, en lugares al azar y encimadas (cada
+  // una arriba de la anterior). Se cierran con la X o su botón, con animación.
   useEffect(() => {
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const small = vw < 720
-    const specs: { kind: 'critical' | 'alert' | 'unknown' | 'reboot'; text: string; at: (w: number) => { x: number; y: number } }[] = small
-      ? [
-          { kind: 'critical', text: 'SISTEMA COMPROMETIDO', at: () => ({ x: 12, y: 44 }) },
-          { kind: 'reboot', text: 'REINICIO DENEGADO_', at: (w) => ({ x: Math.max(12, vw - w - 12), y: vh - 190 }) },
-        ]
-      : [
-          { kind: 'critical', text: 'SISTEMA COMPROMETIDO', at: () => ({ x: 24, y: 60 }) },
-          { kind: 'alert', text: 'EL ARQUITECTO SIGUE AQUÍ', at: (w) => ({ x: vw - w - 24, y: 84 }) },
-          { kind: 'unknown', text: 'ERROR DESCONOCIDO', at: () => ({ x: 32, y: vh - 250 }) },
-          { kind: 'reboot', text: 'REINICIO DENEGADO_', at: (w) => ({ x: vw - w - 32, y: vh - 210 }) },
-        ]
-    setLeftovers(specs.map(sp => {
-      const probe = buildTakeoverWindow(sp.kind, sp.text, vw, vh)
-      return { ...probe, ...sp.at(probe.w) }
-    }))
+    const cuantas = vw < 720 ? 4 : 9
+    const mezcla = [...MENSAJES_ERROR].sort(() => Math.random() - 0.5).slice(0, cuantas)
+    setLeftovers(mezcla.map(([kind, text], i) => ({ ...buildTakeoverWindow(kind, text, vw, vh), delay: 250 + i * 420 })))
   }, [])
 
-  const toggleMute = () => {
-    setMuted(!muted)
-    setMutedState(!muted)
-    if (muted) sfx.confirm()
+  const [cerrando, setCerrando] = useState<Set<number>>(new Set())
+  const cerrarVentana = (id: number) => {
+    if (cerrando.has(id)) return
+    sfx.select()
+    setCerrando((c) => new Set(c).add(id))
+    setTimeout(() => {
+      setLeftovers((ls) => ls.filter((l) => l.id !== id))
+      setCerrando((c) => { const n = new Set(c); n.delete(id); return n })
+    }, 240)
   }
+  const cerrarTodas = () => leftovers.forEach((l) => cerrarVentana(l.id))
+
 
   const exitHref = viewer.loggedIn ? '/dashboard' : '/login'
 
@@ -260,7 +279,10 @@ export default function FinaleFlow() {
 
   const question = QUESTIONS[q]
 
-  const thanksLines = [
+  const thanksLines = libre ? [
+    'Un secreto de Arquitecto: los errores nunca fueron fracasos. Fueron la forma en que aprendías.',
+    'Mirá todo lo que dominaste:',
+  ] : [
     result === 'error'
       ? 'Uy, no pude guardar tus respuestas en mi base. Pero las dejé anotadas en esta compu.'
       : 'Listo. Guardé todo. Lo voy a leer con muchísima atención.',
@@ -276,7 +298,7 @@ export default function FinaleFlow() {
   const bgIntegrity = step === 'continue' ? 1 : step === 'no' ? 0.4 : 0
 
   const petText: string | null =
-    step === 'intro' ? INTRO_LINES[line]
+    step === 'intro' ? intro[line]
     : step === 'ask' ? question.text
     : step === 'saving' ? 'Guardando tus respuestas…'
     : step === 'thanks' ? thanksLines[line]
@@ -320,8 +342,10 @@ export default function FinaleFlow() {
         </span>
       </div>
 
-      {/* Contenido */}
+      {/* Contenido. Ocupa toda la pantalla por encima de las ventanas de error:
+          deja pasar los clics (salvo en lo suyo) para poder moverlas y cerrarlas. */}
       <div
+        className="finale-contenido"
         style={{
           position: 'relative', zIndex: 30, minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center',
           justifyContent: step === 'continue' || architectWindow ? 'center' : 'flex-start',
@@ -449,10 +473,19 @@ export default function FinaleFlow() {
                   ))}
                 </ul>
                 <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', visibility: thanksReady ? 'visible' : 'hidden' }}>
-                  <PixelButton filled onClick={() => router.push(exitHref)}>
-                    {viewer.loggedIn ? 'Volver al mapa' : 'Crear cuenta'}
-                  </PixelButton>
-                  <PixelButton onClick={() => { setStep('continue'); setIntegrity(1); setMorphT(0); setMode('ascii') }}>Ver de nuevo</PixelButton>
+                  {libre ? (
+                    <>
+                      <PixelButton filled onClick={() => { sfx.confirm(); libre.onOtraVez() }}>Pelear de nuevo</PixelButton>
+                      <PixelButton onClick={() => { sfx.close(); libre.onOtroMazo() }}>Otro mazo</PixelButton>
+                    </>
+                  ) : (
+                    <>
+                      <PixelButton filled onClick={() => router.push(exitHref)}>
+                        {viewer.loggedIn ? 'Volver al mapa' : 'Crear cuenta'}
+                      </PixelButton>
+                      <PixelButton onClick={() => { setStep('continue'); setIntegrity(1); setMorphT(0); setMode('ascii') }}>Ver de nuevo</PixelButton>
+                    </>
+                  )}
                 </div>
               </div>
             </DeskWindow>
@@ -461,22 +494,24 @@ export default function FinaleFlow() {
       </div>
 
       {/* Restos de la toma de control */}
-      {step === 'continue' && leftovers.map((w) => (
+      {step === 'continue' && leftovers.map((w, i) => (
         <DeskWindow
           key={w.id}
           title={w.title}
           x={w.x} y={w.y} w={w.w}
-          z={20 + (topId === w.id ? 5 : 0)}
+          z={topId === w.id ? 29 : 20 + Math.min(i, 8)}
           active={topId === w.id}
           tone="danger"
+          popDelay={w.delay}
+          closing={cerrando.has(w.id)}
           onFocus={() => setTopId(w.id)}
           onMove={(x, y) => setLeftovers(ls => ls.map(l => (l.id === w.id ? { ...l, x, y } : l)))}
-          onClose={() => { setLeftovers(ls => ls.filter(l => l.id !== w.id)); sfx.select() }}
+          onClose={() => cerrarVentana(w.id)}
         >
           <ErrorBody
             win={w}
-            onClose={() => setLeftovers(ls => ls.filter(l => l.id !== w.id))}
-            onCloseAll={() => setLeftovers([])}
+            onClose={() => cerrarVentana(w.id)}
+            onCloseAll={cerrarTodas}
           />
         </DeskWindow>
       ))}
@@ -489,7 +524,8 @@ export default function FinaleFlow() {
           onClick={() => { setShowCat(s => !s); sfx.meow() }}
           onNext={() => {
             if (step === 'intro') {
-              if (line < INTRO_LINES.length - 1) setLine(line + 1)
+              if (line < intro.length - 1) setLine(line + 1)
+              else if (libre) { setLine(0); setThanksReady(false); setStep('thanks') }
               else { setQ(0); setQReady(false); setStep('ask') }
             } else if (step === 'thanks') {
               setLine((l) => Math.min(l + 1, thanksLines.length - 1))
@@ -545,21 +581,6 @@ export default function FinaleFlow() {
         </DeskWindow>
       )}
 
-      {/* Barra de tareas */}
-      <div
-        style={{
-          position: 'fixed', bottom: 0, left: 0, right: 0, height: 34, zIndex: 900, display: 'flex', alignItems: 'center', gap: 12, padding: '0 10px',
-          background: 'hsl(var(--surface))', borderTop: '2px solid hsl(var(--tx))',
-        }}
-      >
-        <span style={{ fontFamily: vt, fontSize: 17, color: 'hsl(var(--tx2))' }}>
-          {step === 'continue' ? 'El Arquitecto controla el sistema' : step === 'morph' ? 'Reescribiendo al Arquitecto…' : step === 'no' ? 'El Arquitecto se desvanece' : 'Sistema restaurado'}
-        </span>
-        <span style={{ flex: 1 }} />
-        <button type="button" onClick={toggleMute} aria-pressed={!muted} style={{ ...monoLabel, cursor: 'pointer', background: 'none', border: 'none', color: 'hsl(var(--tx2))' }}>
-          Sonido {muted ? 'off' : 'on'}
-        </button>
-      </div>
     </main>
   )
 }
