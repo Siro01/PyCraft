@@ -49,6 +49,13 @@ function resueltoDe(paso: 7 | 8, respuestas: string[]): CodigoResuelto {
   return { plantilla: `${marcador(paso, 'python')}\n${PASOS[paso].plantilla!.codigo}`, respuestas }
 }
 
+/** carta() y revisar() juntas en un solo código: así se proyecta para terminar el mazo. */
+function resueltoJunto(): CodigoResuelto {
+  const r7 = resueltoDe(7, ['cartas', 'nombre', 'poder'])
+  const r8 = resueltoDe(8, ['poder_max', 'and', 'False'])
+  return { plantilla: `${r7.plantilla}\n\n${r8.plantilla}`, respuestas: [...r7.respuestas, ...r8.respuestas] }
+}
+
 /** El "si se traban" de una página de plan-final (o una parte: desde, hasta). */
 function trabasDe(paginaId: string, desde = 0, hasta?: number): string[] {
   const p = PLAN_FINAL.find((x) => x.id === paginaId)
@@ -136,6 +143,14 @@ export const PASOS_CARTAS: PasoCartas[] = [
     traban: trabasDe('proyecto-3', 1, 3),
   },
   // ── 15/12: terminar y publicar ──
+  {
+    titulo: 'Juntar carta() y revisar() en un solo código',
+    donde: 'AreaTrabajo',
+    cuando: 'Terminar y publicar',
+    hacen: 'Los pasos 7 y 8 quedan ✓ solo si `carta()` y `revisar()` están **juntas en el editor y se ejecutan en una sola tanda**. Si alguien borró una para escribir la otra, la vuelve a pegar arriba (paso 7) y abajo (paso 8), y toca EJECUTAR una vez. Proyectá este código completo para que lo copien.',
+    resuelto: resueltoJunto(),
+    listo: 'Al ejecutar aparecen "carta() funciona" y "revisar() acertó las 4 cartas de prueba", y la guía marca 7 ✓ y 8 ✓.',
+  },
   {
     titulo: 'Dibujar y publicar',
     donde: 'AreaTrabajo',
@@ -256,6 +271,7 @@ export const AVISOS_CARTAS: string[] = [
   'Antes del Proyecto 1, abrí el proyecto para cada aula en aulas.exe (columna Proyecto). Sin eso, los chicos no ven areatrabajo.exe.',
   'Al cerrar CREAR, BALANCEAR y PROGRAMAR aparece un **monigote**: 3 ataques cortos con su propio mazo. No frena publicar; quien lo deja para después lo encuentra en el ícono del capítulo.',
   'Para quien termina antes: **MEJORAS ✦** al final de la guía. 3 de SQL (aparecen al cerrar BALANCEAR: GROUP BY y AVG, tabla gritos, UPDATE con WHERE) y 3 de Python (aparecen con carta() andando). Son opcionales y no dan poder: dan un radar en la mesa, un grito en la arena y una frase en la muestra.',
+  'Los pasos 7 y 8 piden **carta() y revisar() juntas en el mismo código**, ejecutadas en una sola tanda. Si a alguien no le quedan los dos ✓, proyectá el código completo del paso "Juntar carta() y revisar()".',
   'Para publicar no hace falta dibujar. Si el 15/12 falta tiempo, primero publicar y el dibujo después.',
   'Torneo Mañana vs Tarde (16 y 17/12): botón "Correr torneo" en el panel, con los mazos publicados. Se proyecta el marcador por equipo, nunca quién quedó último.',
   'Muestra (18/12): "Exportar muestra" en el panel al terminar la clase del 15/12 (y de nuevo si alguien vuelve a publicar), y probar /muestra sin wifi en la PC del stand. Ese día pelean contra el Arquitecto.',
