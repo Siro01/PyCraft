@@ -17,6 +17,8 @@ interface Props {
   fixed?: boolean
   tone?: 'normal' | 'danger' | 'safe'
   popDelay?: number
+  /** Se está cerrando: se achica y se va (después la saca el que la abrió). */
+  closing?: boolean
   onFocus: () => void
   /** Recibe también la posición del puntero (cx, cy) en pantalla. */
   onMove?: (x: number, y: number, cx: number, cy: number) => void
@@ -27,7 +29,7 @@ interface Props {
 }
 
 export default function DeskWindow({
-  title, x, y, w, z, active, flow = false, fixed = false, tone = 'normal', popDelay = 0,
+  title, x, y, w, z, active, flow = false, fixed = false, tone = 'normal', popDelay = 0, closing = false,
   onFocus, onMove, onDragEnd, onClose, children,
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -69,7 +71,7 @@ export default function DeskWindow({
       role="dialog"
       aria-label={title}
       onPointerDown={onFocus}
-      className="win-pop"
+      className={closing ? 'win-close' : 'win-pop'}
       style={{
         position: flow ? 'relative' : fixed ? 'fixed' : 'absolute',
         left: flow ? undefined : x,
@@ -80,7 +82,7 @@ export default function DeskWindow({
         background: 'hsl(var(--surface))',
         border: `2px solid ${active ? ink : 'hsl(var(--border2))'}`,
         boxShadow: active ? '5px 5px 0 hsl(var(--tx) / 0.22)' : '3px 3px 0 hsl(var(--tx) / 0.12)',
-        animationDelay: `${popDelay}ms`,
+        animationDelay: closing ? "0ms" : `${popDelay}ms`,
       }}
     >
       <div

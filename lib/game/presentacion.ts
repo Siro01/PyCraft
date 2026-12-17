@@ -97,7 +97,7 @@ export function fechaLarga(iso: string): string {
  *  la falla, diseñar sus cartas y su avatar, explicarle a un compañero. */
 export const HABILIDADES_BLANDAS = [
   'Resolución de problemas',
-  'Tolerancia a la frustración',
+  'Perseverancia',
   'Lógica',
   'Trabajo en equipo',
   'Atención al detalle',
@@ -260,7 +260,7 @@ export function letrasEnGrilla(lineas: string[], cols: number, filas: number): s
 // ─── Tabla al estilo psql ───────────────────────────────────────────────────
 
 /** Arma las líneas de una tabla como la imprime psql: encabezado centrado,
- *  texto a la izquierda, números a la derecha y "(N filas)" al final. */
+ *  texto a la izquierda y números a la derecha (sin el "(N filas)" del final). */
 export function tablaPsql(cabecera: string[], filas: (string | number)[][]): string[] {
   const anchos = cabecera.map((c, k) => Math.max(c.length, ...filas.map((f) => String(f[k]).length)))
   const centrar = (t: string, w: number) => {
@@ -273,7 +273,6 @@ export function tablaPsql(cabecera: string[], filas: (string | number)[][]): str
     linea(cabecera.map((c, k) => centrar(c, anchos[k]))),
     anchos.map((w) => '-'.repeat(w + 2)).join('+'),
     ...filas.map((f) => linea(f.map((v, k) => celda(v, anchos[k])))),
-    `(${filas.length} ${filas.length === 1 ? 'fila' : 'filas'})`,
   ]
 }
 

@@ -48,6 +48,8 @@ interface Props {
   salida?: { href?: string; label: string; onClick?: () => void }
   /** La presentación: la cara del Arquitecto ocupa todo el fondo y la pelea va adelante. */
   fondo?: boolean
+  /** Al ganar, sin navegar (el Arquitecto libre muestra su final ahí mismo). */
+  onVictoria?: () => void
 }
 
 type Fase = 'puerta' | 'golpe1' | 'duelo' | 'victoria'
@@ -69,7 +71,7 @@ const RETO: Challenge = {
 const TIP_DUELO = 'Elegí cada carta con un clic. Fijate el círculo de colores: si tu color le gana al suyo, tu carta suma +4.'
 
 export default function ArquitectoCartas({
-  boss, initialHp, initialDefeated, foto: fotoCuenta, golpe1Hecho, persist, victoryHref, practice = false, testMode = false, sandbox = false, salida, fondo = false,
+  boss, initialHp, initialDefeated, foto: fotoCuenta, golpe1Hecho, persist, victoryHref, practice = false, testMode = false, sandbox = false, salida, fondo = false, onVictoria,
 }: Props) {
   const router = useRouter()
   const guarda = !!persist && !practice && !sandbox
@@ -180,7 +182,8 @@ export default function ArquitectoCartas({
       } else {
         golpear(code)
       }
-    } catch {
+    } catch (e) {
+      console.error('[arquitecto] invocar', e)
       setResultado({ isCorrect: false, output: '', expected: '', error: 'No se pudo cargar Python. Revisá la conexión y probá de nuevo.' })
     } finally {
       setCargando(false)
@@ -231,8 +234,9 @@ export default function ArquitectoCartas({
     setTimeout(() => {
       setFase('victoria')
       if (victoryHref && !practice && !sandbox) setTimeout(() => router.push(victoryHref), 2200)
+      if (onVictoria) setTimeout(onVictoria, 2200)
     }, 1400)
-  }, [bossHp, guarda, persist, boss, victoryHref, practice, sandbox, router])
+  }, [bossHp, guarda, persist, boss, victoryHref, practice, sandbox, router, onVictoria])
 
   const alTerminar = useCallback((r: RegistroPartida) => {
     if (r.ganador === 'a') { ganar(); return }
@@ -263,9 +267,10 @@ export default function ArquitectoCartas({
         {salida?.onClick
           ? <button type="button" className="arena-link" onClick={salida.onClick}>← {salida.label}</button>
           : <a href={salida?.href ?? exitHref} className="arena-link">← {salida?.label ?? 'mapa'}</a>}
-        <span className="arena-tag">{boss.title}</span>
+        {/* En la presentación, sin etiquetas: solo el nombre y la vida. */}
+        {!fondo && <span className="arena-tag">{boss.title}</span>}
         <span className="arena-top-spacer" />
-        {(fasePuerta === 'golpe1' || fasePuerta === 'duelo') && (
+        {!fondo && (fasePuerta === 'golpe1' || fasePuerta === 'duelo') && (
           <span className="arena-steps" role="group" aria-label="Golpes">
             <span className={`arena-step${fasePuerta === 'golpe1' ? ' arena-step--on' : ' arena-step--done'}`}>invocar{fasePuerta === 'duelo' ? ' ✓' : ''}</span>
             <span className={`arena-step${fasePuerta === 'duelo' ? ' arena-step--on' : ''}`}>duelo</span>
@@ -283,7 +288,7 @@ export default function ArquitectoCartas({
           </div>
           <div className="arena-name">
             <span>{boss.name}</span>
-            <small>{fasePuerta === 'duelo' ? 'El duelo de cartas' : boss.topic}</small>
+            {!(fondo && fasePuerta !== 'duelo') && <small>{fasePuerta === 'duelo' ? 'El duelo de cartas' : boss.topic}</small>}
           </div>
           <SegBar value={bossHp} max={boss.hpMax} label={`Vida de ${boss.name}`} />
           <div className="arena-num">{fasePuerta === 'victoria' ? `derrotado · clase ${boss.classNumber} completada` : `${bossHp} / ${boss.hpMax}`}</div>
@@ -309,7 +314,9 @@ export default function ArquitectoCartas({
               <div className="arena-end-title animate-victory">VICTORIA</div>
               <p>{practice ? <>Le volviste a ganar a <strong>{boss.name}</strong>. Era práctica: sin premios.</> : <>Derrotaste a <strong>{boss.name}</strong> con tu mazo.</>}</p>
               <div className="arena-choices">
-                {victoryHref && !practice && !sandbox
+                {onVictoria
+                  ? <button type="button" className="arena-go" onClick={onVictoria}>seguir ▸</button>
+                  : victoryHref && !practice && !sandbox
                   ? <a href={victoryHref} className="arena-go">seguir ▸</a>
                   : salida?.onClick
                     ? <button type="button" className="arena-go" onClick={salida.onClick}>← {salida.label}</button>
@@ -327,6 +334,7 @@ export default function ArquitectoCartas({
                 lastResult={resultado}
                 lastDamage={resultado?.isCorrect ? Math.round(boss.hpMax * ARQ.golpe1) : null}
                 goLabel="invocar"
+                sinAtajo={fondo}
                 wrongLabel="✗ Tu mazo todavía no apareció"
               />
               {testMode && (

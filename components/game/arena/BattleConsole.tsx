@@ -49,11 +49,13 @@ interface Props {
   goLabel?: string
   /** Texto cuando la salida no es la pedida (por defecto habla del jefe). */
   wrongLabel?: string
+  /** Sin la leyenda "ctrl+enter" en la barra (la batalla de la presentación). */
+  sinAtajo?: boolean
 }
 
 function BattleConsole({
   boss, challenge, onSubmit, isLoading = false, lastResult, penguin = false, codeReplace, onCodeChange, banner, lastDamage,
-  taskHidden = false, goLabel = 'atacar', wrongLabel = '✗ Todavía no es lo que pide el jefe',
+  taskHidden = false, goLabel = 'atacar', wrongLabel = '✗ Todavía no es lo que pide el jefe', sinAtajo = false,
 }: Props) {
   const [code, setCode] = useState(challenge.initialCode)
   useEffect(() => { onCodeChange?.(code) }, [code, onCodeChange])
@@ -136,7 +138,7 @@ function BattleConsole({
               {challenge.blocks === 'open' ? '¿te trabás? armalo con bloques' : 'armar con bloques'}
             </button>
           )}
-          <span className="hidden sm:inline" style={{ color: 'hsl(var(--tx3))' }}>ctrl+enter</span>
+          {!sinAtajo && <span className="hidden sm:inline" style={{ color: 'hsl(var(--tx3))' }}>ctrl+enter</span>}
         </div>
         <CodeMirrorEditor
           value={code}

@@ -85,7 +85,8 @@ export async function middleware(request: NextRequest) {
   // nada a Supabase (no usa cuentas). /presentacion es la página del QR impreso:
   // pública y sin cuenta (la batalla de /presentacion/batalla sí pide la sesión
   // del docente). El keep-alive tampoco necesita sesión.
-  if (request.nextUrl.pathname === '/presentacion' || matches(request.nextUrl.pathname, ['/muestra', '/api/keep-alive'])) return NextResponse.next()
+  // /presentacion/arquitecto también: la pelea libre no usa cuentas.
+  if (request.nextUrl.pathname === '/presentacion' || matches(request.nextUrl.pathname, ['/muestra', '/api/keep-alive', '/presentacion/arquitecto'])) return NextResponse.next()
   return handleSupabaseMode(request)
 }
 

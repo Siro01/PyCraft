@@ -3,19 +3,22 @@
 import { useState } from 'react'
 import Win from '@/components/ui/Win'
 import { fechaLarga, type DatosPresentacion } from '@/lib/game/presentacion'
+import type { ArchivoArquitecto } from '@/lib/game/cartas/arquitecto-libre'
 
 // Muestra los números que va a contar la presentación y baja la foto
 // `presentacion.json`. Para que se vea en /presentacion, el archivo va en la
 // carpeta `public/` del proyecto y se sube con el próximo deploy.
-export default function ExportarPresentacion({ datos, aulas }: { datos: DatosPresentacion; aulas: string[] }) {
+// También baja `arquitecto.json`: los mazos publicados (solo alias) con los que
+// se puede volver a pelear en /presentacion/arquitecto. Va en la misma carpeta.
+export default function ExportarPresentacion({ datos, aulas, arquitecto }: { datos: DatosPresentacion; aulas: string[]; arquitecto: ArchivoArquitecto }) {
   const [inicio, setInicio] = useState(datos.inicio ?? '')
   const foto: DatosPresentacion = { ...datos, inicio: inicio || null }
 
-  const descargar = () => {
-    const blob = new Blob([JSON.stringify(foto, null, 2)], { type: 'application/json' })
+  const descargar = (contenido: unknown = foto, nombre = 'presentacion.json') => {
+    const blob = new Blob([JSON.stringify(contenido, null, 2)], { type: 'application/json' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = 'presentacion.json'
+    a.download = nombre
     a.click()
     URL.revokeObjectURL(a.href)
   }
@@ -34,6 +37,7 @@ export default function ExportarPresentacion({ datos, aulas }: { datos: DatosPre
           {fila('Jefes vencidos (cartas)', (datos.jefesVencidos ?? []).length)}
           {fila('Cofres secretos abiertos', datos.cofresSecretos)}
           {fila('Cofres secretos por acto (I · II · III · IV)', (datos.cofres ?? []).map((c) => c.abiertos).join(' · '))}
+          {fila('Mazos para pelear con el Arquitecto (mañana · tarde)', `${arquitecto.mazos.filter((m) => m.turno === 'mañana').length} · ${arquitecto.mazos.filter((m) => m.turno === 'tarde').length}`)}
           {fila('Jefes secretos vencidos (alumnos)', (datos.jefesSecretos ?? []).map((j) => j.vencidos).join(' · '))}
         </tbody>
       </table>
@@ -42,7 +46,10 @@ export default function ExportarPresentacion({ datos, aulas }: { datos: DatosPre
         <input type="date" value={inicio} onChange={(e) => setInicio(e.target.value)} className="input" style={{ width: "auto" }} />
         {inicio && <span style={{ color: 'hsl(var(--tx2))' }}>{fechaLarga(inicio)}</span>}
       </label>
-      <button type="button" className="sys-tool sys-tool--solid" onClick={descargar}>descargar presentacion.json</button>
+      <div className="flex gap-2" style={{ flexWrap: 'wrap' }}>
+        <button type="button" className="sys-tool sys-tool--solid" onClick={() => descargar()}>descargar presentacion.json</button>
+        <button type="button" className="sys-tool" onClick={() => descargar(arquitecto, 'arquitecto.json')}>descargar arquitecto.json</button>
+      </div>
     </Win>
   )
 }
