@@ -911,7 +911,11 @@ input[type="number"], input[type="search"], textarea {
 }
 
 .desk-icon { background: none; border: none; cursor: pointer; padding: 6px 2px; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.desk-icon .desk-lbl { font-family: var(--font-text), monospace; font-size: 16px; line-height: 1; padding: 2px 4px; color: hsl(var(--tx)); text-align: center; }
+.desk-icon .desk-lbl { max-width: 100%; font-family: var(--font-text), monospace; font-size: 16px; line-height: 1; padding: 2px 4px; color: hsl(var(--tx)); text-align: center; }
+/* Íconos del escritorio docente: de arriba abajo y, si no entran en la altura, abren otra columna (nunca se salen del escritorio). */
+.desk-icons { display: grid; grid-auto-flow: column; align-content: start; gap: 4px 2px; flex-shrink: 0; min-height: 0; }
+.desk-icons .desk-icon { width: 100%; }
+.desk-icons .desk-lbl { font-size: 14px; padding: 2px; }
 .desk-icon:hover .desk-lbl, .desk-icon:focus-visible .desk-lbl { background: hsl(var(--tx)); color: hsl(var(--bg)); }
 .desk-icon:disabled { opacity: 0.4; cursor: default; }
 .desk-icon--on .desk-lbl { background: hsl(var(--accent)); color: var(--on-accent, hsl(var(--bg))); }
@@ -1011,6 +1015,22 @@ input[type="number"], input[type="search"], textarea {
 .alu-stats, .sys-stats { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; padding-bottom: 14px; border-bottom: 2px solid hsl(var(--tx)); }
 .alu-stats dd, .sys-stats dd { margin: 4px 0 0; }
 .alu-section + .alu-section { padding-top: 14px; border-top: 1px dashed hsl(var(--border2)); }
+/* El mazo del alumno (alumnos.exe y areatrabajo.exe): llena = publicado, punteada = armando. */
+.mazo-chip { display: inline-block; padding: 1px 6px; white-space: nowrap; font-family: var(--font-text), monospace; font-size: 15px; line-height: 1.1; border: 2px solid transparent; color: hsl(var(--tx3)); }
+.mazo-chip[data-tipo="publicado"] { background: hsl(var(--tx)); color: hsl(var(--bg)); border-color: hsl(var(--tx)); }
+.mazo-chip[data-tipo="desarrollo"] { color: hsl(var(--tx)); border: 2px dashed hsl(var(--tx2)); }
+.alu-row[aria-selected="true"] .mazo-chip, .sys-row[aria-selected="true"] .mazo-chip { color: hsl(var(--bg)); border-color: hsl(var(--bg) / 0.75); }
+.alu-row[aria-selected="true"] .mazo-chip[data-tipo="publicado"], .sys-row[aria-selected="true"] .mazo-chip[data-tipo="publicado"] { background: hsl(var(--bg)); color: hsl(var(--tx)); }
+.mazo-cartel { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 2px dashed hsl(var(--tx2)); }
+.mazo-cartel[data-tipo="publicado"] { border-style: solid; border-color: hsl(var(--tx)); box-shadow: 4px 4px 0 hsl(var(--tx) / 0.2); }
+.mazo-cartel[data-tipo="nada"] { color: hsl(var(--tx3)); }
+.mazo-carta { padding: 0; background: transparent; border: 2px solid transparent; cursor: pointer; }
+.mazo-carta:hover { border-color: hsl(var(--border2)); }
+.mazo-carta[aria-pressed="true"] { border-color: hsl(var(--tx)); }
+.mazo-carta:focus-visible { outline: 2px solid hsl(var(--accent)); outline-offset: 2px; }
+.mazo-datos { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 6px 18px; margin: 0; }
+.mazo-datos dd { margin: 2px 0 0; font-family: var(--font-text), monospace; font-size: 16px; color: hsl(var(--tx)); }
+.mazo-pre { margin: 0; padding: 10px; max-height: 220px; overflow: auto; border: 2px solid hsl(var(--border2)); background: hsl(var(--surface)); font-family: var(--font-mono), monospace; font-size: 12px; line-height: 1.4; white-space: pre; }
 .alu-rep {
   position: relative; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
   border: 2px dashed hsl(var(--tx3)); background: transparent;

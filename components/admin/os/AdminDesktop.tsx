@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type RefObject, type KeyboardEvent, type ReactNode } from 'react'
 import AppWindow from '@/components/ui/AppWindow'
 import { sfx } from '@/lib/game/architect/sound'
 import type { AdminAula } from '@/app/admin/aula-label'
@@ -69,6 +69,7 @@ export default function AdminDesktop<Id extends string>({ programs, openAtStart,
 
   // Esc cierra la ventana enfocada (salvo que esté abierto un diálogo o se esté escribiendo).
   const activeRef = useRef(desk.active)
+  const navRef = useRef<HTMLElement>(null)
   activeRef.current = desk.active
   const closeWin = desk.close
   useEffect(() => {
@@ -113,7 +114,8 @@ export default function AdminDesktop<Id extends string>({ programs, openAtStart,
           {p.icon}
           {!!p.badge && <span className="desk-badge tabular" title={p.badgeLabel}>{p.badge}</span>}
         </span>
-        <span className="desk-lbl">{p.file}</span>
+        {/* Si el nombre no entra, corta antes de la extensión (areatrabajo / .exe), nunca a mitad de palabra. */}
+        <span className="desk-lbl">{p.file.includes('.') ? <>{p.file.slice(0, p.file.lastIndexOf('.'))}<wbr />{p.file.slice(p.file.lastIndexOf('.'))}</> : p.file}</span>
       </>
     )
     return p.href ? (
@@ -134,6 +136,7 @@ export default function AdminDesktop<Id extends string>({ programs, openAtStart,
   }
 
   const grid = programs.filter((p) => p.place !== 'corner')
+  const iconsStyle = useIconColumns(navRef, grid.length, narrow)
   const corner = programs.filter((p) => p.place === 'corner')
   const shown = narrow ? windowed.filter((p) => p.id === desk.active) : windowed
   const tasks = windowed.filter((p) => desk.wins[p.id].mode !== 'closed')
@@ -203,10 +206,11 @@ export default function AdminDesktop<Id extends string>({ programs, openAtStart,
 
       <div className={narrow ? 'flex flex-col' : 'flex'} style={narrow ? undefined : { height: DESK_H }}>
         <nav
+          ref={navRef}
           aria-label="Programas del docente"
           onKeyDown={onIconsKey}
-          className={narrow ? 'flex flex-wrap gap-1 p-2' : 'grid content-start gap-x-1 gap-y-2 p-2.5'}
-          style={narrow ? undefined : { gridTemplateColumns: 'repeat(2, 88px)', flexShrink: 0 }}
+          className={narrow ? 'flex flex-wrap gap-1 p-2' : 'desk-icons p-2.5'}
+          style={iconsStyle}
         >
           {grid.map(icon)}
           {narrow && corner.map(icon)}
@@ -256,6 +260,25 @@ export default function AdminDesktop<Id extends string>({ programs, openAtStart,
       </div>
     </div>
   )
+}
+
+// Íconos de arriba abajo: cuántas filas entran en la altura del escritorio y,
+// con eso, cuántas columnas hacen falta (así nunca se salen por abajo ni
+// queda una columna vacía). Fila = 100px de ícono + 4px de separación.
+function useIconColumns(ref: RefObject<HTMLElement>, n: number, narrow: boolean): CSSProperties | undefined {
+  const [rows, setRows] = useState(n)
+  useEffect(() => {
+    const el = ref.current?.parentElement
+    if (narrow || !el) return
+    const medir = () => setRows(Math.max(1, Math.floor((el.clientHeight - 20 + 4) / 104)))
+    medir()
+    const ro = new ResizeObserver(medir)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref, narrow])
+  if (narrow) return undefined
+  const filas = Math.min(rows, n)
+  return { gridTemplateRows: `repeat(${filas}, 100px)`, gridTemplateColumns: `repeat(${Math.ceil(n / filas)}, 108px)` }
 }
 
 function useClock() {
