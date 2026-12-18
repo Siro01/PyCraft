@@ -58,7 +58,7 @@ const RETO: Challenge = {
   id: ARQ.idGolpe1,
   bossId: 'el-arquitecto',
   title: 'Invocá tu mazo',
-  description: '¡El Arquitecto te robó el mazo! Invocalo con código: traé tus `cartas` de tu reino, de la más poderosa a la más débil, y mostrá cada una con tu función `carta`.',
+  description: '¡El Arquitecto te robó el mazo! Invocalo con código: traé la tabla `cartas` de tu reino, ordenada por la columna `poder` de mayor a menor, y mostrá cada una con tu función `carta`.',
   type: 'python',
   tier: 'junior',
   expectedOutput: '',
