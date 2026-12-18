@@ -2524,6 +2524,16 @@ button.sys-row:hover, .sys-row--hover:hover { background: hsl(var(--surface2)); 
   80%  { transform: none; clip-path: inset(45% 0 0 0); }
   100% { transform: none; clip-path: none; }
 }
+/* El Arquitecto en su carta de la presentación: cada 2,6 s la cara se corta y se corre. */
+.arq-carta { animation: arq-carta-glitch 2.6s steps(1) infinite; }
+@keyframes arq-carta-glitch {
+  0%, 84%, 100% { transform: none; clip-path: none; }
+  86% { transform: translateX(-5px); clip-path: inset(0 0 58% 0); }
+  89% { transform: translateX(4px) skewX(6deg); clip-path: inset(34% 0 0 0); }
+  92% { transform: translateX(-3px); clip-path: inset(0 0 22% 0); }
+  95% { transform: translateX(2px); clip-path: inset(52% 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) { .arq-carta { animation: none; } }
 @keyframes cs-purr { 0%, 100% { transform: none; } 20% { transform: scale(1.08, 0.92); } 40% { transform: scale(0.96, 1.05); } 60% { transform: scale(1.06, 0.94); } 80% { transform: scale(0.98, 1.02); } }
 
 /* La copia en acento del ojo, corrida y cortada en tiras. */

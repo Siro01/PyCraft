@@ -50,21 +50,31 @@ export default function PresentacionApp() {
   // Cuántas veces dio la vuelta la presentación: el cilindro frena en otros temas cada vez.
   const [vuelta, setVuelta] = useState(0)
   const paradas = useMemo(() => temasDePasada(vuelta), [vuelta])
-  const anterior = useRef(0)
+  const actual = useRef(0)
+  // Una vuelta en oscuro y la siguiente en claro. El tema se cambia antes de
+  // mostrar la primera escena (así toma los colores nuevos) y no se guarda:
+  // al salir de la presentación vuelve el que tenía el navegador.
+  const temaBase = useRef<string | null>(null)
   useEffect(() => {
-    if (i === 0 && anterior.current !== 0) setVuelta((v) => v + 1)
-    anterior.current = i
-  }, [i])
+    const raiz = document.documentElement
+    temaBase.current = raiz.getAttribute('data-theme')
+    raiz.setAttribute('data-theme', 'dark')
+    return () => { if (temaBase.current) raiz.setAttribute('data-theme', temaBase.current) }
+  }, [])
   const [reduced, setReduced] = useState(false)
   const [tinta, setTinta] = useState<string | null>(null)
   const escenas = useMemo(() => armarEscenas(datos), [datos])
   const escena = escenas[i % escenas.length]
   const areaRef = useRef<HTMLElement>(null)
 
+  // La tinta de la cara de fondo sigue al tema de cada vuelta.
   useEffect(() => {
-    setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     const tx = getComputedStyle(document.documentElement).getPropertyValue('--tx').trim()
     setTinta(tx ? `hsl(${tx})` : '#BFE9FF')
+  }, [vuelta])
+
+  useEffect(() => {
+    setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     fetch('/presentacion.json', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => { if (d && Array.isArray(d.turnos)) setDatos(d as DatosPresentacion) })
@@ -75,7 +85,18 @@ export default function PresentacionApp() {
   // aparecen minutos después): así ninguna carta sale en blanco.
   useEffect(() => { void precargarJefes(BOSSES.map((b) => b.id)) }, [])
 
-  const pasar = useCallback((paso: number) => setI((n) => (n + paso + escenas.length) % escenas.length), [escenas.length])
+  const pasar = useCallback((paso: number) => {
+    const n = (actual.current + paso + escenas.length) % escenas.length
+    // Dio la vuelta: cambia el tema antes de que se arme la primera escena.
+    if (n === 0 && actual.current !== 0) {
+      setVuelta((v) => {
+        document.documentElement.setAttribute('data-theme', (v + 1) % 2 === 0 ? 'dark' : 'light')
+        return v + 1
+      })
+    }
+    actual.current = n
+    setI(n)
+  }, [escenas.length])
 
   // Avanza sola. Un poco antes, "alguien" hace clic en el escritorio: los
   // mismos píxeles y ondas que un clic de verdad en la landing (WallpaperFX).
