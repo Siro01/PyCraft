@@ -8,6 +8,7 @@ import { bandedGradient } from '@/components/ui/PixelFX'
 import { armarEscenas, letrasGrandes, temasDePasada, TEMAS_POR_PASADA, type DatosPresentacion, type Escena, type Tema } from '@/lib/game/presentacion'
 import CilindroTemas, { duracionCilindro } from './CilindroTemas'
 import CubosOla, { duracionCubos, respuestaLista } from './CubosOla'
+import LogoEducar from './LogoEducar'
 import TerminalTurno, { duracionTurno } from './TerminalTurno'
 import MapaCofres, { duracionMapa } from './MapaCofres'
 import JefesSecretos, { duracionSecretos } from './JefesSecretos'
@@ -230,6 +231,7 @@ function EscenaVista({ escena, reduced, paradas }: { escena: Escena; reduced: bo
         {/* Como el título de la landing: Jersey con las bandas de color; data-px para que WallpaperFX lo desarme. */}
         <h1 className="wallpaper-title" style={{ fontSize: 'clamp(4rem, 15vw, 10rem)', lineHeight: 0.9, letterSpacing: '0.02em', margin: 0, filter: 'drop-shadow(4px 4px 0 hsl(var(--tx) / 0.16))' }}>
           <span className="title-build inline-block"><span data-px="band" style={banded}>PYCRAFT</span></span>
+          <LogoEducar className="pres-logo title-build" />
         </h1>
       </div>
     )

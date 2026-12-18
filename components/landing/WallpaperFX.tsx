@@ -119,7 +119,26 @@ export default function WallpaperFX({ areaRef, titleSelector, mudo = false }: { 
       const o = off.getContext('2d', { willReadFrequently: true })
       if (!o) return []
       const out: Particle[] = []
-      el.querySelectorAll<HTMLElement>('[data-px]').forEach((word) => {
+      // Un dibujo (el logo de la presentación): cada trazo del SVG con su tinta.
+      el.querySelectorAll<SVGSVGElement>('svg[data-px]').forEach((svg) => {
+        const rect = svg.getBoundingClientRect()
+        const esc = rect.width / (svg.viewBox.baseVal.width || 1)
+        const left = rect.left - ar.left
+        const top = rect.top - ar.top
+        svg.querySelectorAll('path').forEach((path) => {
+          const c = getComputedStyle(path).fill
+          const forma = new Path2D(path.getAttribute('d') ?? '')
+          for (let y = 0; y < rect.height; y += SAMPLE) {
+            for (let x = 0; x < rect.width; x += SAMPLE) {
+              if (!o.isPointInPath(forma, (x + SAMPLE / 2) / esc, (y + SAMPLE / 2) / esc)) continue
+              const px = left + x
+              const py = top + y
+              out.push({ hx: px, hy: py, x: px, y: py, sx: px, sy: py, ox: 0, oy: 0, d: 0, c })
+            }
+          }
+        })
+      })
+      el.querySelectorAll<HTMLElement>('[data-px]:not(svg)').forEach((word) => {
         const cs = getComputedStyle(word)
         o.clearRect(0, 0, off.width, off.height)
         o.font = `${cs.fontSize} ${cs.fontFamily}`
