@@ -1,26 +1,26 @@
 {
-  "generado": "2026-12-15T12:00:00.000Z",
+  "generado": "2026-12-18T17:26:42.588Z",
   "inicio": "2026-09-03",
   "alumnos": 21,
   "turnos": [
     {
       "turno": "mañana",
       "alumnos": 7,
-      "jefes": 13,
-      "victorias": 72
+      "jefes": 14,
+      "victorias": 76
     },
     {
       "turno": "tarde",
       "alumnos": 14,
-      "jefes": 13,
-      "victorias": 103
+      "jefes": 14,
+      "victorias": 109
     }
   ],
-  "cofresSecretos": 32,
+  "cofresSecretos": 39,
   "cofres": [
     {
       "id": "sticker-secreto-slime",
-      "abiertos": 12
+      "abiertos": 14
     },
     {
       "id": "sticker-secreto-null",
@@ -28,12 +28,28 @@
     },
     {
       "id": "sticker-secreto-nexo",
-      "abiertos": 10
+      "abiertos": 11
     },
     {
       "id": "sticker-secreto-gato",
-      "abiertos": 0
+      "abiertos": 4
     }
+  ],
+  "jefesVencidos": [
+    "creeper-formulario",
+    "guardian-puerta",
+    "golem-infinito",
+    "mercader-abismo",
+    "maestro-craftero",
+    "archivista",
+    "constructor-vacio",
+    "oraculo-oscuro",
+    "contador-almas",
+    "falsificador",
+    "el-nexo",
+    "la-hydra",
+    "dragon-rojo",
+    "el-arquitecto"
   ],
   "jefesSecretos": [
     {
@@ -50,22 +66,7 @@
     },
     {
       "id": "secreto-vigia",
-      "vencidos": 0
+      "vencidos": 3
     }
-  ],
-  "jefesVencidos": [
-    "creeper-formulario",
-    "guardian-puerta",
-    "golem-infinito",
-    "mercader-abismo",
-    "maestro-craftero",
-    "archivista",
-    "constructor-vacio",
-    "oraculo-oscuro",
-    "contador-almas",
-    "falsificador",
-    "el-nexo",
-    "la-hydra",
-    "dragon-rojo"
   ]
 }
