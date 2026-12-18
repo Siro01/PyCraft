@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import BossSprite from '@/components/game/BossSprite'
+import ArchitectCanvas from '@/components/game/architect/ArchitectCanvas'
 import { BOSSES } from '@/lib/game/bosses'
 import { REVERSO } from '@/lib/game/cartas/paleta'
 
@@ -111,7 +112,7 @@ export default function CartasJefes({ jefes, reduced }: { jefes: string[]; reduc
                       <span>JEFE {numero}</span><span>✕ VENCIDO</span>
                     </div>
                     <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 0 }}>
-                      <BossSprite boss={b} size="lg" animated />
+                      {b.id === 'el-arquitecto' ? <CaraArquitecto /> : <BossSprite boss={b} size="lg" animated />}
                     </div>
                     <div style={{ fontFamily: 'var(--font-jersey), monospace', fontSize: 40, lineHeight: 0.95, color: 'hsl(var(--tx))', textAlign: 'center' }}>{b.name}</div>
                     <div style={{ alignSelf: 'stretch', borderTop: '2px solid hsl(var(--tx3))', paddingTop: 10, textAlign: 'center' }}>
@@ -128,6 +129,23 @@ export default function CartasJefes({ jefes, reduced }: { jefes: string[]; reduc
       <p className="sr-only">
         Jefes vencidos: {lista.map((b) => `${b.name} (${b.topic})`).join('; ')}.
       </p>
+    </div>
+  )
+}
+
+/** El Arquitecto en su carta: la cara ASCII con la tinta del tema, sin fondo
+ *  propio, del alto que entra en la carta y con su glitch (las tiras corridas
+ *  del dibujo y, cada tanto, un corte de toda la cara). */
+function CaraArquitecto() {
+  const [tinta, setTinta] = useState<string | null>(null)
+  useEffect(() => {
+    const tx = getComputedStyle(document.documentElement).getPropertyValue('--tx').trim()
+    setTinta(tx ? `hsl(${tx})` : '#BFE9FF')
+  }, [])
+  if (!tinta) return null
+  return (
+    <div className="arq-carta" style={{ width: 196 }}>
+      <ArchitectCanvas mode="ascii" color={tinta} bg="transparent" animate glitchy label="El Arquitecto" />
     </div>
   )
 }
