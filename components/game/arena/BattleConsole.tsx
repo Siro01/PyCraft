@@ -51,11 +51,13 @@ interface Props {
   wrongLabel?: string
   /** Sin la leyenda "ctrl+enter" en la barra (la batalla de la presentación). */
   sinAtajo?: boolean
+  /** Guía en gris para cada ___ del código (constante, en orden). */
+  guias?: readonly string[]
 }
 
 function BattleConsole({
   boss, challenge, onSubmit, isLoading = false, lastResult, penguin = false, codeReplace, onCodeChange, banner, lastDamage,
-  taskHidden = false, goLabel = 'atacar', wrongLabel = '✗ Todavía no es lo que pide el jefe', sinAtajo = false,
+  taskHidden = false, goLabel = 'atacar', wrongLabel = '✗ Todavía no es lo que pide el jefe', sinAtajo = false, guias,
 }: Props) {
   const [code, setCode] = useState(challenge.initialCode)
   useEffect(() => { onCodeChange?.(code) }, [code, onCodeChange])
@@ -147,6 +149,7 @@ function BattleConsole({
           onCtrlEnter={handleSubmit}
           accentColor={boss.color}
           penguin={penguin}
+          guias={guias}
         />
         <div className="arena-run">
           <button type="button" className="arena-go" onClick={handleSubmit} disabled={isLoading || !engineReady}>

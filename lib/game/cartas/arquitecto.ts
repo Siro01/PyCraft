@@ -30,6 +30,9 @@ export const PLANTILLA_INVOCAR = `for c in mi_reino("SELECT * FROM ___ ORDER BY 
     print(___(c))
 `
 
+/** Lo que se lee en gris en cada hueco: qué va ahí, sin decir la respuesta. */
+export const GUIAS_INVOCAR = ['tabla', 'columna', 'función'] as const
+
 export const SOLUCION_INVOCAR = `for c in mi_reino("SELECT * FROM cartas ORDER BY poder DESC"):
     print(carta(c))
 `

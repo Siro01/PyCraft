@@ -15,6 +15,8 @@ import { python } from '@codemirror/lang-python'
 import { sql } from '@codemirror/lang-sql'
 import { tags as t } from '@lezer/highlight'
 import { penguinAutocomplete } from '@/lib/game/items/penguin-completions'
+import { separarHuecos } from '@/lib/game/huecos'
+import { huecosConGuia, ponerHuecos, textoConHuecos } from './editor-huecos'
 
 // ─── Theme — sigue los tokens del sitio; el acento es el color del jefe actual ──
 // Fondo/gutter/texto salen de las CSS custom properties (se adaptan a los 3 temas
@@ -135,6 +137,8 @@ interface CodeMirrorEditorProps {
   activeLine?: boolean
   /** Líneas (desde 1) que arrancan resaltadas. Se leen al montar: para cambiarlas, remontá con otro `key`. */
   markLines?: number[]
+  /** Una palabra por cada ___ del código: se ve en gris en el hueco y desaparece al escribir. Se lee al montar. */
+  guias?: readonly string[]
 }
 
 export default function CodeMirrorEditor({
@@ -150,6 +154,7 @@ export default function CodeMirrorEditor({
   penguin = false,
   markLines,
   activeLine = true,
+  guias,
 }: CodeMirrorEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
@@ -182,11 +187,12 @@ export default function CodeMirrorEditor({
     ])
 
     const onChange = EditorView.updateListener.of((update) => {
-      if (update.docChanged) onChangeRef.current(update.state.doc.toString())
+      if (update.docChanged) onChangeRef.current(textoConHuecos(update.state))
     })
 
+    const conGuias = guias ? separarHuecos(value, guias) : null
     const state = EditorState.create({
-      doc: value,
+      doc: conGuias?.doc ?? value,
       extensions: [
         submitKey,
         keymap.of([indentWithTab, ...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap]),
@@ -202,6 +208,7 @@ export default function CodeMirrorEditor({
         syntaxHighlighting(buildHighlight(accentColor)),
         penguinSlot.current.of(penguinRef.current ? penguinAutocomplete(language) : []),
         ...(markLines?.length ? [markLinesField(markLines)] : []),
+        ...(conGuias ? [huecosConGuia(conGuias.huecos)] : []),
         onChange,
       ],
     })
@@ -226,11 +233,14 @@ export default function CodeMirrorEditor({
   useEffect(() => {
     const view = viewRef.current
     if (!view) return
-    const current = view.state.doc.toString()
-    if (current !== value) {
-      view.dispatch({ changes: { from: 0, to: current.length, insert: value } })
+    if (textoConHuecos(view.state) !== value) {
+      const nuevo = guias ? separarHuecos(value, guias) : null
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: nuevo?.doc ?? value },
+        effects: nuevo ? ponerHuecos.of(nuevo.huecos) : [],
+      })
     }
-  }, [value])
+  }, [value, guias])
 
   return (
     <div

@@ -13,7 +13,7 @@ import { preloadPyodide } from '@/lib/game/executor'
 import { MAZO_ARQUITECTO } from '@/lib/game/cartas/cpu'
 import { aliasPublico } from '@/lib/game/cartas/duelos'
 import {
-  ARQ, MENSAJE_REPUESTO, PLANTILLA_INVOCAR, SOLUCION_INVOCAR, mazoPublicado, vidaTrasGolpe1, type EstadoCarta,
+  ARQ, GUIAS_INVOCAR, MENSAJE_REPUESTO, PLANTILLA_INVOCAR, SOLUCION_INVOCAR, mazoPublicado, vidaTrasGolpe1, type EstadoCarta,
 } from '@/lib/game/cartas/arquitecto'
 import {
   derrotasLocal, golpe1Local, guardarDerrotas, guardarGolpe1, registrarVictoria, victoriaPendiente,
@@ -156,6 +156,11 @@ export default function ArquitectoCartas({
 
   const invocar = useCallback(async (code: string) => {
     if (cargando || !foto) return
+    if (code.includes('___')) {
+      sfx.miss()
+      avisar('Todavía te falta completar lo que está en gris.')
+      return
+    }
     setCargando(true)
     setResultado(null)
     try {
@@ -335,6 +340,7 @@ export default function ArquitectoCartas({
                 lastDamage={resultado?.isCorrect ? Math.round(boss.hpMax * ARQ.golpe1) : null}
                 goLabel="invocar"
                 sinAtajo={fondo}
+                guias={GUIAS_INVOCAR}
                 wrongLabel="✗ Tu mazo todavía no apareció"
               />
               {testMode && (
