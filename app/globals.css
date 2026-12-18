@@ -3091,6 +3091,12 @@ button.sys-row:hover, .sys-row--hover:hover { background: hsl(var(--surface2)); 
 .arena--fondo > .arena-top, .arena--fondo > .arena-grid { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .arq-fondo-cara { animation: none; } }
 /* La presentación del QR: la cara del Arquitecto de fondo y las letras grandes de caracteres. */
+/* El logo de educ.ar debajo de PYCRAFT: cada píxel del dibujo (119 de ancho) mide
+   siempre un número entero de píxeles de pantalla, y se arma después del título. */
+.pres-logo { display: block; width: 238px; height: auto; margin: clamp(20px, 5vh, 48px) auto 0; animation-delay: 0.9s, 1.85s; }
+@media (min-width: 720px) and (min-height: 560px) { .pres-logo { width: 357px; } }
+@media (min-width: 1400px) and (min-height: 760px) { .pres-logo { width: 476px; } }
+@media (prefers-reduced-motion: reduce) { .pres-logo { animation: none; } }
 .pres-fondo { position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0.16; }
 .pres-fondo-cara { width: min(100vw, 92vh); flex-shrink: 0; }
 .pres-ascii { margin: 0; font-family: var(--font-mono), monospace; font-weight: 800; line-height: 1; letter-spacing: 0; white-space: pre; display: inline-block; }
