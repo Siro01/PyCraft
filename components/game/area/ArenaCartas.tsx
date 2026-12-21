@@ -93,6 +93,19 @@ function useAnchoMano(activo: boolean) {
   return w
 }
 
+/** En el celular la pelea vertical entra entera en la pantalla: el ancho libre, o null en pantallas grandes. */
+function useAnchoCelular(activo: boolean) {
+  const [w, setW] = useState<number | null>(null)
+  useEffect(() => {
+    if (!activo) return
+    const calc = () => setW(window.innerWidth < 560 ? window.innerWidth - 32 : null)
+    calc()
+    window.addEventListener('resize', calc)
+    return () => window.removeEventListener('resize', calc)
+  }, [activo])
+  return w
+}
+
 export interface ArenaCartasProps {
   a: LadoArena
   b: LadoArena
@@ -134,6 +147,7 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const finAvisado = useRef(false)
   const anchoMano = useAnchoMano(disposicion === 'lados')
+  const celular = useAnchoCelular(disposicion === 'vertical')
   const [verReglas, setVerReglas] = useState(false)
   const cerrarReglas = useCallback(() => setVerReglas(false), [])
 
@@ -255,7 +269,7 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
 
   const centro = (lado: Lado) => {
     const l = ladoDe(lado)
-    const ancho = disposicion === 'lados' ? 200 : 160
+    const ancho = disposicion === 'lados' ? 200 : celular ? Math.min(124, Math.floor((celular - 28) / 2)) : 160
     const c = lado === 'a' ? elegidaA : elegidaB
     const gana = fase === 'choque' && resultado?.ganador === lado
     const pierde = fase === 'choque' && resultado && resultado.ganador !== 'empate' && resultado.ganador !== lado
@@ -307,7 +321,7 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
     const elegida = lado === 'a' ? elegidaA : elegidaB
     const puede = puedeElegir(lado)
     return (
-      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={`Mano de ${l.nombre}`}>
+      <div className={`flex flex-wrap justify-center ${celular ? (lado === 'b' && !dosHumanos ? 'gap-1' : 'gap-1.5') : 'gap-2'}`} role="group" aria-label={`Mano de ${l.nombre}`}>
         {cartas.filter((c) => c.id !== elegida?.id || ocultaEnMano(lado)).map((c) => (
           <button
             key={c.id}
@@ -318,7 +332,7 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
             style={{ padding: 0, background: 'transparent', border: 'none', cursor: puede ? 'pointer' : 'default' }}
             className={puede ? 'arena-carta-mano' : undefined}
           >
-            <CartaPixel fila={filaDeCarta(c)} arte={l.arte[String(c.id)] ?? null} ancho={lados ? anchoMano : lado === 'b' && !dosHumanos ? 76 : 120} />
+            <CartaPixel fila={filaDeCarta(c)} arte={l.arte[String(c.id)] ?? null} ancho={lados ? anchoMano : lado === 'b' && !dosHumanos ? (celular ? Math.min(76, Math.floor((celular - 20) / 6)) : 76) : celular ? Math.min(120, Math.floor((celular - 12) / 3)) : 120} />
           </button>
         ))}
       </div>
@@ -459,9 +473,10 @@ export default function ArenaCartas({ a, b, seed, onFin, onRevancha, acciones, d
       {fase === 'fin' && final ? final : (
         <>
           {mano('b')}
-          <div className="flex flex-wrap items-start justify-center gap-8" style={{ padding: '6px 0' }}>
+          <div className={`flex flex-wrap items-start justify-center ${celular ? 'gap-x-7 gap-y-1' : 'gap-8'}`} style={{ padding: celular ? 0 : '6px 0' }}>
             {centro('a')}
-            <div className="flex flex-col items-center justify-center gap-2" style={{ minHeight: 224 }}>
+            {/* En el celular, el círculo va debajo de las dos cartas. */}
+            <div className={`flex items-center justify-center gap-2 ${celular ? '' : 'flex-col'}`} style={celular ? { order: 3, flexBasis: '100%' } : { minHeight: 224 }}>
               {resultado?.ganador === 'empate' && fase === 'choque' ? <span style={{ fontFamily: jersey, fontSize: 24 }}>¡empate!</span> : <CirculoVentajas activo={ventajaActiva} size={18} />}
               {botonReglas}
             </div>

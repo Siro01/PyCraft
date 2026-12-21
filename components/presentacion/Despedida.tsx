@@ -25,7 +25,7 @@ const T = {
 
 type Linea = { texto: string; tipo: 'cmd' | 'titulo' | 'rotulo' | 'texto' | 'blanco' | 'cierre' }
 
-function lineas(fecha: string): Linea[] {
+function lineas(): Linea[] {
   return [
     { texto: '>>> despedida()', tipo: 'cmd' },
     { texto: '', tipo: 'blanco' },
@@ -38,7 +38,7 @@ function lineas(fecha: string): Linea[] {
     { texto: 'Por su compromiso y por acompañar cada clase.', tipo: 'texto' },
     { texto: '', tipo: 'blanco' },
     { texto: '# Sus proyectos', tipo: 'rotulo' },
-    { texto: `Desde el ${fecha} se descargan entrando con su usuario y contraseña.`, tipo: 'texto' },
+    { texto: 'Ya son suyos: abajo, en JUGAR CON MI MAZO, con su usuario y contraseña.', tipo: 'texto' },
     { texto: '', tipo: 'blanco' },
     { texto: '¡NOS VEMOS EL AÑO QUE VIENE!', tipo: 'cierre' },
   ]
@@ -56,14 +56,14 @@ function horarios(ls: Linea[]) {
   })
 }
 
-export function duracionDespedida(fecha: string) {
-  const ls = lineas(fecha)
+export function duracionDespedida() {
+  const ls = lineas()
   const h = horarios(ls)
   const ult = ls[ls.length - 1]
   return INICIO_CONSOLA + h[h.length - 1] + ult.texto.length * T.letra + T.quieto
 }
 
-export default function Despedida({ fecha, reduced }: { fecha: string; reduced: boolean }) {
+export default function Despedida({ reduced }: { reduced: boolean }) {
   const [t, setT] = useState(reduced ? Number.MAX_SAFE_INTEGER : 0)
   const [tinta, setTinta] = useState<string | null>(null)
   // La capa va directo en <body>: dentro de la escena, un contenedor con
@@ -80,7 +80,7 @@ export default function Despedida({ fecha, reduced }: { fecha: string; reduced: 
     return () => clearInterval(id)
   }, [reduced])
 
-  const ls = lineas(fecha)
+  const ls = lineas()
   const h = horarios(ls)
   const conArquitecto = !reduced && t >= T.glitch1 * 0.45 && t < T.glitch1 + T.arquitecto + T.glitch2 * 0.5
   // El fondo tapa todo apenas aparece el Arquitecto y queda tapado hasta el final.

@@ -3085,6 +3085,11 @@ button.sys-row:hover, .sys-row--hover:hover { background: hsl(var(--surface2)); 
 .arena-grid--duelo, .arena-grid.arena-grid--duelo { grid-template-columns: minmax(0, 1fr); }
 .arena-grid--duelo .arena-boss { position: static; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; }
 .arena-grid--duelo .arena-sprite { display: none; }
+/* En el celular la vida va en su propio renglón: al lado del nombre no entra. */
+@media (max-width: 560px) {
+  .arena-grid--duelo .arena-boss { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; }
+  .arena-grid--duelo .arena-boss > .arena-bar { grid-column: 1 / -1; order: 3; }
+}
 /* La presentación: la cara del Arquitecto, enorme y tenue, detrás de la pelea. */
 .arq-fondo { position: fixed; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; opacity: 0.4; }
 .arq-fondo-cara { width: min(100vw, 92vh); flex-shrink: 0; } /* la cara es 4:5: ocupa todo el alto */
@@ -4303,3 +4308,27 @@ html:root[data-season="halloween"] { --cursor-arrow: url("data:image/svg+xml,%3C
 .muestra-fade { animation: muestra-fade 300ms steps(4) both; }
 @keyframes muestra-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .abanico-carta, .muestra-fade { animation: none !important; } }
+
+/* ── Mi mazo (/presentacion/mi-mazo) y su entrada en la presentación ── */
+.mimazo { max-width: 920px; margin: 0 auto; }
+.mimazo-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-bottom: 14px; }
+.mimazo-titulo { margin: 0; font-size: clamp(2rem, 7vw, 2.6rem); font-weight: 400; line-height: 1; text-wrap: balance; overflow-wrap: anywhere; }
+.mimazo-titulo--mazo { font-size: clamp(2.4rem, 8vw, 4rem); }
+.mimazo-texto { margin: 0; font-size: 17px; line-height: 1.4; color: hsl(var(--tx2)); text-wrap: pretty; }
+.mimazo-texto a { color: hsl(var(--tx)); text-decoration: underline; text-underline-offset: 3px; }
+.mimazo-texto b { color: hsl(var(--tx)); overflow-wrap: anywhere; }
+.mimazo-aviso { margin: 0; padding: 10px 12px; font-size: 16px; border: 2px solid hsl(var(--danger)); }
+.desk-theme .input.mimazo-input { width: 100%; min-height: 46px; font-size: 18px; }
+.mimazo-boton { min-height: 48px; font-size: 22px; }
+.mimazo-boton--grande { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 60px; font-size: 25px; }
+.mimazo-cartas { display: grid; justify-content: center; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.mimazo-carta { animation: pres-entra 0.36s steps(4) both; }
+.mimazo-caminos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; margin-top: 28px; }
+.mimazo-caminos section { display: flex; flex-direction: column; gap: 14px; }
+.mimazo-rivales { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mimazo-rivales .sys-tool { min-height: 40px; }
+.mimazo-rivales > span { flex-basis: 100%; }
+@media (max-width: 480px) { .mimazo-cartas { gap: 8px; } .mimazo-boton--grande { font-size: 21px; } }
+@media (prefers-reduced-motion: reduce) { .mimazo-carta { animation: none; } }
+/* Siempre a la vista, también sobre la consola de la despedida (z 50). */
+.pres-mimazo { position: relative; z-index: 60; align-self: center; display: inline-flex !important; align-items: center; gap: 10px; min-height: 48px; margin: 0 16px 14px; padding: 8px 22px !important; font-size: 24px !important; }

@@ -111,7 +111,7 @@ describe('presentación', () => {
     const k = esc.findIndex((e) => e.tipo === 'jefes')
     expect(k).toBe(esc.length - 3)
     expect(esc[k + 1].tipo).toBe('blandas')
-    expect(esc[esc.length - 1]).toEqual({ tipo: 'despedida', fecha: '21 de diciembre' })
+    expect(esc[esc.length - 1]).toEqual({ tipo: 'despedida' })
   })
 
   it('las letras grandes tienen 5 filas', () => {

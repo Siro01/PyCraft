@@ -1,8 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
 import ArchitectCanvas from '@/components/game/architect/ArchitectCanvas'
-import { PixelBitmap, CHEST_CLOSED } from '@/components/game/architect/desktop/PixelBitmap'
+import { PixelBitmap, CHEST_CLOSED, ICON_SWORDS } from '@/components/game/architect/desktop/PixelBitmap'
 import WallpaperFX from '@/components/landing/WallpaperFX'
 import { bandedGradient } from '@/components/ui/PixelFX'
 import { armarEscenas, letrasGrandes, temasDePasada, TEMAS_POR_PASADA, type DatosPresentacion, type Escena, type Tema } from '@/lib/game/presentacion'
@@ -40,7 +41,7 @@ function duracion(e: Escena) {
   if (e.tipo === 'mapa') return duracionMapa(e.cofres)
   if (e.tipo === 'secretos') return duracionSecretos(e.jefes.length)
   if (e.tipo === 'jefes') return duracionCartas(e.jefes.length)
-  if (e.tipo === 'despedida') return duracionDespedida(e.fecha)
+  if (e.tipo === 'despedida') return duracionDespedida()
   if (e.tipo === 'blandas') return duracionBlandas(e.habilidades.length)
   return e.tipo === 'texto' ? Math.max(MS_ESCENA, 2500 + e.lineas.length * MS_POR_LINEA) : MS_ESCENA
 }
@@ -149,6 +150,11 @@ export default function PresentacionApp() {
         </div>
       </main>
 
+      {/* La puerta de los alumnos: su mazo, para jugar en la web o bajarlo en .py. */}
+      <Link href="/presentacion/mi-mazo" className="sys-tool sys-tool--solid pres-mimazo">
+        <PixelBitmap rows={ICON_SWORDS} scale={1.5} ink="currentColor" /> Jugar con mi mazo
+      </Link>
+
       <nav className="relative flex justify-center gap-1" style={{ zIndex: 1, padding: '0 16px 18px' }} aria-label="Escenas">
         {escenas.map((_, n) => (
           <button
@@ -211,7 +217,7 @@ function EscenaVista({ escena, reduced, paradas }: { escena: Escena; reduced: bo
   if (escena.tipo === 'cubos') return <EscenaCubos escena={escena} reduced={reduced} />
   if (escena.tipo === 'mapa') return <div className="w-full flex justify-center"><MapaCofres total={escena.total} cofres={escena.cofres} jefes={escena.jefes} reduced={reduced} /></div>
   if (escena.tipo === 'secretos') return <div className="w-full flex justify-center"><JefesSecretos jefes={escena.jefes} reduced={reduced} /></div>
-  if (escena.tipo === 'despedida') return <Despedida fecha={escena.fecha} reduced={reduced} />
+  if (escena.tipo === 'despedida') return <Despedida reduced={reduced} />
   if (escena.tipo === 'blandas') return <div className="w-full flex justify-center"><HabilidadesBlandas pregunta={escena.pregunta} habilidades={escena.habilidades} reduced={reduced} /></div>
   if (escena.tipo === 'jefes') return <div className="w-full flex justify-center"><CartasJefes jefes={escena.jefes} reduced={reduced} /></div>
   if (escena.tipo === 'turno') return <div className="w-full flex justify-center"><TerminalTurno turno={escena.turno} filas={escena.filas} reduced={reduced} /></div>

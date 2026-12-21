@@ -8,8 +8,6 @@ import { CHEST_STICKERS } from '@/lib/game/chest-stickers'
 import { SECRET_BOSSES } from '@/lib/game/secret/bosses'
 import { BOSSES } from '@/lib/game/bosses'
 
-export const FECHA_DESCARGA = '21 de diciembre'
-
 export interface DatosTurno {
   turno: 'mañana' | 'tarde'
   alumnos: number
@@ -120,7 +118,7 @@ export type Escena =
   | { tipo: 'jefes'; jefes: string[] }
   /** Un menú: la barra baja por las habilidades blandas; de vez en cuando una se pixela y se vuelve a armar. */
   /** Glitch, el Arquitecto, y una consola limpia que imprime el agradecimiento, la descarga y el cierre. */
-  | { tipo: 'despedida'; fecha: string }
+  | { tipo: 'despedida' }
   | { tipo: 'blandas'; pregunta: string; habilidades: string[] }
   /** Una terminal que "presenta" al turno: título grande y una tabla al estilo psql. */
   | { tipo: 'turno'; turno: 'mañana' | 'tarde'; filas: [string, number][] }
@@ -184,7 +182,7 @@ export function armarEscenas(d: DatosPresentacion | null): Escena[] {
   }
   if (d?.jefesVencidos?.length) escenas.push({ tipo: 'jefes', jefes: d.jefesVencidos })
   escenas.push({ tipo: 'blandas', pregunta: '¿Qué habilidades blandas practicaron?', habilidades: HABILIDADES_BLANDAS })
-  escenas.push({ tipo: 'despedida', fecha: FECHA_DESCARGA })
+  escenas.push({ tipo: 'despedida' })
   return escenas
 }
 
