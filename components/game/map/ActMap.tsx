@@ -14,6 +14,7 @@ import { claimChestSticker, getRepasoProgress, getRevealedPaths, getShopOwned, r
 import { getChestSticker } from '@/lib/game/chest-stickers'
 import ChestReveal from '@/components/game/stickers/ChestReveal'
 import { getActBooks } from '@/lib/game/biblioteca'
+import { getJefeExtra, idPremioExtra } from '@/lib/game/extras/jefes'
 import BossTopicIcon from './BossTopicIcon'
 import MapArt from './MapArt'
 import { BossNode, ChestNode, LairNode, PlaceNode, type NodeState, type PlaceKind } from './MapNodeIcon'
@@ -167,6 +168,8 @@ export default function ActMap({
       { kind: 'library', p: act.library },
     ]
     if (act.reino) list.push({ kind: 'reino', p: act.reino })
+    if (act.fiesta) list.push({ kind: 'fiesta', p: act.fiesta })
+    for (const e of act.extras) list.push({ kind: e.id, p: { x: e.x, y: e.y } })
     if (actRepasos.length > 0) list.push({ kind: 'school', p: act.school })
     // El cofre secreto no existe en el mapa hasta que se destapa su camino.
     for (const c of act.chests) if (c.kind === 'cofre' || revealed.includes(c.id)) list.push({ kind: 'chest', p: { x: c.x, y: c.y }, chest: c })
@@ -190,7 +193,7 @@ export default function ActMap({
   }, [defeatedIds, secretsOpen])
 
   const placeOpen = useCallback(
-    (kind: PlaceKind) => (kind === 'school' || kind === 'library' ? true : kind === 'shop' ? shopUnlocked : kind === 'reino' ? reinoUnlocked : playgroundReachable),
+    (kind: PlaceKind) => (kind === 'school' || kind === 'library' || kind === 'fiesta' || kind === 'malabarista' || kind === 'domador' ? true : kind === 'shop' ? shopUnlocked : kind === 'reino' ? reinoUnlocked : playgroundReachable),
     [playgroundReachable, shopUnlocked, reinoUnlocked],
   )
 
@@ -276,6 +279,14 @@ export default function ActMap({
     }
     if (s.kind === 'library') {
       confirmAndGo(s.p, `/biblioteca?acto=${act.key}`)
+      return
+    }
+    if (s.kind === 'fiesta') {
+      confirmAndGo(s.p, '/fiesta')
+      return
+    }
+    if (s.kind === 'malabarista' || s.kind === 'domador') {
+      confirmAndGo(s.p, `/extra/${s.kind}`)
       return
     }
     if (s.kind === 'reino') {
@@ -538,7 +549,38 @@ export default function ActMap({
         />
       )
     }
-    const info: Record<Exclude<PlaceKind, 'school' | 'library' | 'reino'>, { title: string; body: string; locked: string }> = {
+    if (s.kind === 'fiesta') {
+      return (
+        <NodeDetailPopover
+          title="Fiesta de despedida"
+          body="Preguntas de todo el taller, con Rodolfo de presentador. Se juega todos juntos cuando el profe la abre."
+          status="¡Pasen y vean!"
+          positive
+          onEnter={standing ? () => enterSpot(s) : undefined}
+          enterLabel="Entrar"
+          below={below}
+          align={align}
+        />
+      )
+    }
+    if (s.kind === 'malabarista' || s.kind === 'domador') {
+      const j = getJefeExtra(s.kind)
+      if (!j) return null
+      const vencido = secretDefeated(idPremioExtra(j.id))
+      return (
+        <NodeDetailPopover
+          title={`${j.titulo} · ${j.nombre}`}
+          body={`${j.tema}. Primero Rodolfo explica y practicás; después, la pelea.`}
+          status={vencido ? 'Derrotado' : 'Extra · opcional'}
+          positive
+          onEnter={standing ? () => enterSpot(s) : undefined}
+          enterLabel={vencido ? 'Volver' : 'Entrar'}
+          below={below}
+          align={align}
+        />
+      )
+    }
+    const info: Record<Exclude<PlaceKind, 'school' | 'library' | 'reino' | 'fiesta' | 'malabarista' | 'domador'>, { title: string; body: string; locked: string }> = {
       playground: { title: 'Patio de juegos', body: 'Minijuegos cortos para practicar este acto.', locked: 'Todavía no' },
       practice: { title: 'Patio de prácticas', body: 'Bloc libre para escribir y correr Python.', locked: 'Todavía no' },
       shop: { title: 'Tienda del Mercader', body: 'Stickers e ítems a cambio de diamantes.', locked: `Abre tras el jefe ${SHOP_UNLOCK_BOSS_NUMBER}` },

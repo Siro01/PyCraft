@@ -7,9 +7,9 @@ import { isLocalMode } from '@/lib/local-mode'
 const ADMIN_ONLY = [
   '/admin',
   '/demo/items', '/demo/tienda', '/demo/mercader-v2',
-  '/demo/mercader', '/demo/architect-lab', '/demo/victory', '/demo/mapa', '/demo/inventario', '/demo/stickers', '/demo/secretos', '/demo/arena', '/demo/pistolero', '/demo/manual', '/demo/ascii', '/demo/halloween', '/planificacion', '/presentacion/batalla',
+  '/demo/mercader', '/demo/architect-lab', '/demo/victory', '/demo/mapa', '/demo/inventario', '/demo/stickers', '/demo/secretos', '/demo/arena', '/demo/pistolero', '/demo/manual', '/demo/ascii', '/demo/halloween', '/planificacion', '/presentacion/batalla', '/fiesta/host', '/fiesta/guia',
 ]
-const PROTECTED = ['/dashboard', '/battle', '/repaso', '/reino', '/area-trabajo', '/secreto', '/arena', '/pistolero', '/raid', ...ADMIN_ONLY]
+const PROTECTED = ['/dashboard', '/battle', '/repaso', '/reino', '/area-trabajo', '/secreto', '/arena', '/pistolero', '/raid', '/fiesta', '/extra', ...ADMIN_ONLY]
 
 function matches(pathname: string, routes: string[]) {
   return routes.some((r) => pathname === r || pathname.startsWith(`${r}/`))

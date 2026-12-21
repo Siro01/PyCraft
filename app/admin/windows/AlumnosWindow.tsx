@@ -9,10 +9,13 @@ import { REPASOS } from '@/lib/game/repasos'
 import { sfx } from '@/lib/game/architect/sound'
 import { aulaLabel, type AdminAula } from '../aula-label'
 import type { StudentStanding } from '@/app/api/admin/compensar/route'
+import { createClient } from '@/lib/supabase/client'
+import { CartelEstado, ChipMazo, cargarMazoAlumno, datosDemo, esDemo, estadoMazo, todo, VistaMazo, type DatosAlumno, type ResumenProyecto } from './mazo-alumno'
 
 // ALUMNOS.EXE: lista compacta a la izquierda y la ficha del alumno elegido a
 // la derecha (en pantallas angostas, una a la vez). Todo lo que se hace con
-// un alumno vive en su ficha: aula, clave, repasos individuales y compensar.
+// un alumno vive en su ficha: su mazo del proyecto final (publicado o en
+// desarrollo, con sus cartas y dibujos), aula, clave, repasos y compensar.
 
 export interface Alumno { id: string; username: string; role: string; aula_id: string | null; created_at: string }
 type BoolMap = Record<string, Record<string, boolean>>
@@ -64,6 +67,7 @@ export default function AlumnosWindow(p: Props) {
   }, [p.alumnos, p.standings, query, onlyFlagged])
 
   const sel = p.alumnos.find((a) => a.id === selId) ?? null
+  const mazos = useResumenMazos(p.alumnos)
   // Si el alumno elegido sale de la lista (cambio de aula activa), se cierra la ficha.
   useEffect(() => { if (selId && !p.alumnos.some((a) => a.id === selId)) setSelId(null) }, [p.alumnos, selId])
   useEffect(() => { if (flaggedCount === 0) setOnlyFlagged(false) }, [flaggedCount])
@@ -100,10 +104,11 @@ export default function AlumnosWindow(p: Props) {
       <div className="alu-split" data-ficha={showFicha && !p.narrow ? '' : undefined}>
         {showList && (
           <div role="listbox" aria-label="Alumnos" className="alu-list">
-            <div className="alu-row alu-row--head" aria-hidden>
+            <div className="alu-row alu-row--head" style={FILA} aria-hidden>
               <span className="label-mono">Alumno</span>
               <span className="label-mono">Jefes</span>
               <span className="label-mono">Nivel</span>
+              <span className="label-mono">Mazo</span>
             </div>
             {shown.map((a) => {
               const sc = p.score(a.id)
@@ -117,6 +122,7 @@ export default function AlumnosWindow(p: Props) {
                   role="option"
                   aria-selected={picked}
                   className="alu-row"
+                  style={FILA}
                   onClick={() => { sfx.click(); setSelId(picked && !p.narrow ? null : a.id) }}
                 >
                   <span className="min-w-0 flex items-center gap-2">
@@ -129,6 +135,7 @@ export default function AlumnosWindow(p: Props) {
                   </span>
                   <span className="tabular" style={{ fontFamily: vt, fontSize: 18 }}>{sc.defeated}<span className="alu-sub">/{p.totalBosses}</span></span>
                   <span className="tabular" style={{ fontFamily: vt, fontSize: 18 }}>{st ? st.level : '—'}</span>
+                  <span>{mazos ? <ChipMazo estado={estadoMazo(mazos[a.id])} /> : <span className="alu-sub">…</span>}</span>
                 </button>
               )
             })}
@@ -146,6 +153,28 @@ export default function AlumnosWindow(p: Props) {
       </div>
     </div>
   )
+}
+
+const FILA = { gridTemplateColumns: 'minmax(0, 1fr) 56px 44px 112px' }
+
+/** Si cada alumno publicó su mazo (solo la fila del proyecto, sin reproducir su reino). */
+function useResumenMazos(alumnos: Alumno[]): Record<string, ResumenProyecto> | null {
+  const [out, setOut] = useState<Record<string, ResumenProyecto> | null>(null)
+  const clave = alumnos.map((a) => a.id).join(',')
+  useEffect(() => {
+    let vivo = true
+    if (esDemo(alumnos)) {
+      const demo = datosDemo(alumnos)
+      setOut(Object.fromEntries(alumnos.map((a) => [a.id, demo[a.id].proyecto ?? {}])))
+      return
+    }
+    todo<ResumenProyecto & { user_id: string }>((d, h) => createClient().from('area_proyectos').select('user_id, publicado, publicado_at, updated_at').range(d, h))
+      .then((filas) => { if (vivo) setOut(Object.fromEntries(filas.map((f) => [f.user_id, f]))) })
+      .catch(() => { if (vivo) setOut({}) })
+    return () => { vivo = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clave])
+  return out
 }
 
 function aulaShort(aulas: AdminAula[], id: string | null) {
@@ -213,6 +242,10 @@ function Ficha(p: Props & { a: Alumno; onBack?: () => void; onClose: () => void 
         <Stat k="Diamantes" v={st ? <span style={{ color: st.diamonds < 0 ? 'hsl(var(--danger))' : undefined }}><Diamonds n={st.diamonds} size={13} /></span> : '—'} />
       </dl>
 
+      <Section title="Mazo del proyecto final">
+        <MazoFicha a={a} />
+      </Section>
+
       <Section title="Aula">
         <div className="flex flex-wrap items-center gap-2">
           <select className="input" style={{ maxWidth: 300 }} value={a.aula_id ?? ''} onChange={(e) => p.onReassign(a, e.target.value)} aria-label={`Aula de ${a.username}`}>
@@ -232,6 +265,34 @@ function Ficha(p: Props & { a: Alumno; onBack?: () => void; onClose: () => void 
         <Compensar {...p} st={st} />
       </Section>
     </section>
+  )
+}
+
+function MazoFicha({ a }: { a: Alumno }) {
+  const [d, setD] = useState<DatosAlumno | null>(null)
+  const [error, setError] = useState('')
+  const [ver, setVer] = useState(false)
+  useEffect(() => {
+    let vivo = true
+    cargarMazoAlumno(a).then((x) => { if (vivo) setD(x) }).catch((e) => { if (vivo) setError((e as Error).message) })
+    return () => { vivo = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [a.id])
+  if (error) return <p className="alu-sub" style={{ margin: 0 }}>No se pudo cargar el mazo: {error}</p>
+  if (!d) return <p className="alu-sub" style={{ margin: 0 }}>Cargando el mazo…</p>
+  const algo = !!d.tabla || !!d.proyecto?.publicado_snapshot || !!d.proyecto?.python_code
+  return (
+    <div className="flex flex-col gap-3">
+      <CartelEstado d={d} />
+      {algo && (
+        <div>
+          <button type="button" className="sys-tool" aria-expanded={ver} onClick={() => { sfx.click(); setVer((v) => !v) }}>
+            {ver ? '× Cerrar el mazo' : 'Ver sus cartas y dibujos'}
+          </button>
+        </div>
+      )}
+      {ver && <VistaMazo d={d} />}
+    </div>
   )
 }
 

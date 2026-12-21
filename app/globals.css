@@ -911,7 +911,11 @@ input[type="number"], input[type="search"], textarea {
 }
 
 .desk-icon { background: none; border: none; cursor: pointer; padding: 6px 2px; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.desk-icon .desk-lbl { font-family: var(--font-text), monospace; font-size: 16px; line-height: 1; padding: 2px 4px; color: hsl(var(--tx)); text-align: center; }
+.desk-icon .desk-lbl { max-width: 100%; font-family: var(--font-text), monospace; font-size: 16px; line-height: 1; padding: 2px 4px; color: hsl(var(--tx)); text-align: center; }
+/* Íconos del escritorio docente: de arriba abajo y, si no entran en la altura, abren otra columna (nunca se salen del escritorio). */
+.desk-icons { display: grid; grid-auto-flow: column; align-content: start; gap: 4px 2px; flex-shrink: 0; min-height: 0; }
+.desk-icons .desk-icon { width: 100%; }
+.desk-icons .desk-lbl { font-size: 14px; padding: 2px; }
 .desk-icon:hover .desk-lbl, .desk-icon:focus-visible .desk-lbl { background: hsl(var(--tx)); color: hsl(var(--bg)); }
 .desk-icon:disabled { opacity: 0.4; cursor: default; }
 .desk-icon--on .desk-lbl { background: hsl(var(--accent)); color: var(--on-accent, hsl(var(--bg))); }
@@ -1011,6 +1015,22 @@ input[type="number"], input[type="search"], textarea {
 .alu-stats, .sys-stats { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; padding-bottom: 14px; border-bottom: 2px solid hsl(var(--tx)); }
 .alu-stats dd, .sys-stats dd { margin: 4px 0 0; }
 .alu-section + .alu-section { padding-top: 14px; border-top: 1px dashed hsl(var(--border2)); }
+/* El mazo del alumno (alumnos.exe y areatrabajo.exe): llena = publicado, punteada = armando. */
+.mazo-chip { display: inline-block; padding: 1px 6px; white-space: nowrap; font-family: var(--font-text), monospace; font-size: 15px; line-height: 1.1; border: 2px solid transparent; color: hsl(var(--tx3)); }
+.mazo-chip[data-tipo="publicado"] { background: hsl(var(--tx)); color: hsl(var(--bg)); border-color: hsl(var(--tx)); }
+.mazo-chip[data-tipo="desarrollo"] { color: hsl(var(--tx)); border: 2px dashed hsl(var(--tx2)); }
+.alu-row[aria-selected="true"] .mazo-chip, .sys-row[aria-selected="true"] .mazo-chip { color: hsl(var(--bg)); border-color: hsl(var(--bg) / 0.75); }
+.alu-row[aria-selected="true"] .mazo-chip[data-tipo="publicado"], .sys-row[aria-selected="true"] .mazo-chip[data-tipo="publicado"] { background: hsl(var(--bg)); color: hsl(var(--tx)); }
+.mazo-cartel { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 2px dashed hsl(var(--tx2)); }
+.mazo-cartel[data-tipo="publicado"] { border-style: solid; border-color: hsl(var(--tx)); box-shadow: 4px 4px 0 hsl(var(--tx) / 0.2); }
+.mazo-cartel[data-tipo="nada"] { color: hsl(var(--tx3)); }
+.mazo-carta { padding: 0; background: transparent; border: 2px solid transparent; cursor: pointer; }
+.mazo-carta:hover { border-color: hsl(var(--border2)); }
+.mazo-carta[aria-pressed="true"] { border-color: hsl(var(--tx)); }
+.mazo-carta:focus-visible { outline: 2px solid hsl(var(--accent)); outline-offset: 2px; }
+.mazo-datos { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 6px 18px; margin: 0; }
+.mazo-datos dd { margin: 2px 0 0; font-family: var(--font-text), monospace; font-size: 16px; color: hsl(var(--tx)); }
+.mazo-pre { margin: 0; padding: 10px; max-height: 220px; overflow: auto; border: 2px solid hsl(var(--border2)); background: hsl(var(--surface)); font-family: var(--font-mono), monospace; font-size: 12px; line-height: 1.4; white-space: pre; }
 .alu-rep {
   position: relative; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
   border: 2px dashed hsl(var(--tx3)); background: transparent;
@@ -4332,3 +4352,47 @@ html:root[data-season="halloween"] { --cursor-arrow: url("data:image/svg+xml,%3C
 @media (prefers-reduced-motion: reduce) { .mimazo-carta { animation: none; } }
 /* Siempre a la vista, también sobre la consola de la despedida (z 50). */
 .pres-mimazo { position: relative; z-index: 60; align-self: center; display: inline-flex !important; align-items: center; gap: 10px; min-height: 48px; margin: 0 16px 14px; padding: 8px 22px !important; font-size: 24px !important; }
+
+/* ── Fiesta de despedida (el kahoot de PyCraft): opciones, barras, podio, papelitos ── */
+.fiesta-op {
+  display: flex; align-items: stretch; gap: 0; width: 100%; min-height: 64px; text-align: left; cursor: pointer; padding: 0;
+  background: hsl(var(--surface)); color: hsl(var(--tx)); border: 2px solid hsl(var(--tx));
+  box-shadow: 4px 4px 0 hsl(var(--tx) / 0.2); font-family: var(--font-text), monospace;
+}
+.fiesta-op:disabled { cursor: default; }
+.fiesta-op:not(:disabled):hover, .fiesta-op:not(:disabled):focus-visible { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 hsl(var(--tx) / 0.28); outline: none; }
+.fiesta-op:not(:disabled):active { transform: translate(2px, 2px); box-shadow: none; }
+.fiesta-op__forma { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 58px; border-right: 2px solid hsl(var(--tx)); background: hsl(var(--surface)); }
+.fiesta-op--0 .fiesta-op__forma { background: hsl(var(--tx)); }
+.fiesta-op--1 .fiesta-op__forma { background: hsl(var(--accent)); }
+.fiesta-op--2 .fiesta-op__forma { background-color: hsl(var(--surface)); background-image: linear-gradient(45deg, hsl(var(--tx) / 0.45) 25%, transparent 25%, transparent 50%, hsl(var(--tx) / 0.45) 50%, hsl(var(--tx) / 0.45) 75%, transparent 75%); background-size: 6px 6px; }
+.fiesta-op__texto { display: flex; align-items: center; flex: 1; min-width: 0; padding: 10px 14px; line-height: 1.2; overflow-wrap: anywhere; }
+.fiesta-op--elegida { border-color: hsl(var(--accent)); box-shadow: 4px 4px 0 hsl(var(--accent) / 0.5); }
+.fiesta-op--correcta { background: hsl(var(--tx)); color: hsl(var(--bg)); }
+.fiesta-op--correcta .fiesta-op__forma { border-right-color: hsl(var(--bg)); }
+.fiesta-op--apagada { opacity: 0.4; }
+.fiesta-barra { width: 100%; background: hsl(var(--tx)); border: 2px solid hsl(var(--tx)); transform-origin: bottom; animation: fiesta-crece 420ms steps(6) both; }
+.fiesta-barra--correcta { background: hsl(var(--accent)); border-color: hsl(var(--accent)); }
+@keyframes fiesta-crece { from { transform: scaleY(0); } }
+.fiesta-escalon { animation: fiesta-sube 600ms steps(6) both; animation-delay: var(--retraso, 0ms); }
+@keyframes fiesta-sube { from { transform: translateY(100%); opacity: 0; } }
+.fiesta-entra { animation: fiesta-entra 260ms steps(4) both; animation-delay: var(--retraso, 0ms); }
+@keyframes fiesta-entra { from { opacity: 0; transform: translateY(8px); } }
+.fiesta-latido { animation: fiesta-latido 1s steps(2) infinite; }
+@keyframes fiesta-latido { 50% { transform: scale(1.08); } }
+.fiesta-confeti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fiesta-confeti i { position: absolute; top: -12px; width: 8px; height: 8px; background: hsl(var(--accent)); animation: fiesta-cae var(--dur, 3.2s) steps(16) infinite; animation-delay: var(--retraso, 0s); }
+.fiesta-confeti i:nth-child(3n) { background: hsl(var(--tx)); }
+.fiesta-confeti i:nth-child(4n) { width: 6px; height: 10px; background: hsl(var(--tx2)); }
+@keyframes fiesta-cae { to { transform: translate(var(--deriva, 20px), 110vh) rotate(180deg); } }
+.fiesta-burbuja { position: relative; background: hsl(var(--surface)); border: 2px solid hsl(var(--tx)); box-shadow: 4px 4px 0 hsl(var(--tx) / 0.2); padding: 10px 14px; font-family: var(--font-text), monospace; line-height: 1.25; }
+.fiesta-burbuja::before { content: ''; position: absolute; left: -10px; bottom: 14px; width: 10px; height: 10px; background: hsl(var(--surface)); border-left: 2px solid hsl(var(--tx)); border-bottom: 2px solid hsl(var(--tx)); transform: skewY(-35deg); }
+.fiesta-codigo { margin: 0; padding: 12px 16px; background: hsl(var(--bg)); border: 2px solid hsl(var(--tx)); font-family: var(--font-mono), monospace; line-height: 1.35; white-space: pre; overflow-x: auto; text-align: left; }
+.fiesta-jugador { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; background: hsl(var(--surface)); border: 2px solid hsl(var(--tx)); font-family: var(--font-text), monospace; }
+button.fiesta-jugador { cursor: pointer; color: inherit; }
+button.fiesta-jugador:hover { border-color: hsl(var(--danger)); text-decoration: line-through; }
+.fiesta-jugador--sin { opacity: 0.45; border-style: dashed; }
+@media (prefers-reduced-motion: reduce) {
+  .fiesta-barra, .fiesta-escalon, .fiesta-entra, .fiesta-latido { animation: none !important; }
+  .fiesta-confeti { display: none; }
+}

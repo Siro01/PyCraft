@@ -1,0 +1,1415 @@
+{
+  "version": 1,
+  "generado": "2026-12-18T17:11:22.452Z",
+  "mazos": [
+    {
+      "turno": "mañana",
+      "alias": "CódigoMalIdentadoXD",
+      "titulo": "los Creepers titanes",
+      "foto": {
+        "lema": "Explotan y no mueren",
+        "alias": "CódigoMalIdentadoXD",
+        "filas": [
+          {
+            "id": 1,
+            "tipo": "explosivo",
+            "color": "liso",
+            "poder": 2,
+            "nombre": "Creeper de las nieves",
+            "rareza": "comun",
+            "carga_explosiva": "10"
+          },
+          {
+            "id": 2,
+            "tipo": "explosivo",
+            "color": "rayas",
+            "poder": 2,
+            "nombre": "Creeper del desierto",
+            "rareza": "comun",
+            "carga_explosiva": "14"
+          },
+          {
+            "id": 3,
+            "tipo": "explosivo",
+            "color": "damero",
+            "poder": 4,
+            "nombre": "Creeper del jardín seco",
+            "rareza": "comun",
+            "carga_explosiva": "16"
+          },
+          {
+            "id": 4,
+            "tipo": "explosivo",
+            "color": "ondas",
+            "poder": 6,
+            "nombre": "Creeper de Patata Envenenada",
+            "rareza": "epica",
+            "carga_explosiva": "30"
+          },
+          {
+            "id": 5,
+            "tipo": "explosivo",
+            "color": "liso",
+            "poder": 6,
+            "nombre": "Creeper Genio",
+            "rareza": "epica",
+            "carga_explosiva": "10"
+          },
+          {
+            "id": 6,
+            "tipo": "explosivo",
+            "color": "rayas",
+            "poder": 10,
+            "nombre": "Creeper Dasher",
+            "rareza": "legendaria",
+            "carga_explosiva": "16"
+          }
+        ],
+        "equipo": "PYCRAFT MAÑANA",
+        "frases": {},
+        "gritos": {},
+        "titulo": "los Creepers titanes",
+        "disenos": {
+          "frente": {
+            "1": {
+              "p": "hhh0000000000hhhhhh0gggjggjg0hhhhhh0g00gg00g0hhhhhh0j00gg00g0hhhhhh0ggg00ggg0hhhhhh0gj0000jg0hhhhhh0gg0gg0gg0hhhhhh000gjgg000hhhhhhh000gj000hhhhhhhhh00gg00hhhhhhhhhh0gjgg0hhhhhhhh000gggj000hhhhhh0jggjgggg0hhhhhh0ggg00jgg0hhhhhh0gjg00ggj0hhhhhh0000000000hhh",
+              "liso": false
+            },
+            "2": {
+              "p": "rruuuuuuuuuuuurrrru9ss9sss9ssurrrruss80s9ssssurrrruss00ss80s9urrrrus9009s00ssurrrrussss00ssssurrrrusss0000ss9urrrruu9s0s90ssuurrrrruussssssuurrrrrrruss9sssurrrrrrrruussssuurrrrrrrrruss9surrrrrrrrruus9ssuurrrrrrruussssssuurrrrrruss9uus9surrrrrru9ssuuss9urrr",
+              "liso": false
+            },
+            "3": {
+              "p": "210000000000001221088888888880122108gf08888880122108ff088gf08012210800088000801221088880088880122108880000888012210888088088801221000888888000122111108888011112222210888801222222211088880112222211008888001122221008800880012222108880088801222210000000000122",
+              "liso": false
+            },
+            "4": {
+              "p": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk00000000000000000lgkglggkgggglg00gggkgglgglgggg00g0000ggkg0000k00g0000gggg0000g00k0000glgk0000g00g0000g00g0000l00lgggg0000ggggg00gggk000000glgk00gggg000000gggg00gglg00kg00gklg00kggggglgglgggg00000000000000000kk0glkglgklgk0kk",
+              "liso": false
+            },
+            "5": {
+              "p": "999999999999999900000000000000000kkkkkkkkkkkkkk00k00000kk00000k00k0a980kk089a0k00k099800008990k00k08880kk08880k00k00000kk00000k00lkkkkk00kkkkkl00llllk0000kllll00lllk00aa00klll00llllllaallllll00llllllllllllll00000000000000000990kkkkkkkkkk0999900llllllll0099",
+              "liso": false
+            },
+            "6": {
+              "p": "qqqqqqqrrqqqqqqqqqqrrrrrrrrrrqqqrrrrqqqqqqqqrrrrq00000000000000qq0jjjjjjjjjjjj0qq0jjjjjjjjjjjj0qr0gjrrrggrrrjg0rq0ggqqrggrqqgg0qq0igqqqiiqqqgi0qr0iiiiirriiiii0rq0iiirrqqrriii0qq0fffrqqqqrfff0qr0fffqqffqqfff0rq0ffffffffffff0qq00000000000000qrrrrrrrrrrrrrrrr",
+              "liso": false
+            }
+          },
+          "volteo": {
+            "chispa": "j",
+            "estilo": "giro",
+            "velocidad": "normal"
+          },
+          "reverso": null
+        },
+        "columnas": [
+          "id",
+          "nombre",
+          "tipo",
+          "poder",
+          "rareza",
+          "color",
+          "carga_explosiva"
+        ],
+        "orden_ids": [
+          6,
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "python_code": "# --- PASO 7 ---\nfilas = mi_reino(\"\"\"\n    SELECT *\n    FROM cartas\n\"\"\")\n\ndef carta(fila):\n    texto = f\"\"\"\n+------------------------+\n| {fila['nombre']}\n| Tipo: {fila['tipo']}   Color: {fila['color']}\n| Poder: {fila['poder']}\n| Rareza: {fila['rareza']}\n+------------------------+\"\"\"\n    return texto\n\nfor fila in filas:\n    print(carta(fila))\n\n# --- PASO 8 ---\ntopes = {}\nfor regla in mi_reino(\"SELECT * FROM reglas\"):\n    topes[regla[\"rareza\"]] = regla[\"poder_max\"]\n\ndef revisar(fila):\n    tope = topes[fila[\"rareza\"]]\n    if fila[\"poder\"] >= 1 and fila[\"poder\"] <= tope:\n        return True\n    else:\n        return False\n\nfor fila in mi_reino(\"SELECT * FROM cartas\"):\n    if revisar(fila):\n        print(\"OK  \", fila[\"nombre\"])\n    else:\n        print(\"ROTA\", fila[\"nombre\"])\n",
+        "publicado_at": "2026-12-15T13:55:10.883Z",
+        "textos_carta": {
+          "1": "\n+------------------------+\n| Creeper de las nieves\n| Tipo: explosivo   Color: liso\n| Poder: 2\n| Rareza: comun\n+------------------------+",
+          "2": "\n+------------------------+\n| Creeper del desierto\n| Tipo: explosivo   Color: rayas\n| Poder: 2\n| Rareza: comun\n+------------------------+",
+          "3": "\n+------------------------+\n| Creeper del jardín seco\n| Tipo: explosivo   Color: damero\n| Poder: 4\n| Rareza: comun\n+------------------------+",
+          "4": "\n+------------------------+\n| Creeper de Patata Envenenada\n| Tipo: explosivo   Color: ondas\n| Poder: 6\n| Rareza: epica\n+------------------------+",
+          "5": "\n+------------------------+\n| Creeper Genio\n| Tipo: explosivo   Color: liso\n| Poder: 6\n| Rareza: epica\n+------------------------+",
+          "6": "\n+------------------------+\n| Creeper Dasher\n| Tipo: explosivo   Color: rayas\n| Poder: 10\n| Rareza: legendaria\n+------------------------+"
+        }
+      }
+    },
+    {
+      "turno": "mañana",
+      "alias": "NOSE",
+      "titulo": "siempre clash",
+      "foto": {
+        "lema": "los monta perros",
+        "alias": "NOSE",
+        "filas": [
+          {
+            "id": 1,
+            "tipo": "tropa",
+            "color": "liso",
+            "poder": 3,
+            "elixir": 4,
+            "nombre": "Monta perros",
+            "rareza": "comun"
+          },
+          {
+            "id": 2,
+            "tipo": "tropa",
+            "color": "rayas",
+            "poder": 5,
+            "elixir": 4,
+            "nombre": "duende lanza cohetes",
+            "rareza": "comun"
+          },
+          {
+            "id": 3,
+            "tipo": "tropa",
+            "color": "damero",
+            "poder": 4,
+            "elixir": 6,
+            "nombre": "pandilla de pekkas",
+            "rareza": "comun"
+          },
+          {
+            "id": 4,
+            "tipo": "tropa",
+            "color": "ondas",
+            "poder": 9,
+            "elixir": 8,
+            "nombre": "barril de caballeros",
+            "rareza": "epica"
+          },
+          {
+            "id": 5,
+            "tipo": "tropa",
+            "color": "liso",
+            "poder": 4,
+            "elixir": 9,
+            "nombre": "mega pekka",
+            "rareza": "comun"
+          },
+          {
+            "id": 6,
+            "tipo": "tropa,",
+            "color": "rayas",
+            "poder": 5,
+            "elixir": 7,
+            "nombre": "ejercito de bombarderos",
+            "rareza": "comun"
+          }
+        ],
+        "equipo": "PYCRAFT MAÑANA",
+        "frases": {},
+        "gritos": {},
+        "titulo": "siempre clash",
+        "disenos": {
+          "frente": {
+            "1": {
+              "p": "......0000...........0hhh0...........0ggg0...........0g0g0............0g0............07770..........0777770.........0005500........00iiiii00......0hh0iii0hh0.....0h90iii09h0.....0hh0iii0hh0......hhhhhhhhh........h..h..h.........hh.hh.hh....................",
+              "liso": false
+            },
+            "2": {
+              "p": "sssssssssssiissssssssssssssiaasssssssssssssiaassssssssssssfffssssssssssss22ssssssskkkkkk22ssssssskkkkkkkk20sssssskakkkkakk00ssssskkkkkkkk000sssssskk00kk000sssssssskkkkkk0sssssssshkkkkkkkhsssssshkk2222kkhssssssshhhhhhhhsssssssshkkhkkhsssssssssh00h00hsssssss",
+              "liso": false
+            },
+            "3": {
+              "p": "jjjjjjjjjjjjjjjjjjfjjjjjffjjjjjjj0220jj0220jjjjjj2222jj2222jjjjjj2002jj2002jjjjjj2222jj2222jjjjjjjqqjjjjqqjjjjjjjqsqajjqsqajjjjjjqsqajjqsqajjjjjjjqajjjjqajjjjjjjjqajjjjqajjjjjjjj00jjjj00jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj",
+              "liso": false
+            },
+            "4": {
+              "p": "......ff.............88888..........8888888.........8088088........888888888........hhhhhhhaaaaa...h5h5hhh5h.......h5h5hhh5h........hhhhhhh........h0h5hhh5h.......h0h5hhh5ha.......hhhhhhhaaaaa.....55555............aaa.............aa........................",
+              "liso": false
+            },
+            "5": {
+              "p": "......................................dd.............0dd0..........02222220.......0222222220.....022qq22qq220....022222222220.....0221111220.......02tttt20.........011110.........0100.010........0100.010........0000.0000....................................",
+              "liso": false
+            },
+            "6": {
+              "p": "2222222222222222222222222222222222220000002222222220aaaaaa0222222220a0aa0a0222222220aaaaaa02222222220a00a0222222222220aa0222222222220aaaa02222222220aaaaaa0202222220a0a0a0a0i0222220aaaaaa00002222220aaaa000022222220a0a0a02222222220a0a0a0222222222000000222222",
+              "liso": false
+            }
+          },
+          "volteo": {
+            "chispa": "d",
+            "estilo": "salto",
+            "velocidad": "normal"
+          },
+          "reverso": "qqqqqqqqqqqqqqqqqiqiqiqiiqiqiqiqqqqqqqqqqqqqqqqqqiqirrrrrrrriqiqqqqiirrrrrriiqqqqiqirrrqqrrriqiqqqqrrrqiiqrrrqqqqiqrrqqiiqqrrqiqqqqrrqissiqrrqqqqiqrqissssiqrqiqqqqqissjjssiqqqqqqqqissjjssiqqqqqiqrqissssiqrqiqqqqrrqissiqrrqqqqiqrrqqiiqqrrqiqqqqrrrqiiqrrrqqqqiqirrrqqrrriqiqqqqiirrrrrriiqqqqiqirrrrrrrriqiqqqqqqqqqqqqqqqqqqiqiqiqiiqiqiqiqqqqqqqqqqqqqqqqq"
+        },
+        "columnas": [
+          "id",
+          "nombre",
+          "tipo",
+          "poder",
+          "rareza",
+          "color",
+          "elixir"
+        ],
+        "orden_ids": [
+          4,
+          2,
+          6,
+          3,
+          5,
+          1
+        ],
+        "python_code": "\n",
+        "publicado_at": "2026-12-15T13:46:48.720Z",
+        "textos_carta": {}
+      }
+    },
+    {
+      "turno": "mañana",
+      "alias": "ramirodev",
+      "titulo": "The Pycraft Bugs",
+      "foto": {
+        "lema": "juntos somos fuertes",
+        "alias": "ramirodev",
+        "filas": [
+          {
+            "id": 1,
+            "tipo": "robot",
+            "color": "liso",
+            "poder": 3,
+            "nombre": "Boty,Botom,Bety",
+            "rareza": "comun",
+            "descarga": 0
+          },
+          {
+            "id": 2,
+            "tipo": "planta",
+            "color": "rayas",
+            "poder": 3,
+            "nombre": "Carlivora",
+            "rareza": "comun",
+            "descarga": 5
+          },
+          {
+            "id": 3,
+            "tipo": "Error",
+            "color": "damero",
+            "poder": 3,
+            "nombre": "Error Bendy",
+            "rareza": "comun",
+            "descarga": 7
+          },
+          {
+            "id": 4,
+            "tipo": "marioneta",
+            "color": "ondas",
+            "poder": 4,
+            "nombre": "Glitch Marionette",
+            "rareza": "comun",
+            "descarga": 8
+          },
+          {
+            "id": 5,
+            "tipo": "juguete",
+            "color": "liso",
+            "poder": 7,
+            "nombre": "Glow Catnap",
+            "rareza": "epica",
+            "descarga": 9
+          },
+          {
+            "id": 6,
+            "tipo": "Animal",
+            "color": "rayas",
+            "poder": 10,
+            "nombre": "Rodolfo",
+            "rareza": "legendaria",
+            "descarga": 10
+          }
+        ],
+        "equipo": "PYCRAFT MAÑANA",
+        "frases": {},
+        "gritos": {
+          "1": "a",
+          "2": "esto fue pan comido",
+          "3": "Gane",
+          "4": "Hurraaaaaa",
+          "5": "Los deje en el suelo",
+          "6": "XD"
+        },
+        "titulo": "The Pycraft Bugs",
+        "disenos": {
+          "frente": {
+            "1": {
+              "p": "2222222222222222222222222222222222222288882222222222228888222222222222888822222288822228822228888882nnnnnnnn28888882n0a00a0n28882822n0a00a0n2282nnnnnnn00nnnnnnnn0a0a0n00n0a0a0nn0a0a0nnnn0a0a0nn00000noon00000nnnnnnnnnnnnnnnnn2nooonnnnnnooon22nnnnn2222nnnnn2",
+              "liso": false
+            },
+            "2": {
+              "p": "22ccccc22222222222cdddc22222222222ccddc222222222ccddcclllll22222cdcdlkkkkkkl2222cddlkkabbakkl222cddlkabbbbakl222ccllkbbbbbbkkl2222lkabbbbbbakl2222lkbbbbbbbbkl2222lkkbccccbkkl22222lkaccccakl2222222kkaccakk22222222llkkkkll2222222222llll2222222222222nn2222222",
+              "liso": false
+            },
+            "3": {
+              "p": "222222222222222222200022220002222200002222000f2220000002200000ff200iii0000iii002000iiii00iiii00020i000iiii000i0220ii00iiii00iiff000ii0iiii0ii00020ii00iiii00ii0220i000iiii000iff000iii0ii0ii000022000ii00ii000f2222200000000f22222222222222222222222222222222222",
+              "liso": false
+            },
+            "4": {
+              "p": "22qq000007770222222aaaaaaaaa7777qqqaaaaaaaaaaa0200aaaaaaaaaa7777qqqaaaaaaaaaaaa00aaaaaaaaaaaaa77qqa000aaaa000aa00a00000aa00000a00aaa77aaaa77aa770bba77aaaa77abb0qqba77bbbb77abb00bba00000000ab7700aa00000000aa00qq0aa000000aa0022000aabbbbaa0772qqq0000000070222",
+              "liso": false
+            },
+            "5": {
+              "p": "aaaa22222222aaaaakka88222288akkaakl8aa2222aa8lkaakllaaaaaaaallkaaaaakkkaakkkaaaa2aakaakkkkaakaa22ak999akka999ka22ak9009kk9009ka2aaa9009kk9009aaaakk9009kk9009kkaakk9999kk9999kkaak00kkk00kkk00kaaa000000000000aa2ak0000000000ka22aak00000000kaa222aaaaaaaaaaaa22",
+              "liso": false
+            },
+            "6": {
+              "p": "2222222222222222200000022000000200ssss0000ssss0000ssss0dd0ssss0000ssss0110ssss0000ssss0dd0ssss0000000001100000000dddddddddddddd00d000dddddd000d00ddddccccccdddd00vvddcddddcddvv00ddddccddccdddd020dddccccccddd02220000000000002222220qqqqqq022222222000000002222",
+              "liso": false
+            }
+          },
+          "volteo": {
+            "chispa": "p",
+            "estilo": "giro",
+            "velocidad": "normal"
+          },
+          "reverso": "ccccccccccccccccciciciciicicicicccccccccccccccccciciqqqqqqqqicicccciiqqqqqqiicccciciqqqqqqqqiciccccqqqqiiqqqqccccicqqqqiiqqqqciccccqqqiddiqqqccccicqqiddddiqqciccccciddjjddicccccccciddjjddicccccicqqiddddiqqciccccqqqiddiqqqccccicqqqqiiqqqqciccccqqqqiiqqqqcccciciqqqqqqqqicicccciiqqqqqqiicccciciqqqqqqqqicicccccccccccccccccciciciciiciciciccccccccccccccccc"
+        },
+        "columnas": [
+          "id",
+          "nombre",
+          "tipo",
+          "poder",
+          "rareza",
+          "color",
+          "descarga"
+        ],
+        "orden_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "python_code": "# --- MEJORA · Presentador ---\ndef describir(fila):\n    return fila[\"nombre\"] + \", \" + fila[\"rareza\"] + \" de \" + fila[\"\"] + \", poder \" + str(fila[\"poder\"])\n\n# --- PASO 7 ---\nfilas = mi_reino(\"\"\"\n    SELECT *\n    FROM ___\n\"\"\")\n\ndef carta(fila):\n    texto = f\"\"\"\n+------------------------+\n| {fila['___']}\n| Tipo: {fila['tipo']}   Color: {fila['color']}\n| Poder: {fila['___']}\n| Rareza: {fila['rareza']}\n+------------------------+\"\"\"\n    return texto\n\nfor fila in filas:\n    print(carta(fila))\n",
+        "publicado_at": "2026-12-16T12:30:04.216Z",
+        "textos_carta": {}
+      }
+    },
+    {
+      "turno": "mañana",
+      "alias": "Santino Giordano",
+      "titulo": "DRAGOUNIÓN",
+      "foto": {
+        "lema": "Los reyes de la sala",
+        "alias": "Santino Giordano",
+        "filas": [
+          {
+            "id": 1,
+            "tipo": "Dragon",
+            "carga": "70",
+            "color": "liso",
+            "poder": 3,
+            "nombre": "Mushu",
+            "rareza": "comun"
+          },
+          {
+            "id": 2,
+            "tipo": "Dragon",
+            "carga": "65",
+            "color": "rayas",
+            "poder": 3,
+            "nombre": "Chimuelo",
+            "rareza": "comun"
+          },
+          {
+            "id": 3,
+            "tipo": "Dragon",
+            "carga": "80",
+            "color": "damero",
+            "poder": 4,
+            "nombre": "Spyro",
+            "rareza": "comun"
+          },
+          {
+            "id": 4,
+            "tipo": "Dragon",
+            "carga": "87",
+            "color": "liso",
+            "poder": 6,
+            "nombre": "Dragonite",
+            "rareza": "epica"
+          },
+          {
+            "id": 5,
+            "tipo": "Dragon",
+            "carga": "80",
+            "color": "liso",
+            "poder": 6,
+            "nombre": "Dragon del end",
+            "rareza": "epica"
+          },
+          {
+            "id": 6,
+            "tipo": "Dragon",
+            "carga": "100",
+            "color": "ondas",
+            "poder": 8,
+            "nombre": "Shen Long",
+            "rareza": "legendaria"
+          }
+        ],
+        "equipo": "PYCRAFT MAÑANA",
+        "frases": {},
+        "gritos": {},
+        "titulo": "DRAGOUNIÓN",
+        "disenos": {
+          "frente": {
+            "1": {
+              "p": "ttttttttqtttttttttttqqtqqttcttttttttqtccbtctttttttttcccbccccttttttttctc90c90btttttttcttccccbbtttttttttttia2aittttttttitticitittittctttiitcittiittctctttcccictttttbbcttctciitctttttbctttcciicttttttttcccciicttttttttttttcttctttttttttttcctccttttttttttttttttttttt",
+              "liso": false
+            },
+            "2": {
+              "p": "kkkkkkkkkkkkkkkkkkk0kkkkkkkk0kkkkkk00kkkkkk00kkkkk00kkkkkkkk00kkkk00kk0kk0kk00kkkk000k0000k000kkkkkk00000000kkkk00k0000000000k000000ll0000ll0000k000l0l00l0l000kkkk0l0l00l0l0kkk00k0000000000k00k00000dddd00000kkkkk000dd000kkkkkkkkk000000kkkkkkkkkkkkkkkkkkkkk",
+              "liso": false
+            },
+            "3": {
+              "p": "ssss00sss00h0sssaaas0h0s0i0e0ssaaaaa0eh0ijje0aaaaasss077aaia0saa000ss077a0700ssshgh0s076777660s0cbbg00076667600g0cbghg00777000ecs00cg7777ii70gc0sss077777jj7000pnn067767ii070ppp0066766760070nnni600a007a00a0nnnjinn0nn00nn0nnnn00nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+              "liso": false
+            },
+            "4": {
+              "p": "ssaassssssssssssaaaasss00sssssaaaaas880ff088saaasss8s08ff80s8saasssss0affa0ssssssfss0f0ff0f0ssfsfqfss0ffff0ssfqffqqff000000ffqqffqq00ffggff00qqfsf0ff0f88f0ff0fsss0f0fggggf0f0sssss00f8888f00ssaaass0fggggf0ssaaaas0ff0000ff0ssaass0ff0ss0ff0ssassss00ssss00ssss",
+              "liso": false
+            },
+            "5": {
+              "p": "666666666666666666666666666666666666666666666666666626266626666666600006620266666667d00662002666600000062020266660000002022266666666002021666666666600002666000666660022022000006666600000000.02jjjjj0000000jj00jjjjj00jjj00jj02jjjj000jj000j02jjjjjjjjjjjjjjjjj",
+              "liso": false
+            },
+            "6": {
+              "p": "......hh...h.....k.....h..h.....k.k..bnnnh.........kbbnnbnn........nnnnbbnn.........nnk.ggn............kggn...........ggnn..nnn.....gggnn..nngn....ggnnn..nng.n...gnnn....ng..n...gnn....ng..nn....gnn...ng.nng.....ggnnnnnngg........gggggg.............n......",
+              "liso": false
+            }
+          },
+          "volteo": {
+            "chispa": "j",
+            "estilo": "giro",
+            "velocidad": "normal"
+          },
+          "reverso": "qqqqqqqqqqqqqqqqqiqiqiqiiqiqiqiqqqqqqqqqqqqqqqqqqiqirrrrrrrriqiqqqqiirrrrrriiqqqqiqirrrqqrrriqiqqqqrrrqiiqrrrqqqqiqrrqqiiqqrrqiqqqqrrqissiqrrqqqqiqrqissssiqrqiqqqqqissjjssiqqqqqqqqissjjssiqqqqqiqrqissssiqrqiqqqqrrqissiqrrqqqqiqrrqqiiqqrrqiqqqqrrrqiiqrrrqqqqiqirrrqqrrriqiqqqqiirrrrrriiqqqqiqirrrrrrrriqiqqqqqqqqqqqqqqqqqqiqiqiqiiqiqiqiqqqqqqqqqqqqqqqqq"
+        },
+        "columnas": [
+          "id",
+          "nombre",
+          "tipo",
+          "poder",
+          "rareza",
+          "color",
+          "carga"
+        ],
+        "orden_ids": [
+          6,
+          4,
+          5,
+          3,
+          1,
+          2
+        ],
+        "python_code": "# --- PASO 8 ---\ntopes = {}\nfor regla in mi_reino(\"SELECT * FROM reglas\"):\n    topes[regla[\"rareza\"]] = regla[\"poder_max\"]\n\ndef revisar(fila):\n    tope = topes[fila[\"rareza\"]]\n    if fila[\"poder\"] >= 1 and fila[\"poder\"] <= tope:\n        return True\n    else:\n        return False\n\nfor fila in mi_reino(\"SELECT * FROM cartas\"):\n    if revisar(fila):\n        print(\"OK  \", fila[\"nombre\"])\n    else:\n        print(\"ROTA\", fila[\"nombre\"])\n",
+        "publicado_at": "2026-12-15T13:49:52.773Z",
+        "textos_carta": {}
+      }
+    },
+    {
+      "turno": "tarde",
+      "alias": "ale",
+      "titulo": "El truco",
+      "foto": {
+        "lema": "\"el mejor juego de argentina\"",
+        "alias": "ale",
+        "filas": [
+          {
+            "id": 1,
+            "FAMA": 1,
+            "tipo": "truco",
+            "color": "liso",
+            "poder": 5,
+            "nombre": "macho furioso",
+            "rareza": "comun"
+          },
+          {
+            "id": 2,
+            "FAMA": 1,
+            "tipo": "truco",
+            "color": "rayas",
+            "poder": 5,
+            "nombre": "7 de espada furioso",
+            "rareza": "comun"
+          },
+          {
+            "id": 3,
+            "FAMA": 1,
+            "tipo": "truco",
+            "color": "liso",
+            "poder": 4,
+            "nombre": "3 de copa furioso",
+            "rareza": "comun"
+          },
+          {
+            "id": 4,
+            "FAMA": 20,
+            "tipo": "truco",
+            "color": "ondas",
+            "poder": 7,
+            "nombre": "7 DE ORO",
+            "rareza": "epica"
+          },
+          {
+            "id": 5,
+            "FAMA": 60,
+            "tipo": "truco",
+            "color": "liso",
+            "poder": 5,
+            "nombre": "Hembra",
+            "rareza": "comun"
+          },
+          {
+            "id": 6,
+            "FAMA": 75,
+            "tipo": "truco",
+            "color": "rayas",
+            "poder": 3,
+            "nombre": "2 de copas",
+            "rareza": "comun"
+          }
+        ],
+        "equipo": "PYCRAFT TARDE",
+        "frases": {},
+        "gritos": {},
+        "titulo": "El truco",
+        "disenos": {
+          "frente": {
+            "1": {
+              "p": "............................000............04430..........04430..........04430..........04430..........04430......00..04430.......0i004430.........0ii430...........0ii0...........0ihh00.........0ih0.0i0.......0ch0...00.......0c0..............0.............",
+              "liso": false
+            },
+            "2": {
+              "p": ".....................000000..........0hhhh0..........000000...........0ss0............0ss0...........00ss00.........0ssssss0.......0suuuuuus0.....0su4uuuuuus0....0su4uuuuuts0....0suuuuuuuts0....0suuuuuutts0.....0stttttts0.......00000000....................",
+              "liso": false
+            },
+            "3": {
+              "p": ".....................................................................................000000.........0......0........0......0........0......0........0......0........00....00.........0....0...........0000......................................................",
+              "liso": false
+            },
+            "4": {
+              "p": ".................ii.....ii.......ji.....ji.......................................ii..ii.ii.......ji..ji.ji.......................................ii.....ii.......ji.....ji.......................................ii.....ii.......ji.....ji......................",
+              "liso": false
+            },
+            "5": {
+              "p": "........................................................................88............88ll8..........88kkk8.........88lcck8........8lclk888........8lckk8..........8lc88..........88k88.........8.888...........888.............88...............8..............",
+              "liso": false
+            },
+            "6": {
+              "p": "..................................................................888888.....88..888..888...8888.8......8..88..8.8cccc..8.8..dd8.8cccccc8.8dddd8.888cc888.8dddd8...8888...888888...8228.....888....8228.....888..88822888..88888.88222288..88888.88888888..88888",
+              "liso": false
+            }
+          },
+          "volteo": {
+            "chispa": "g",
+            "estilo": "barrido",
+            "velocidad": "rapida"
+          },
+          "reverso": "000000000000000000000000000000000000000000000000cccccccc0c0c0cc000c00c0c0c0c0c0000c00ccc0c0c0c0000c00cc.0c0c0c0000c00c0c0ccc0cc000000000000000000ccc0000000000000c0c0000000000000c0c0000000000000c0c0000000000000ccc00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "columnas": [
+          "id",
+          "nombre",
+          "tipo",
+          "poder",
+          "rareza",
+          "color",
+          "FAMA"
+        ],
+        "orden_ids": [
+          4,
+          1,
+          2,
+          5,
+          3,
+          6
+        ],
+        "python_code": "# --- PASO 7 ---\nfilas = mi_reino(\"\"\"\n    SELECT *\n    FROM cartas\n\"\"\")\n\ndef carta(fila):\n    texto = f\"\"\"\n+------------------------+\n| {fila['nombre']}\n| Tipo: {fila['tipo']}   Color: {fila['color']}\n| Poder: {fila['poder']}\n| Rareza: {fila['rareza']}\n+------------------------+\"\"\"\n    return texto\n\nfor fila in filas:\n    print(carta(fila))\n\n# --- PASO 8 ---\ntopes = {}\nfor regla in mi_reino(\"SELECT * FROM reglas\"):\n    topes[regla[\"rareza\"]] = regla[\"poder_max\"]\n\ndef revisar(fila):\n    tope = topes[fila[\"rareza\"]]\n    if fila[\"poder\"] >= 1 and fila[\"poder\"] <= tope:\n        return True\n    else:\n        return False\n\nfor fila in mi_reino(\"SELECT * FROM cartas\"):\n    if revisar(fila):\n        print(\"OK  \", fila[\"nombre\"])\n    else:\n        print(\"ROTA\", fila[\"nombre\"])\n",
+        "publicado_at": "2026-12-17T19:28:28.821Z",
+        "textos_carta": {
+          "1": "\n+------------------------+\n| macho furioso\n| Tipo: truco   Color: liso\n| Poder: 5\n| Rareza: comun\n+------------------------+",
+          "2": "\n+------------------------+\n| 7 de espada furioso\n| Tipo: truco   Color: rayas\n| Poder: 5\n| Rareza: comun\n+------------------------+",
+          "3": "\n+------------------------+\n| 3 de copa furioso\n| Tipo: truco   Color: liso\n| Poder: 4\n| Rareza: comun\n+------------------------+",
+          "4": "\n+------------------------+\n| 7 DE ORO\n| Tipo: truco   Color: ondas\n| Poder: 7\n| Rareza: epica\n+------------------------+",
+          "5": "\n+------------------------+\n| Hembra\n| Tipo: truco   Color: liso\n| Poder: 5\n| Rareza: comun\n+------------------------+",
+          "6": "\n+------------------------+\n| 2 de copas\n| Tipo: truco   Color: rayas\n| Poder: 3\n| Rareza: comun\n+------------------------+"
+        }
+      }
+    },
+    {
+      "turno": "tarde",
+      "alias": "batistuta5000",
+      "titulo": "Villanos",
+      "foto": {
+        "lema": "NO HAY PIEDAD ACA",
+        "alias": "batistuta5000",
+        "filas": [
+          {
+            "id": 1,
+            "tipo": "vilanos",
+            "color": "liso",
+            "poder": 5,
+            "nombre": "Darth Vader",
+            "rareza": "comun",
+            "Villanos": 100
+          },
+          {
+            "id": 2,
+            "tipo": "villanos",
+            "color": "liso",
+            "poder": 5,
+            "nombre": "Dr Doom",
+            "rareza": "comun",
+            "Villanos": 105
+          },
+          {
+            "id": 3,
+            "tipo": "villanos",
+            "color": "liso",
+            "poder": 4,
+            "nombre": "Thanos",
+            "rareza": "comun",
+            "Villanos": 150
+          },
+          {
+            "id": 4,
+            "tipo": "vilanos",
+            "color": "ondas",
+            "poder": 8,
+            "nombre": "Darth Maul",
+            "rareza": "epica",
+            "Villanos": 75
+          },
+          {
+            "id": 5,
+            "tipo": "villanos",
+            "color": "liso",
+            "poder": 3,
+            "nombre": "Loki",
+            "rareza": "comun",
+            "Villanos": 80
+          },
+          {
+            "id": 6,
+            "tipo": "villanos",
+            "color": "rayas",
+            "poder": 4,
+            "nombre": "Darth Sidius",
+            "rareza": "comun",
+            "Villanos": 155
+          }
+        ],
+        "equipo": "PYCRAFT TARDE",
+        "frases": {},
+        "gritos": {},
+        "titulo": "Villanos",
+        "disenos": {
+          "frente": {
+            "1": {
+              "p": ".....................000000.........00000000.......0011111100......0011111100...c..0015115100...c.001151151100..c.001111111100..c.051512215150..c.010122221010..c..0000000000...c.00202002020...c000202002020...0000202002020...00.0000qc0000...00.0022002200...",
+              "liso": false
+            },
+            "2": {
+              "p": "..................................000000000000...0kkkkkkkkkkkk0.0kkkk222222kkkk00kkkaa2222aakkk00kk2002222002kk00kk2222222222kk00kk2222222222kk00kkk22222222kkk00kkkk222222kkkk0.0kkkkkkkkkkkk0...000000000000..................................................",
+              "liso": false
+            },
+            "3": {
+              "p": "...................................0000000000.....0qqqqiiqqqq0...0qqqqiiiiqqqq0..0qqqiiiiiiqqq0..0iiiiiiiiiiii0..0iiiiiiiiiiii0..0iiiiiiiiiiii0..0uudduuuudduu0..0uuudduudduuu0..0uuuuuuuuuuuu0..0uuttttttttuu0...0u77777777u0.....0000000000...................",
+              "liso": false
+            },
+            "4": {
+              "p": "...b.b.bb.b.b....b.b.bbbbbb.b.b.bb.b0bbbbbb0b.bb.bbbbbb00bbbbbb..0bbbb0000bbbb0..0000b0000b0000..00b0b0000b0b00..0bbib0000bibb0..00b00000000b00..00000000000000..000b0iiii0b000...00b0b00b0b00.....000bbbb000...................................................",
+              "liso": false
+            },
+            "5": {
+              "p": "..................0..........0...0i0........0i0.00i0........0i000ni00......00in00nnni000000innn0000nniiiiiinn0000j00nniiiinn00j00j00nnnnnnnn00j00jjj00000000jjj000jjj0jjjj0jjj00.0jjj0jjjj0jjj0..00jjjjjjjjjj00....00jjjjjj00.......00000000....................",
+              "liso": false
+            },
+            "6": {
+              "p": ".....................000000.........00gggg00.......00gggggg00......0gggggggg0.....00ibggggbi00....0gibbggbbig0...00ggiiggiigg00..0gggggggggggg0..0gggggggggggg0...000000000000..................................................................................",
+              "liso": false
+            }
+          },
+          "volteo": {
+            "chispa": "a",
+            "estilo": "salto",
+            "velocidad": "lenta"
+          },
+          "reverso": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa00aaaaaaaaaaaaa0kk0aaaaaaaaaaa0kkkk0aaaaaaaaa0kkkkkk0aaaaaaa0k22kk22k0aaaaaa0k22kk22k0aaaaaa0kkkkkkkk0aaaaaaa0kkkkkk0aaaaaaa0n000000n0aaaaa0n2nnnnnn2n0aaa0n22iinnii22n0aa0n2nnnnnnnn2n0aa0n0000000000n0aaa0aa020020aa0aaaaaaa000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "columnas": [
+          "id",
+          "nombre",
+          "tipo",
+          "poder",
+          "rareza",
+          "color",
+          "Villanos"
+        ],
+        "orden_ids": [
+          4,
+          1,
+          2,
+          3,
+          6,
+          5
+        ],
+        "python_code": "# --- PASO 7 ---\nfilas = mi_reino(\"\"\"\n    SELECT *\n    FROM cartas\n\"\"\")\n\ndef carta(fila):\n    texto = f\"\"\"\n+------------------------+\n| {fila['nombre']}\n| Tipo: {fila['tipo']}   Color: {fila['color']}\n| Poder: {fila['rareza']}\n| Rareza: {fila['rareza']}\n+------------------------+\"\"\"\n    return texto\n\nfor fila in filas:\n    print(carta(fila))\n\n# --- PASO 8 ---\ntopes = {}\nfor regla in mi_reino(\"SELECT * FROM reglas\"):\n    topes[regla[\"rareza\"]] = regla[\"poder_max\"]\n\ndef revisar(fila):\n    tope = topes[fila[\"rareza\"]]\n    if fila[\"poder\"] >= 1 and fila[\"poder\"] <= tope:\n        return True\n    else:\n        return False\nfor fila in mi_reino(\"SELECT * FROM cartas\"):\n    if revisar(fila):\n        print(\"OK  \", fila[\"nombre\"])\n    else:\n        print(\"ROTA\", fila[\"nombre\"])",
+        "publicado_at": "2026-12-15T20:40:04.977Z",
+        "textos_carta": {
+          "1": "\n+------------------------+\n| Darth Vader\n| Tipo: vilanos   Color: liso\n| Poder: comun\n| Rareza: comun\n+------------------------+",
+          "2": "\n+------------------------+\n| Dr Doom\n| Tipo: villanos   Color: liso\n| Poder: comun\n| Rareza: comun\n+------------------------+",
+          "3": "\n+------------------------+\n| Thanos\n| Tipo: villanos   Color: liso\n| Poder: comun\n| Rareza: comun\n+------------------------+",
+          "4": "\n+------------------------+\n| Darth Maul\n| Tipo: vilanos   Color: ondas\n| Poder: epica\n| Rareza: epica\n+------------------------+",
+          "5": "\n+------------------------+\n| Loki\n| Tipo: villanos   Color: liso\n| Poder: comun\n| Rareza: comun\n+------------------------+",
+          "6": "\n+------------------------+\n| Darth Sidius\n| Tipo: villanos   Color: rayas\n| Poder: comun\n| Rareza: comun\n+------------------------+"
+        }
+      }
+    },
+    {
+      "turno": "tarde",
+      "alias": "EL TERRENEITOR",
+      "titulo": "Mazo test",
+      "foto": {
+        "lema": "Lema test",
+        "alias": "EL TERRENEITOR",
+        "filas": [
+          {
+            "id": 1,
+            "tipo": "robot",
+            "color": "liso",
+            "poder": 5,
+            "nombre": "tostadora furiosa",
+            "rareza": "rara",
+            "bateria": 80
+          },
+          {
+            "id": 2,
+            "tipo": "objeto",
+            "color": "rayas",
+            "poder": 9,
+            "nombre": "juego de cubos",
+            "rareza": "epica",
+            "bateria": 800
+          },
+          {
+            "id": 3,
+            "tipo": "juego",
+            "color": "damero",
+            "poder": 2,
+            "nombre": "minecraft de cubos",
+            "rareza": "rara",
+            "bateria": 8000
+          },
+          {
+            "id": 4,
+            "tipo": "jugador",
+            "color": "ondas",
+            "poder": 5,
+            "nombre": "el minecraftero",
+            "rareza": "comun",
+            "bateria": 40
+          },
+          {
+            "id": 5,
+            "tipo": "bloque",
+            "color": "liso",
+            "poder": 3,
+            "nombre": "El bloquero",
+            "rareza": "epica",
+            "bateria": 40
+          },
+          {
+            "id": 6,
+            "tipo": "personaje",
+            "color": "rayas",
+            "poder": 5,
+            "nombre": "El contructor",
+            "rareza": "comun",
+            "bateria": 40
+          }
+        ],
+        "equipo": "PYCRAFT TARDE",
+        "frases": {},
+        "gritos": {},
+        "titulo": "Mazo test",
+        "disenos": {
+          "frente": {
+            "1": {
+              "p": "oiiiiiiiiiiiiiiiiiiiiioiiiiiiioii0ii0iiiiii0ii0ii0990i0ii0i0990ii999990ii099999ii99009iiii90099ii99009iiii90099ii99999iioi99999iii999iiiiii999iioiii00000iiiiiiiiii0iiiiiiioiiii0iii00000iiiiii0i0iiiiiiiiiiii0iii000000000000iiooi0990i0990iioiiii0000o0000iiii",
+              "liso": false
+            },
+            "2": {
+              "p": "rrrrrrrrrrrrr.66rrrrrrrrrrrr.666rrrrrrrrrrrr6666rrrrirrrrrrrr000rrriiirrrrrrr0ffrrriiirrrrrrr0ffrrrrkrrrrrrrr999rrrkbkrrrrrr9eeerrrkkkrrrrr9eeeerrkbkkkrrr9eeeeerrkkkbkrr99eeeeerrrrhrrr9eeeeeeerrrrhrb99eeeeeeer9999999eeeeeeeeeee9eee9eeeeeeeeeeeeeeeeeeeeeeee",
+              "liso": false
+            },
+            "3": {
+              "p": "........................................qq..........qqq.qq.........qqqqqqccc......qq99cccccccc...qqq09cccccccccc.qqqqqqccdddddcc......qqqqqdcccc...9.9qqqq........qqqqqqq..........qqqqqq...........qqqq.............qqq.............qqq........................",
+              "liso": false
+            },
+            "4": {
+              "p": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnhhnhnnhhhhnhhnhhhhnhhhhhhnhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh9hhhhhhhhh9hhhhhhhh9hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh99hhhhhhh9hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+              "liso": false
+            },
+            "5": {
+              "p": "............................000............07720..........07720..........07720..........07720..........07720......00..07720.......0i00772..........0ii.20...........0ii0...........0ihh00.........0ih0.0i0.......0ch0...00.......0c0..............0.............",
+              "liso": false
+            },
+            "6": {
+              "p": ".......................00.............0ii0............0ii0...........0ijii0.....00000ijiiii000000iiiiiiiiiiiiih0.0iiiiiiiiiiih0...0iiiiiiiiih0.....0iiiiiiih0......0iiihhiih0.....0iiih00hiih0....0iih0..0hih0...0ihh0....0hhh0..0000......0000.................",
+              "liso": false
+            }
+          },
+          "volteo": {
+            "chispa": null,
+            "estilo": "giro",
+            "velocidad": "rapida"
+          },
+          "reverso": "qqqqqqqqqqqqqqqqqiqiqiqiiqiqiqiqqqqqqqqqqqqqqqqqqiqirrrrrrrriqiqqqqiirrrrrriiqqqqiqirrrqqrrriqiqqqqrrrqiiqrrrqqqqiqrrqqiiqqrrqiqqqqrrqissiqrrqqqqiqrqissssiqrqiqqqqqissjjssiqqqqqqqqissjjssiqqqqqiqrqissssiqrqiqqqqrrqissiqrrqqqqiqrrqqiiqqrrqiqqqqrrrqiiqrrrqqqqiqirrrqqrrriqiqqqqiirrrrrriiqqqqiqirrrrrrrriqiqqqqqqqqqqqqqqqqqqiqiqiqiiqiqiqiqqqqqqqqqqqqqqqqq"
+        },
+        "columnas": [
+          "id",
+          "nombre",
+          "tipo",
+          "poder",
+          "rareza",
+          "color",
+          "bateria"
+        ],
+        "orden_ids": [
+          2,
+          1,
+          4,
+          6,
+          5,
+          3
+        ],
+        "python_code": "# --- PASO 7 ---\nfilas = mi_reino(\"\"\"\n    SELECT *\n    FROM cartas\n\"\"\")\n\ndef carta(fila):\n    texto = f\"\"\"\n+------------------------+\n| {fila['nombre']}\n| Tipo: {fila['tipo']}   Color: {fila['color']}\n| Poder: {fila['poder']}\n| Rareza: {fila['rareza']}\n+------------------------+\"\"\"\n    return texto\n\nfor fila in filas:\n    print(carta(fila))\n\n# --- PASO 8 ---\ntopes = {}\nfor regla in mi_reino(\"SELECT * FROM reglas\"):\n    topes[regla[\"rareza\"]] = regla[\"poder_max\"]\n\ndef revisar(fila):\n    tope = topes[fila[\"rareza\"]]\n    if fila[\"poder\"] >= 1 and fila[\"poder\"] <= tope:\n        return True\n    else:\n        return False\n\nfor fila in mi_reino(\"SELECT * FROM cartas\"):\n    if revisar(fila):\n        print(\"OK  \", fila[\"nombre\"])\n    else:\n        print(\"ROTA\", fila[\"nombre\"])\n",
+        "publicado_at": "2026-12-15T20:35:45.483Z",
+        "textos_carta": {
+          "1": "\n+------------------------+\n| tostadora furiosa\n| Tipo: robot   Color: liso\n| Poder: 5\n| Rareza: rara\n+------------------------+",
+          "2": "\n+------------------------+\n| juego de cubos\n| Tipo: objeto   Color: rayas\n| Poder: 9\n| Rareza: epica\n+------------------------+",
+          "3": "\n+------------------------+\n| minecraft de cubos\n| Tipo: juego   Color: damero\n| Poder: 2\n| Rareza: rara\n+------------------------+",
+          "4": "\n+------------------------+\n| el minecraftero\n| Tipo: jugador   Color: ondas\n| Poder: 5\n| Rareza: comun\n+------------------------+",
+          "5": "\n+------------------------+\n| El bloquero\n| Tipo: bloque   Color: liso\n| Poder: 3\n| Rareza: epica\n+------------------------+",
+          "6": "\n+------------------------+\n| El contructor\n| Tipo: personaje   Color: rayas\n| Poder: 5\n| Rareza: comun\n+------------------------+"
+        }
+      }
+    },
+    {
+      "turno": "tarde",
+      "alias": "nahomi miku",
+      "titulo": "los mikus",
+      "foto": {
+        "lema": "miku al corazon",
+        "alias": "nahomi miku",
+        "filas": [
+          {
+            "id": 1,
+            "___": 80,
+            "tipo": "robot",
+            "color": "liso",
+            "poder": 4,
+            "nombre": "miku latinaa buacho",
+            "rareza": "legendaria"
+          },
+          {
+            "id": 2,
+            "___": 100,
+            "tipo": "pan",
+            "color": "rayas",
+            "poder": 7,
+            "nombre": "teto latinaa buacho",
+            "rareza": "epica"
+          },
+          {
+            "id": 3,
+            "___": 80,
+            "tipo": "ternura",
+            "color": "damero",
+            "poder": 4,
+            "nombre": "neru latinaa buacho",
+            "rareza": "rara"
+          },
+          {
+            "id": 4,
+            "___": 80,
+            "tipo": "robot",
+            "color": "ondas",
+            "poder": 4,
+            "nombre": "miku no tan latina buacho",
+            "rareza": "comun"
+          },
+          {
+            "id": 5,
+            "___": 100,
+            "tipo": "pan",
+            "color": "liso",
+            "poder": 5,
+            "nombre": "teto buena buacho",
+            "rareza": "comun"
+          },
+          {
+            "id": 6,
+            "___": 80,
+            "tipo": "ternura",
+            "color": "rayas",
+            "poder": 4,
+            "nombre": "neru malvada",
+            "rareza": "epica"
+          }
+        ],
+        "equipo": "PYCRAFT TARDE",
+        "frases": {},
+        "gritos": {},
+        "titulo": "los mikus",
+        "disenos": {
+          "frente": {
+            "1": {
+              "p": "....kk..............lkk.kk..........lllklk...........llllkk............lllk.............lkk............llll............lmml............aaml...........aaall..........aaa............aaa............aaa............aaa.............aa............................",
+              "liso": false
+            },
+            "2": {
+              "p": "......................................................eeeeee........eefffffe........egggggfe........gggffggee.......ggfffffge.......ggggggfge.......ggfffggee.......ggggffge........ggggggge........ggfffge..........gggfe............gge.......................",
+              "liso": false
+            },
+            "3": {
+              "p": ".................................................................................iiii.iiii..ii...i..i.i..i.i.i...iiii.iiii...i......i....i...i......i....i...i......i....i...i......i....i...i..................................................................",
+              "liso": false
+            },
+            "4": {
+              "p": "99999999999999999999999999999999999999999999999999dddd9999dddd999ddrrrd99djjjdd9drrrrrddddjjijjddrrqqrqqjijjijjdddrqrqrqjiijijdd9ddqrrrqjijiidd99ddqrrrqjijjidd999ddbbbbbbbbdd9999ddbbcccccbdd99999ddbbbcbbdd9999999ddbbcbdd999999999ddbcbd999999999999dbd999999",
+              "liso": false
+            },
+            "5": {
+              "p": ".....................................................jjjjjj.........j......j.........jjjjjj...aaaa....eeeee..aaaaaa..effffgg.aaaaaaaegfggfffgaaaaaaaeggggggggaaa.aaaegfffffggaaa....eeggggfff........egfffggg.........eggeeg...........ee.......................",
+              "liso": false
+            },
+            "6": {
+              "p": "..................bb.......bbb....bbbb....bbbb.....bbbb..bbbbb.....bbbb.bbbbb...b...bbb.bbbbb...0bb...........bb0000b......bbbb00bb00bb...b00000b00b000...bbbbb..b00bb.....0000.................................................................................",
+              "liso": false
+            }
+          },
+          "volteo": {
+            "chispa": "j",
+            "estilo": "giro",
+            "velocidad": "normal"
+          },
+          "reverso": "bbbbbbb00bbbbbbbb9b9b9b99b9b9b9bbbbbbbbbbbbbbbbbb9b9cccccccc9b9bbbb99cccccc99bbbb9b9cccbbccc9b9bbbbcccb99bcccbbbb9bccbb99bbccb9bbbbccb9dd9bccbbbb9bcb9dddd9bcb9bbbbb9ddaadd9bbbbbbbb9ddaadd9bbbbb9bcb9dddd9bcb9bbbbccb9dd9bccbbbb9bccbb99bbccb9bbbbcccb99bcccbbbb9b9cccbbccc9b9bbbb99cccccc99bbbb9b9cccccccc9b9bbbbbbbbbbbbbbbbbb9b9b9b99b9b9b9bbbbbbbb00bbbbbbb"
+        },
+        "columnas": [
+          "id",
+          "nombre",
+          "tipo",
+          "poder",
+          "rareza",
+          "color",
+          "___"
+        ],
+        "orden_ids": [
+          2,
+          5,
+          1,
+          3,
+          4,
+          6
+        ],
+        "python_code": "filas = mi_reino(\"\"\"\n    SELECT *\n    FROM cartas\n\"\"\")\n\ndef carta(fila):\n    texto = f\"\"\"\n+------------------------+\n| {fila['nombre']}\n| Tipo: {fila['tipo']}   Color: {fila['color']}\n| Poder: {fila['poder']}\n| Rareza: {fila['rareza']}\n+------------------------+\"\"\"\n    return texto\n\nfor fila in filas:\n    print(carta(fila))\n\n# --- PASO 8 ---\ntopes = {}\nfor regla in mi_reino(\"SELECT * FROM reglas\"):\n    topes[regla[\"rareza\"]] = regla[\"poder_max\"]\n\ndef revisar(fila):\n    tope = topes[fila[\"rareza\"]]\n    if fila[\"poder\"] >= 1 and fila[\"poder\"] <= tope:\n        return True\n    else:\n        return False\n\nfor fila in mi_reino(\"SELECT * FROM cartas\"):\n    if revisar(fila):\n        print(\"OK  \", fila[\"nombre\"])\n    else:\n        print(\"ROTA\", fila[\"nombre\"])\n\n# --- PASO 7 ---\nfilas = mi_reino(\"\"\"\n    SELECT *\n    FROM ___\n\"\"\")\n\ndef carta(fila):\n    texto = f\"\"\"\n+------------------------+\n| {fila['___']}\n| Tipo: {fila['tipo']}   Color: {fila['color']}\n| Poder: {fila['___']}\n| Rareza: {fila['rareza']}\n+------------------------+\"\"\"\n    return texto\n\nfor fila in filas:\n    print(carta(fila))\n",
+        "publicado_at": "2026-12-17T19:38:54.668Z",
+        "textos_carta": {}
+      }
+    },
+    {
+      "turno": "tarde",
+      "alias": "Sin alias",
+      "titulo": "DEIGARL MAZO",
+      "foto": {
+        "lema": "",
+        "alias": "Sin alias",
+        "filas": [
+          {
+            "id": 1,
+            "tipo": "protector",
+            "color": "liso",
+            "poder": 2,
+            "dureza": 45,
+            "nombre": "titan de musgo",
+            "rareza": "comun"
+          },
+          {
+            "id": 2,
+            "tipo": "despedasador",
+            "color": "damero",
+            "poder": 4,
+            "dureza": 27,
+            "nombre": "leviatan de oro",
+            "rareza": "comun"
+          },
+          {
+            "id": 3,
+            "tipo": "protector",
+            "color": "rayas",
+            "poder": 7,
+            "dureza": 42,
+            "nombre": "gladiadores de plomo",
+            "rareza": "rara"
+          },
+          {
+            "id": 4,
+            "tipo": "errante",
+            "color": "damero",
+            "poder": 6,
+            "dureza": 34,
+            "nombre": "mosqueteros rojos",
+            "rareza": "epica"
+          },
+          {
+            "id": 5,
+            "tipo": "emboscada",
+            "color": "ondas",
+            "poder": 8,
+            "dureza": 57,
+            "nombre": "androide ermitaño",
+            "rareza": "legendaria"
+          },
+          {
+            "id": 6,
+            "tipo": "despedasador",
+            "color": "liso",
+            "poder": 3,
+            "dureza": 99,
+            "nombre": "alma perdida",
+            "rareza": "comun"
+          }
+        ],
+        "equipo": "PYCRAFT TARDE",
+        "frases": {},
+        "gritos": {},
+        "titulo": "DEIGARL MAZO",
+        "disenos": {
+          "frente": {
+            "1": {
+              "p": "o.....o..o.....o.o.oo..oo..oo.o..o.o........o.o..o.o..kkkk..o.o.o.oo.k0nn0k.oo.o..o..knnnnk..o...oo.o.nnnn.o.oo........kk.......o.o.kknnnnkk.o.o...knnnnnnnnk......nn.knnk.nn....o.nn.knnk.nn.o..o....knnk....o..o...kn..nk...o.o..o.kn..nk.o..o.o...kn..nk...o.",
+              "liso": false
+            },
+            "2": {
+              "p": "............s....s...iiiii.........jjjjjjji...s..jjjj01jjjji.s.s.jjjjjjjjjji..s..jjj..jjjjji.........gjjjjj....s....ggjji...ss...s..gjjji..srrs....ggjji...srrs....gjjjji...ss..s..jjjjjj......s....jjjjjji.......s.jggjjjjiiii..srs..ggjjjjjjji..s..s.gjjjjjjjj",
+              "liso": false
+            },
+            "3": {
+              "p": "......................................................bbb..............hhb............hhhh............888h.............88............8888888......ff88..f8.8888..fhhf..ffeeeeeee.fhhf...f8........ff...8888............8..88..........88...8h........hh.....h...",
+              "liso": false
+            },
+            "4": {
+              "p": "....................11.............bb11.cc........bb..11b........bb...b11b.......b88..88118......b.888888118.....b.....88.118.....b.....8..118....bb.111111188.....b11...8.........b1.88888...........8..88..........88...8..........b....88.........b.....8bb..",
+              "liso": false
+            },
+            "5": {
+              "p": "..................................................q.q......q.q....qqq.b..b.qqq.....q..6..6..q......qqq6qq6qqq......qqqqqqqqqq......qqqqqqqqqq.......qqqqqqqq........7qqqqqq7.......7.7....7.7......7.7....7.7...................................................",
+              "liso": false
+            },
+            "6": {
+              "p": ".....000000........00ssssss00.....0ssssssssss0...0ssssssssssss0..0ss0assssa0ss0.0sss00ssss00sss00ssqsssssssssss00ssssssssssqsss0.0ssqssssqssss0..0ssssssssssss0...0rrrssssrrr0.....0qqrssrqq0.......0qqrrqq0.........0qqqq0...........0qq0.............00.......",
+              "liso": false
+            }
+          },
+          "volteo": {
+            "chispa": "d",
+            "estilo": "giro",
+            "velocidad": "normal"
+          },
+          "reverso": "11111111111111111r1r1r1qq1r1r1r111111111111111111r1r22222222r1r1111qr222222rq1111r1r22211222r1r11112221rr12221111r12211rr11221r1111221r22r1221111q121r2222r121q11111r22qq22r11111111r22qq22r11111q121r2222r121q1111221r22r1221111r12211rr11221r11112221rr12221111r1r22211222r1r1111qr222222rq1111r1r22222222r1r111111111111111111r1r1r1qq1r1r1r11111111111111111"
+        },
+        "columnas": [
+          "id",
+          "nombre",
+          "tipo",
+          "poder",
+          "rareza",
+          "color",
+          "dureza"
+        ],
+        "orden_ids": [
+          5,
+          3,
+          4,
+          2,
+          6,
+          1
+        ],
+        "python_code": "# --- PASO 7 ---\nfilas = mi_reino(\"\"\"\n    SELECT *\n    FROM cartas\n\"\"\")\n\ndef carta(fila):\n    texto = f\"\"\"\n+------------------------+\n| {fila['nombre']}\n| Tipo: {fila['tipo']}   Color: {fila['color']}\n| Poder: {fila['poder']}\n| Rareza: {fila['rareza']}\n+------------------------+\"\"\"\n    return texto\n\nfor fila in filas:\n    print(carta(fila))\n\n# --- PASO 8 ---\ntopes = {}\nfor regla in mi_reino(\"SELECT * FROM reglas\"):\n    topes[regla[\"rareza\"]] = regla[\"poder_max\"]\n\ndef revisar(fila):\n    tope = topes[fila[\"rareza\"]]\n    if fila[\"poder\"] >= 1 and fila[\"poder\"] <= tope:\n        return True\n    else:\n        return False\n\nfor fila in mi_reino(\"SELECT * FROM cartas\"):\n    if revisar(fila):\n        print(\"OK  \", fila[\"nombre\"])\n    else:\n        print(\"ROTA\", fila[\"nombre\"])\n",
+        "publicado_at": "2026-12-15T20:37:26.943Z",
+        "textos_carta": {
+          "1": "\n+------------------------+\n| titan de musgo\n| Tipo: protector   Color: liso\n| Poder: 2\n| Rareza: comun\n+------------------------+",
+          "2": "\n+------------------------+\n| leviatan de oro\n| Tipo: despedasador   Color: damero\n| Poder: 4\n| Rareza: comun\n+------------------------+",
+          "3": "\n+------------------------+\n| gladiadores de plomo\n| Tipo: protector   Color: rayas\n| Poder: 7\n| Rareza: rara\n+------------------------+",
+          "4": "\n+------------------------+\n| mosqueteros rojos\n| Tipo: errante   Color: damero\n| Poder: 6\n| Rareza: epica\n+------------------------+",
+          "5": "\n+------------------------+\n| androide ermitaño\n| Tipo: emboscada   Color: ondas\n| Poder: 8\n| Rareza: legendaria\n+------------------------+",
+          "6": "\n+------------------------+\n| alma perdida\n| Tipo: despedasador   Color: liso\n| Poder: 3\n| Rareza: comun\n+------------------------+"
+        }
+      }
+    },
+    {
+      "turno": "tarde",
+      "alias": "Sin alias",
+      "titulo": "MCU",
+      "foto": {
+        "lema": "",
+        "alias": "Sin alias",
+        "filas": [
+          {
+            "id": 1,
+            "tipo": "omega",
+            "color": "liso",
+            "poder": 5,
+            "nombre": "Scarlet witch",
+            "rareza": "epica",
+            "mutacion": null
+          },
+          {
+            "id": 2,
+            "tipo": "omega+",
+            "color": "rayas",
+            "poder": 10,
+            "nombre": "one above all",
+            "rareza": "legendaria",
+            "mutacion": null
+          },
+          {
+            "id": 3,
+            "tipo": "omega",
+            "color": "damero",
+            "poder": 7,
+            "nombre": "dr doom",
+            "rareza": "epica",
+            "mutacion": null
+          },
+          {
+            "id": 4,
+            "tipo": "ninguna",
+            "color": "rayas",
+            "poder": 1,
+            "nombre": "Black Widow",
+            "rareza": "comun",
+            "mutacion": null
+          },
+          {
+            "id": 5,
+            "tipo": "Alfa",
+            "color": "liso",
+            "poder": 4,
+            "nombre": "Capitan America",
+            "rareza": "rara",
+            "mutacion": null
+          },
+          {
+            "id": 6,
+            "tipo": "ninguna",
+            "color": "damero",
+            "poder": 3,
+            "nombre": "Hawkeye",
+            "rareza": "comun",
+            "mutacion": null
+          }
+        ],
+        "equipo": "PYCRAFT TARDE",
+        "frases": {},
+        "gritos": {},
+        "titulo": "MCU",
+        "disenos": {
+          "frente": {
+            "1": {
+              "p": "............................000............04430..........04430..........04430..........04430..........04430......00..04430.......0i004430.........0ii430...........0ii0...........0ihh00.........0ih0.0i0.......0ch0...00.......0c0..............0.............",
+              "liso": false
+            },
+            "2": {
+              "p": "55555555555555555595559..9555955.955555jj555559.555555jjjj55555555595jjjjjj5955559555jajjaj5559555955jjjjjj5595555559jjjjjj95555955555jjjj5555595559555jj555955559555jjjjjj5559555555jjjjjj555555555jjjjjjjj55555595jjjjjjjj59555555jjjjjjjj55555555jjjjjjjj5555",
+              "liso": false
+            },
+            "3": {
+              "p": ".....................................0000000........0nnnnnnn0......0nnnnnnnnn0.....0nnnnnnnnn0....0nnnooooonnn0...0nno21212onn0...0no1121211on0...0o1kk121kk2o0..00o1kkk1kkk1o00...o211212112o......021111120........0888880..........00000.....................",
+              "liso": false
+            },
+            "4": {
+              "p": "............................000............04430..........04430..........04430..........04430..........04430......00..04430.......0i004430.........0ii430...........0ii0...........0ihh00.........0ih0.0i0.......0ch0...00.......0c0..............0.............",
+              "liso": false
+            },
+            "5": {
+              "p": "......................................................................................0000...........0qqqq0.........0qqaaqq0........0qaaaaq0........0qqqqqq0........0q0qq0q0........0j0jj0j0.........0jjjj0...........0000......................................",
+              "liso": false
+            },
+            "6": {
+              "p": "............................000............04430..........04430..........04430..........04430..........04430......00..04430.......0i004430.........0ii430...........0ii0...........0ihh00.........0ih0.0i0.......0ch0...00.......0c0..............0.............",
+              "liso": false
+            }
+          },
+          "volteo": {
+            "chispa": "j",
+            "estilo": "salto",
+            "velocidad": "lenta"
+          },
+          "reverso": "nnnnnnnnnnnnnnnnn9n9n9n99n9n9n9nnnnnnnnnnnnnnnnnn9n9oooooooo9n9nnnn99oooooo99nnnn9n9ooonnooo9n9nnnnooon99nooonnnn9noonn99nnoon9nnnnoon9pp9noonnnn9non9pppp9non9nnnnn9ppaapp9nnnnnnnn9ppaapp9nnnnn9non9pppp9non9nnnnoon9pp9noonnnn9noonn99nnoon9nnnnooon99nooonnnn9n9ooonnooo9n9nnnn99oooooo99nnnn9n9oooooooo9n9nnnnnnnnnnnnnnnnnn9n9n9n99n9n9n9nnnnnnnnnnnnnnnnn"
+        },
+        "columnas": [
+          "id",
+          "nombre",
+          "tipo",
+          "poder",
+          "rareza",
+          "color",
+          "mutacion"
+        ],
+        "orden_ids": [
+          2,
+          3,
+          1,
+          5,
+          6,
+          4
+        ],
+        "python_code": "# --- PASO 7 ---\nfilas = mi_reino(\"\"\"\n    SELECT *\n    FROM cartas\n\"\"\")\n\ndef carta(fila):\n    texto = f\"\"\"\n+------------------------+\n| {fila['nombre']}\n| Tipo: {fila['tipo']}   Color: {fila['color']}\n| Poder: {fila['poder']}\n| Rareza: {fila['rareza']}\n+------------------------+\"\"\"\n    return texto\n\nfor fila in filas:\n    print(carta(fila))\n\n# --- PASO 8 ---\ntopes = {}\nfor regla in mi_reino(\"SELECT * FROM reglas\"):\n    topes[regla[\"rareza\"]] = regla[\"poder_max\"]\n\ndef revisar(fila):\n    tope = topes[fila[\"rareza\"]]\n    if fila[\"poder\"] >= 1 and fila[\"poder\"] <= tope:\n        return True\n    else:\n        return False\n\nfor fila in mi_reino(\"SELECT * FROM cartas\"):\n    if revisar(fila):\n        print(\"OK  \", fila[\"nombre\"])\n    else:\n        print(\"ROTA\", fila[\"nombre\"])\n",
+        "publicado_at": "2026-12-15T20:40:53.588Z",
+        "textos_carta": {
+          "1": "\n+------------------------+\n| Scarlet witch\n| Tipo: omega   Color: liso\n| Poder: 5\n| Rareza: epica\n+------------------------+",
+          "2": "\n+------------------------+\n| one above all\n| Tipo: omega+   Color: rayas\n| Poder: 10\n| Rareza: legendaria\n+------------------------+",
+          "3": "\n+------------------------+\n| dr doom\n| Tipo: omega   Color: damero\n| Poder: 7\n| Rareza: epica\n+------------------------+",
+          "4": "\n+------------------------+\n| Black Widow\n| Tipo: ninguna   Color: rayas\n| Poder: 1\n| Rareza: comun\n+------------------------+",
+          "5": "\n+------------------------+\n| Capitan America\n| Tipo: Alfa   Color: liso\n| Poder: 4\n| Rareza: rara\n+------------------------+",
+          "6": "\n+------------------------+\n| Hawkeye\n| Tipo: ninguna   Color: damero\n| Poder: 3\n| Rareza: comun\n+------------------------+"
+        }
+      }
+    },
+    {
+      "turno": "tarde",
+      "alias": "valen1414",
+      "titulo": "GRUPO FUERZA",
+      "foto": {
+        "lema": "siempre arriba ",
+        "alias": "valen1414",
+        "filas": [
+          {
+            "id": 1,
+            "raza": "leon asiatico",
+            "tipo": "animal",
+            "color": "liso",
+            "poder": 5,
+            "nombre": "leon",
+            "rareza": "comun"
+          },
+          {
+            "id": 2,
+            "raza": "tigre",
+            "tipo": "animal",
+            "color": "rayas",
+            "poder": 3,
+            "nombre": "tigre",
+            "rareza": "comun"
+          },
+          {
+            "id": 3,
+            "raza": "cocdrilo",
+            "tipo": "animal",
+            "color": "damero",
+            "poder": 5,
+            "nombre": "cocodrilo",
+            "rareza": "comun"
+          },
+          {
+            "id": 4,
+            "raza": "gorila",
+            "tipo": "animal",
+            "color": "rayas",
+            "poder": 9,
+            "nombre": "gorila",
+            "rareza": "epica"
+          },
+          {
+            "id": 5,
+            "raza": "ballena",
+            "tipo": "animal",
+            "color": "onda",
+            "poder": 4,
+            "nombre": "ballena",
+            "rareza": "comun"
+          },
+          {
+            "id": 6,
+            "raza": "orca",
+            "tipo": "animal",
+            "color": "damero",
+            "poder": 4,
+            "nombre": "orca",
+            "rareza": "comun"
+          }
+        ],
+        "equipo": "PYCRAFT TARDE",
+        "frases": {},
+        "gritos": {},
+        "titulo": "GRUPO FUERZA",
+        "disenos": {
+          "frente": {
+            "1": {
+              "p": "..................iii.ffff.iii....iaffffffffai...iffffffffffffi..ifffiiiiiifffi..ffiiiiiiiiiiff..fiiigggggiiiif..fii55gggg05iif..fii5gggggg0iif..fiigga55aggiif..figggaaaagggif..ffggggggggggff....fiiiiiiiif......fff....fff...................................",
+              "liso": true
+            },
+            "2": {
+              "p": "iiiii...........i...............i..000....000...i.0aaa0..0aaa0..i0fggff00fffff0.i0agaaaaaaaaaa0..0ffffffffffff0...0aaaaaaaaaa0.....0ffffffff0.......0aaaaaa0.........0ffff0....i......0aa0.....i.......00......i...............i............iiii................",
+              "liso": true
+            },
+            "3": {
+              "p": "............................000............04430..........04430..........04430..........04430..........04430......00..04430.......0n004430.........0nn430......n....0nn0.......n...0nn000......n..0nn0.0n0.....n.0nn0...00.....n.0n0...........n.50.....nnnnnnnn",
+              "liso": true
+            },
+            "4": {
+              "p": "...................................0000..0000.....000000000000...50aa5000000000..50a50000000000..50000000000000...000000000000.....0000000000.......00000000.........000000....0.....500000...00.......50.....00..............00..........000000........00000000",
+              "liso": true
+            },
+            "5": {
+              "p": ".......................00.............0qq0............0qq0......rrrrr0qqqq0rrrrr00000qaaqqq000000qqqqaqqqqqqqqq0r0qqqaqqqqqqqq0rrr0qqqqqqqqqq0rrrrr0qqqqqqqq0rrrrrr0qqqttqqq0rrrrr0qqqt00tqqq0rrrr5qqq0rr0qqq5rrr0qtt0rrrr0ttq0rr0000rrrrrr0000rrrrrrrrrrrrrrrrr",
+              "liso": true
+            },
+            "6": {
+              "p": ".......................................5...............5...............55..............55............555555........5555555555.....55aa5555aa55...555a000000a555..55000000000055..0009a5555a9005..00aaaaaaaaaa00..0aaaaaaaaaaaa0..00aaaaaaaaaa00.550000000000000.",
+              "liso": true
+            }
+          },
+          "volteo": {
+            "chispa": null,
+            "estilo": "salto",
+            "velocidad": "rapida"
+          },
+          "reverso": "55555555555555555iiiiiiiiiiiiii55a5fghnnnnhgf5a55afghnnggnnhgfa55aghnnghhgnnhga55ahnnghqqhgnnha55annghqqqqhgnna55inghqqggqqhgni55ighqqqffqqqhgi55ihqqqfjjfqqqhi55aaaafjnnjfaaaa55ihqgfjnnjfgqhi55ihqqqfjjfqqqhi55ighqqqffqqqhgi55inghqqggqqhgni55annghqqqqhgnna55ahnnghqqhgnnha55aghnnghhgnnhga55afghnnggnnhgfa55a5fghnnnnhgf5a55iiiiiiiiiiiiii55555555555555555"
+        },
+        "columnas": [
+          "id",
+          "nombre",
+          "tipo",
+          "poder",
+          "rareza",
+          "color",
+          "raza"
+        ],
+        "orden_ids": [
+          4,
+          1,
+          2,
+          3,
+          5,
+          6
+        ],
+        "python_code": "# --- PASO 7 ---\nfilas = mi_reino(\"\"\"\n    SELECT *\n    FROM cartas\n\"\"\")\n\ndef carta(fila):\n    texto = f\"\"\"\n+------------------------+\n| {fila['nombre']}\n| Tipo: {fila['tipo']}   Color: {fila['color']}\n| Poder: {fila['poder']}\n| Rareza: {fila['rareza']}\n+------------------------+\"\"\"\n    return texto\n\nfor fila in filas:\n    print(carta(fila))\n\n# --- PASO 8 ---\ntopes = {}\nfor regla in mi_reino(\"SELECT * FROM reglas\"):\n    topes[regla[\"rareza\"]] = regla[\"poder_max\"]\n\ndef revisar(fila):\n    tope = topes[fila[\"rareza\"]]\n    if fila[\"poder\"] >= 1 and fila[\"poder\"] <= tope:\n        return True\n    else:\n        return False\n\nfor fila in mi_reino(\"SELECT * FROM cartas\"):\n    if revisar(fila):\n        print(\"OK  \", fila[\"nombre\"])\n    else:\n        print(\"ROTA\", fila[\"nombre\"])\n",
+        "publicado_at": "2026-12-17T19:22:25.826Z",
+        "textos_carta": {
+          "1": "\n+------------------------+\n| leon\n| Tipo: animal   Color: liso\n| Poder: 5\n| Rareza: comun\n+------------------------+",
+          "2": "\n+------------------------+\n| tigre\n| Tipo: animal   Color: rayas\n| Poder: 3\n| Rareza: comun\n+------------------------+",
+          "3": "\n+------------------------+\n| cocodrilo\n| Tipo: animal   Color: damero\n| Poder: 5\n| Rareza: comun\n+------------------------+",
+          "4": "\n+------------------------+\n| gorila\n| Tipo: animal   Color: rayas\n| Poder: 9\n| Rareza: epica\n+------------------------+",
+          "5": "\n+------------------------+\n| ballena\n| Tipo: animal   Color: ondas\n| Poder: 4\n| Rareza: comun\n+------------------------+",
+          "6": "\n+------------------------+\n| orca\n| Tipo: animal   Color: damero\n| Poder: 4\n| Rareza: comun\n+------------------------+"
+        }
+      }
+    }
+  ]
+}

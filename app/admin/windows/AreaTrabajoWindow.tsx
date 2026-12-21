@@ -3,16 +3,14 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { sfx } from '@/lib/game/architect/sound'
-import { activeEntries, type JournalEntry } from '@/lib/game/reino-store'
-import { openReino } from '@/lib/game/reino-engine'
-import { leerTablaCartas, sqlRestaurar, type FotoCartas, type TablaCartas } from '@/lib/game/cartas/mazo'
-import { validarMazo, enOrden, porPoder, filaDeCarta } from '@/lib/game/cartas/reglas'
-import { DISENOS_VACIOS, ESTILOS_VOLTEO, sanearDisenos, type DisenosMazo } from '@/lib/game/cartas/paleta'
-import { EQUIPO_POR_TURNO, type AreaProyecto, type Consulta, type FotoPublicada } from '@/lib/game/cartas/area-store'
-import { correrTorneo, mazoDesdeFoto, progresoAlumno, type Equipo, type MazoPublicado, type Progreso, type ResultadoTorneo } from '@/lib/game/cartas/torneo'
-import { MAZOS_CPU } from '@/lib/game/cartas/cpu'
-import CartaPixel from '@/components/game/area/CartaPixel'
+import type { JournalEntry } from '@/lib/game/reino-store'
+import { sqlRestaurar, type FotoCartas } from '@/lib/game/cartas/mazo'
+import { enOrden, porPoder } from '@/lib/game/cartas/reglas'
+import { DISENOS_VACIOS, sanearDisenos, type DisenosMazo } from '@/lib/game/cartas/paleta'
+import { EQUIPO_POR_TURNO, type Consulta } from '@/lib/game/cartas/area-store'
+import { correrTorneo, mazoDesdeFoto, type Equipo, type MazoPublicado, type ResultadoTorneo } from '@/lib/game/cartas/torneo'
 import ArenaCartas from '@/components/game/area/ArenaCartas'
+import { armarDatos, CartelEstado, ChipMazo, cuando, datosDemo, esDemo, estadoMazo, todo, VistaMazo, type DatosAlumno, type FilaProyecto } from './mazo-alumno'
 import { aulaLabel, type AdminAula } from '../aula-label'
 
 // AREATRABAJO.EXE: el proyecto final visto por el docente. A la izquierda los
@@ -34,69 +32,9 @@ interface Props {
   say: (text: string, ok?: boolean | null) => void
 }
 
-interface FilaProyecto extends Partial<AreaProyecto> {
-  user_id: string
-  publicado_snapshot?: FotoPublicada | null
-  publicado_at?: string | null
-}
-
-interface DatosAlumno {
-  proyecto: FilaProyecto | null
-  tabla: TablaCartas | null
-  progreso: Progreso
-  valido: boolean
-  ultima: string | null
-}
-
 interface VersionNube { id: number; motivo: string; created_at: string; python_code: string | null; cartas_snapshot: FotoCartas | null; consultas: Consulta[] | null; disenos: DisenosMazo | null }
-
 const jersey = 'var(--font-jersey), monospace'
-const mono = 'var(--font-mono), monospace'
-
-const cuando = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).replace(', ', ' ') : '—')
-
 const MOTIVO: Record<string, string> = { auto: 'automática', peligro: 'antes de una orden peligrosa', publicar: 'al publicar', restaurar: 'antes de volver atrás' }
-
-// La página de prueba /dev/admin-os usa alumnos inventados (ids cortos, sin
-// Supabase): ahí la ventana se llena con mazos de ejemplo para poder verla.
-const esDemo = (alumnos: Alumno[]) => alumnos.length > 0 && alumnos.every((a) => !/^[0-9a-f-]{36}$/i.test(a.id))
-
-function datosDemo(alumnos: Alumno[]): Record<string, DatosAlumno> {
-  const out: Record<string, DatosAlumno> = {}
-  alumnos.forEach((a, i) => {
-    // Mezcla: publicados (i % 4 = 0 o 2), balanceando (1) e incompletos (3), con los 3 mazos de práctica.
-    const m = MAZOS_CPU[Math.floor(i / 2) % MAZOS_CPU.length]
-    const fase = i % 4
-    const filas = m.cartas.map((c) => ({ ...filaDeCarta(c), sabor: ['frutilla', 'menta', 'limón'][c.id % 3] })).slice(0, fase === 3 ? 4 : 6)
-    const tabla: TablaCartas = { columnas: ['id', 'nombre', 'tipo', 'poder', 'rareza', 'color', 'sabor'], filas, createSql: 'CREATE TABLE cartas (…)' }
-    const publicado = fase === 0 || fase === 2
-    const marcas = publicado ? { reglas: true, where: true, sum: true, '7': true, '8': true, '9': true, '10': true } as const : fase === 1 ? { reglas: true } as const : {}
-    const disenos: DisenosMazo = { ...DISENOS_VACIOS, frente: m.arte }
-    const foto: FotoPublicada | null = publicado ? {
-      titulo: `${m.titulo} de ${a.username}`, lema: m.lema, alias: a.username, equipo: null, columnas: tabla.columnas, filas,
-      orden_ids: m.cartas.map((c) => c.id), python_code: '', textos_carta: {}, disenos, publicado_at: new Date().toISOString(),
-    } : null
-    const proyecto: FilaProyecto = {
-      user_id: a.id, titulo: foto?.titulo ?? (fase === 1 ? 'Mi mazo' : ''), lema: '', alias: a.username, python_code: publicado ? 'def carta(fila):\n    return fila["nombre"]' : '',
-      consultas: [{ nombre: 'orden de batalla', sql: 'SELECT * FROM cartas ORDER BY poder DESC', es_orden_batalla: true }], pasos: marcas, disenos,
-      publicado, publicado_snapshot: foto, publicado_at: foto?.publicado_at ?? null, updated_at: new Date(Date.now() - i * 600_000).toISOString(),
-    }
-    const estado = { titulo: proyecto.titulo ?? '', tabla, marcas, ordenOk: true }
-    out[a.id] = { proyecto, tabla, progreso: progresoAlumno(estado), valido: validarMazo(filas).ok, ultima: proyecto.updated_at ?? null }
-  })
-  return out
-}
-
-/** Trae todo de a 1000 filas (el límite de Supabase por pedido). */
-async function todo<T>(pedir: (desde: number, hasta: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
-  const out: T[] = []
-  for (let desde = 0; ; desde += 1000) {
-    const { data, error } = await pedir(desde, desde + 999)
-    if (error) throw new Error(error.message)
-    out.push(...(data ?? []))
-    if (!data || data.length < 1000) return out
-  }
-}
 
 export default function AreaTrabajoWindow({ alumnos, aulas, aulaId, narrow, ask, say }: Props) {
   const demo = esDemo(alumnos)
@@ -128,18 +66,7 @@ export default function AreaTrabajoWindow({ alumnos, aulas, aulaId, narrow, ask,
       for (const e of journal) porAlumno.set(e.user_id, [...(porAlumno.get(e.user_id) ?? []), e])
       const out: Record<string, DatosAlumno> = {}
       for (const a of alumnos) {
-        const proyecto = proyectos.find((p) => p.user_id === a.id) ?? null
-        const entries = porAlumno.get(a.id) ?? []
-        const db = await openReino(activeEntries(entries))
-        const tabla = leerTablaCartas(db)
-        const consultaOrden = proyecto?.consultas?.find((c) => c.es_orden_batalla)?.sql
-        let ordenOk = false
-        try { ordenOk = !!consultaOrden && !!db.exec(consultaOrden)[0]?.columns.map((c) => c.toLowerCase()).includes('id') } catch { /* no anda */ }
-        db.close()
-        const estado = { titulo: proyecto?.titulo ?? '', tabla, marcas: proyecto?.pasos ?? {}, ordenOk }
-        const ultimaJournal = entries.filter((e) => e.source !== 'botin').at(-1)?.created_at ?? null
-        const ultima = [proyecto?.updated_at, ultimaJournal].filter(Boolean).sort().at(-1) ?? null
-        out[a.id] = { proyecto, tabla, progreso: progresoAlumno(estado), valido: !!tabla && validarMazo(tabla.filas).ok, ultima }
+        out[a.id] = await armarDatos(proyectos.find((p) => p.user_id === a.id) ?? null, porAlumno.get(a.id) ?? [])
       }
       setDatos(out)
     } catch (e) {
@@ -313,8 +240,9 @@ export default function AreaTrabajoWindow({ alumnos, aulas, aulaId, narrow, ask,
                     <span className="block truncate sys-sub">{!aulaId ? `${aulaLabel(aulas.find((y) => y.id === a.aula_id) ?? { id: '', nombre: 'Sin aula', turno: '', created_at: '' })} · ` : ''}{cuando(x?.ultima)}</span>
                   </span>
                   <span className="sys-sub tabular">{x ? x.progreso.donde : '…'}</span>
-                  <span className="sys-sub" title={x?.proyecto?.publicado ? 'Publicado' : x?.valido ? 'Cumple las reglas' : 'Todavía no cumple las reglas'}>
-                    {x ? (x.proyecto?.publicado ? '★ publicado' : x.valido ? '✓ válido' : x.tabla ? '✘' : '—') : ''}
+                  <span className="flex items-center gap-1">
+                    {x ? <ChipMazo estado={estadoMazo(x.proyecto, x)} /> : <span className="sys-sub">…</span>}
+                    {x && !x.proyecto?.publicado && x.tabla && <span className="sys-sub" title={x.valido ? 'Cumple las reglas' : 'Todavía no cumple las reglas'}>{x.valido ? '✓' : '✘'}</span>}
                   </span>
                 </button>
               )
@@ -331,30 +259,13 @@ export default function AreaTrabajoWindow({ alumnos, aulas, aulaId, narrow, ask,
                 <div className="label-mono">{d.progreso.donde} · {d.progreso.hechos}/10 pasos{equipoDe(sel) ? ` · ${equipoDe(sel)}` : ''}</div>
                 <h2 className="truncate" style={{ fontFamily: jersey, fontSize: 26, lineHeight: 1, margin: '4px 0' }}>{d.proyecto?.titulo || `(sin título) · ${sel.username}`}</h2>
                 {d.proyecto?.lema && <div className="sys-sub">“{d.proyecto.lema}”</div>}
-                <div className="sys-sub">alias: {d.proyecto?.alias || sel.username} · {d.proyecto?.publicado ? `publicado el ${cuando(d.proyecto.publicado_at)}` : 'sin publicar'}</div>
+                <div className="sys-sub">alias: {d.proyecto?.alias || sel.username}</div>
               </div>
               {!narrow && <button type="button" className="alu-x" aria-label="Cerrar" onClick={() => { sfx.close(); setSelId(null) }}>×</button>}
             </header>
 
-            {!d.tabla ? <p className="sys-sub">Todavía no creó la tabla cartas.</p> : (
-              <>
-                <div className="flex flex-wrap gap-2">
-                  {d.tabla.filas.map((f, i) => (
-                    <CartaPixel key={i} fila={f} tamano="chica" arte={d.proyecto?.disenos ? sanearDisenos(d.proyecto.disenos).frente[String(f.id ?? '')] ?? null : null} />
-                  ))}
-                  <CartaPixel fila={null} bocaAbajo reverso={d.proyecto?.disenos ? sanearDisenos(d.proyecto.disenos).reverso : null} tamano="chica" />
-                </div>
-                <span className="sys-sub">volteo: {ESTILOS_VOLTEO.find((e) => e.id === sanearDisenos(d.proyecto?.disenos).volteo.estilo)?.nombre}</span>
-                {validarMazo(d.tabla.filas).problemas.slice(0, 4).map((p, i) => <span key={i} className="sys-sub">✘ {p.mensaje}</span>)}
-              </>
-            )}
-
-            {d.proyecto?.python_code && (
-              <div>
-                <h3 className="label-mono" style={{ marginBottom: 6 }}>Su código Python</h3>
-                <pre style={{ margin: 0, padding: 10, maxHeight: 220, overflow: 'auto', border: '2px solid hsl(var(--border2))', background: 'hsl(var(--surface))', fontFamily: mono, fontSize: 12, lineHeight: 1.4 }}>{d.proyecto.python_code}</pre>
-              </div>
-            )}
+            <CartelEstado d={d} />
+            <VistaMazo key={sel.id} d={d} />
 
             <div>
               <h3 className="label-mono" style={{ marginBottom: 6 }}>Versiones · volver atrás</h3>
